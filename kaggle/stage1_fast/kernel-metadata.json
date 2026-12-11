@@ -1,0 +1,17 @@
+{
+  "id": "aryamannsrivastava/ugp2-c22-stage1-fast",
+  "title": "ugp2-c22-stage1-fast",
+  "code_file": "stage1_fast.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": ["gpu"],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

@@ -15,7 +15,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from c22.baselines import DMDcBaseline
+from c22.baselines import DMDcBaseline, PODBasis, fit_pod_basis
 from c22.data import (
     CaseKey,
     CaseTrajectory,
@@ -122,6 +122,11 @@ def run_ablation_suite(train_cases: Dict[CaseKey, CaseTrajectory], grid_params: 
         ]
 
         split_res = {}
+        pod_60 = fit_pod_basis(tr_list, n_modes=60, max_time_per_case=tr_end)
+        pod_by_r = {
+            r: PODBasis(mean_vec=pod_60.mean_vec, modes=pod_60.modes[:, :r], singular_values=pod_60.singular_values[:r])
+            for r in (20, 40, 60)
+        }
 
         # A. Analytic Bilinear / LPV DMDc ablations (r=20 and r=60)
         for tag, r_modes, ridge, cap in [
@@ -129,7 +134,7 @@ def run_ablation_suite(train_cases: Dict[CaseKey, CaseTrajectory], grid_params: 
             ("bilinear_dmdc_r60_cap", 60, 5e-1, 1.002),
         ]:
             m = AnalyticBilinearDMDc(n_modes=r_modes, ridge=ridge, include_quadratic=True, spectral_cap=cap).fit(
-                tr_list, max_time_per_case=tr_end
+                tr_list, max_time_per_case=tr_end, pod=pod_by_r[r_modes]
             )
             preds = {(vc.alpha_name, vc.freq_name): m.rollout(vc, nt_hind=70, nt_fore=130) for vc in val_sliced}
             split_res[tag] = evaluate_predictions(val_list, preds, ux_mean, uy_mean, grid_params, val_start=val_start)
@@ -153,7 +158,7 @@ def run_ablation_suite(train_cases: Dict[CaseKey, CaseTrajectory], grid_params: 
                     epochs=180,
                     lr=4e-3,
                     seed=seed,
-                ).fit(tr_list, max_time_per_case=tr_end, stride=10, batch_size=128, device=device)
+                ).fit(tr_list, max_time_per_case=tr_end, stride=10, batch_size=128, device=device, pod=pod_by_r[r_modes])
                 preds = {
                     (vc.alpha_name, vc.freq_name): model.rollout(vc, nt_hind=70, nt_fore=130, device=device)
                     for vc in val_sliced

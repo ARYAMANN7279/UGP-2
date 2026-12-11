@@ -95,8 +95,13 @@ class AnalyticBilinearDMDc:
         parts.append(np.ones((z.shape[0], 1), dtype=z.dtype))
         return np.hstack(parts)
 
-    def fit(self, train_cases: Sequence[CaseTrajectory], max_time_per_case: int | None = None) -> "AnalyticBilinearDMDc":
-        self.pod = fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
+    def fit(
+        self,
+        train_cases: Sequence[CaseTrajectory],
+        max_time_per_case: int | None = None,
+        pod: PODBasis | None = None,
+    ) -> "AnalyticBilinearDMDc":
+        self.pod = pod if pod is not None else fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
         xs, ys = [], []
         for c in train_cases:
             vecs = flatten_case_velocities(c, 0, max_time_per_case)
@@ -300,11 +305,12 @@ class EnergyPreservingLPVGalerkin:
         stride: int = 10,
         batch_size: int = 32,
         device: str = "cpu",
+        pod: PODBasis | None = None,
     ) -> "EnergyPreservingLPVGalerkin":
         torch.manual_seed(self.seed)
         np.random.seed(self.seed)
 
-        self.pod = fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
+        self.pod = pod if pod is not None else fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
         z_seqs, phi_seqs = [], []
         for c in train_cases:
             vecs = flatten_case_velocities(c, 0, max_time_per_case)

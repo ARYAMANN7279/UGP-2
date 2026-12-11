@@ -16,7 +16,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from c22.baselines import DMDcBaseline, PODLSTMBaseline, fit_pod_basis, flatten_case_velocities
+from c22.baselines import DMDcBaseline, PODBasis, PODLSTMBaseline, fit_pod_basis, flatten_case_velocities
 from c22.data import (
     CaseKey,
     CaseTrajectory,
@@ -194,10 +194,12 @@ def run_cv_benchmarks(train_cases: Dict[CaseKey, CaseTrajectory], grid_params: D
 
         val_sliced = [_slice_val_case(c) for c in val_list]
         split_res = {}
+        pod_40 = fit_pod_basis(tr_list, n_modes=40, max_time_per_case=tr_end)
+        pod_20 = PODBasis(mean_vec=pod_40.mean_vec, modes=pod_40.modes[:, :20], singular_values=pod_40.singular_values[:20])
 
         # 1. DMDc r=20 (official) and r=40 ridge
-        for tag, r_modes, ridge in [("dmdc_r20", 20, 0.0), ("dmdc_r40_ridge1e-2", 40, 1e-2)]:
-            m = DMDcBaseline(n_modes=r_modes, alpha_offset=27.5, ridge=ridge).fit(tr_list, max_time_per_case=tr_end)
+        for tag, r_modes, ridge, p_basis in [("dmdc_r20", 20, 0.0, pod_20), ("dmdc_r40_ridge1e-2", 40, 1e-2, pod_40)]:
+            m = DMDcBaseline(n_modes=r_modes, alpha_offset=27.5, ridge=ridge).fit(tr_list, max_time_per_case=tr_end, pod=p_basis)
             preds = {(vc.alpha_name, vc.freq_name): m.rollout(vc, nt_hind=70, nt_fore=130) for vc in val_sliced}
             ev = evaluate_predictions(val_list, preds, ux_mean, uy_mean, grid_params, val_start=val_start)
             eigs = np.linalg.eigvals(m.A)
@@ -208,7 +210,7 @@ def run_cv_benchmarks(train_cases: Dict[CaseKey, CaseTrajectory], grid_params: D
         seed_aggs = []
         for seed in [2025, 2026, 2027]:
             lstm = PODLSTMBaseline(n_modes=20, hidden_dim=128, epochs=200, lr=1e-3, seed=seed).fit(
-                tr_list, max_time_per_case=tr_end, device=device
+                tr_list, max_time_per_case=tr_end, device=device, pod=pod_20
             )
             preds = {(vc.alpha_name, vc.freq_name): lstm.rollout(vc, nt_hind=70, nt_fore=130, device=device) for vc in val_sliced}
             ev = evaluate_predictions(val_list, preds, ux_mean, uy_mean, grid_params, val_start=val_start)

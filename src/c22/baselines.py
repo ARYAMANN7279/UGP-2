@@ -93,8 +93,13 @@ class DMDcBaseline:
         self.A: np.ndarray | None = None
         self.B: np.ndarray | None = None
 
-    def fit(self, train_cases: Sequence[CaseTrajectory], max_time_per_case: int | None = None) -> "DMDcBaseline":
-        self.pod = fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
+    def fit(
+        self,
+        train_cases: Sequence[CaseTrajectory],
+        max_time_per_case: int | None = None,
+        pod: PODBasis | None = None,
+    ) -> "DMDcBaseline":
+        self.pod = pod if pod is not None else fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
         xs, ys, us = [], [], []
         for c in train_cases:
             vecs = flatten_case_velocities(c, 0, max_time_per_case)
@@ -160,10 +165,19 @@ class PODLSTMBaseline:
         self.net: _PODLSTMNet | None = None
         self.stats: Dict[str, np.ndarray] = {}
 
-    def fit(self, train_cases: Sequence[CaseTrajectory], max_time_per_case: int | None = None, window: int = 70, overlap: int = 35, device: str = "cpu") -> "PODLSTMBaseline":
+    def fit(
+        self,
+        train_cases: Sequence[CaseTrajectory],
+        max_time_per_case: int | None = None,
+        window: int = 70,
+        overlap: int = 35,
+        batch_size: int = 64,
+        device: str = "cpu",
+        pod: PODBasis | None = None,
+    ) -> "PODLSTMBaseline":
         torch.manual_seed(self.seed)
         np.random.seed(self.seed)
-        self.pod = fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
+        self.pod = pod if pod is not None else fit_pod_basis(train_cases, n_modes=self.n_modes, max_time_per_case=max_time_per_case)
 
         z_list, a_list, ad_list = [], [], []
         for c in train_cases:
@@ -197,7 +211,7 @@ class PODLSTMBaseline:
 
         self.net = _PODLSTMNet(self.n_modes + 2, self.hidden_dim, self.n_modes).to(device)
         opt = torch.optim.Adam(self.net.parameters(), lr=self.lr)
-        loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(X_t, Y_t), batch_size=16, shuffle=True)
+        loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(X_t, Y_t), batch_size=batch_size, shuffle=True)
         self.net.train()
         for _ in range(self.epochs):
             for bx, by in loader:
