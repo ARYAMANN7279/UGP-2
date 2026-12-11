@@ -56,22 +56,29 @@ def fit_pod_basis(
     n_modes: int = 20,
     max_time_per_case: int | None = None,
 ) -> PODBasis:
-    """Compute top-r POD basis via thin SVD of centered snapshot matrix (D=7200 <= N_samples)."""
+    """Compute top-r POD basis via exact spatial covariance eigendecomposition (uses GPU if available)."""
     mats = [flatten_case_velocities(c, 0, max_time_per_case) for c in train_cases]
     all_vecs = np.vstack(mats)  # (N, D)
     mean_vec = all_vecs.mean(axis=0)
     centered = all_vecs - mean_vec[None, :]
-    # Fast exact spatial covariance SVD since D = 7200 is smaller than or comparable to N
-    cov = (centered.T @ centered) / max(centered.shape[0] - 1, 1)
-    eigvals, eigvecs = np.linalg.eigh(cov)
+    denom = max(centered.shape[0] - 1, 1)
+    if torch.cuda.is_available():
+        c_t = torch.from_numpy(centered).to(device="cuda", dtype=torch.float64)
+        cov_t = (c_t.t() @ c_t) / denom
+        eigvals_t, eigvecs_t = torch.linalg.eigh(cov_t)
+        eigvals = eigvals_t.cpu().numpy()
+        eigvecs = eigvecs_t.cpu().numpy()
+    else:
+        cov = (centered.T @ centered) / denom
+        eigvals, eigvecs = np.linalg.eigh(cov)
     idx = np.argsort(eigvals)[::-1]
     eigvals = np.maximum(eigvals[idx], 0.0)
-    modes = eigvecs[:, idx[:n_modes]]
+    modes = eigvecs[:, idx[:n_modes]].copy()
     # Deterministic sign convention
     for j in range(modes.shape[1]):
         if modes[np.argmax(np.abs(modes[:, j])), j] < 0:
             modes[:, j] *= -1.0
-    svals = np.sqrt(eigvals * max(centered.shape[0] - 1, 1))
+    svals = np.sqrt(eigvals * denom)
     return PODBasis(mean_vec=mean_vec, modes=modes, singular_values=svals)
 
 

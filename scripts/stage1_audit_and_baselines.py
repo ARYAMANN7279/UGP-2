@@ -227,8 +227,8 @@ def run_cv_benchmarks(train_cases: Dict[CaseKey, CaseTrajectory], grid_params: D
 
 def main() -> None:
     work_dir = Path(os.environ.get("UGP2_WORK_DIR", "/kaggle/working" if Path("/kaggle").exists() else str(ROOT)))
-    data_dir = work_dir / "data"
-    ref_dir = work_dir / "ref"
+    data_dir = Path(os.environ.get("UGP2_DATA_DIR", "/tmp/c22_data" if Path("/kaggle").exists() else str(work_dir / "data")))
+    ref_dir = Path(os.environ.get("UGP2_REF_DIR", "/tmp/c22_ref" if Path("/kaggle").exists() else str(work_dir / "ref")))
     ensure_data(data_dir, ref_dir)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
