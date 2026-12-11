@@ -184,8 +184,8 @@ class _LPVGalerkinODE(nn.Module):
         with torch.no_grad():
             self.L_diss[0].copy_(torch.eye(n_modes) * 0.25)
 
-        # Scalar parameter-dependent Hopf growth rate mu(phi) I
-        self.mu_head = nn.Linear(n_phi, 1)
+        # Mode-wise parameter-dependent Hopf growth/damping shift mu(phi)
+        self.mu_head = nn.Linear(n_phi, n_modes)
         nn.init.zeros_(self.mu_head.weight)
         nn.init.zeros_(self.mu_head.bias)
 
