@@ -168,6 +168,7 @@ class _LPVGalerkinODE(nn.Module):
         n_quad: int = 8,
         use_quadratic_adv: bool = True,
         use_cubic_sat: bool = True,
+        max_diss_scale: float = 1.5,
     ):
         super().__init__()
         self.n_modes = n_modes
@@ -175,14 +176,15 @@ class _LPVGalerkinODE(nn.Module):
         self.n_quad = n_quad
         self.use_quadratic_adv = use_quadratic_adv
         self.use_cubic_sat = use_cubic_sat
+        self.max_diss_scale = max_diss_scale
 
         # Linear/Bilinear skew-symmetric part J(phi) = J_0 + sum_m phi_m J_m
         self.W_skew = nn.Parameter(torch.randn(1 + n_phi, n_modes, n_modes) * 0.05)
 
-        # Positive-semidefinite dissipation R(phi) = L(phi) L(phi)^T (Cholesky-like)
+        # Positive-semidefinite dissipation R(phi) = L(phi) L(phi)^T (bounded smoothly for RK4 stability)
         self.L_diss = nn.Parameter(torch.zeros(1 + n_phi, n_modes, n_modes))
         with torch.no_grad():
-            self.L_diss[0].copy_(torch.eye(n_modes) * 0.25)
+            self.L_diss[0].copy_(torch.eye(n_modes) * 0.20)
 
         # Mode-wise parameter-dependent Hopf growth/damping shift mu(phi)
         self.mu_head = nn.Linear(n_phi, n_modes)
@@ -196,71 +198,120 @@ class _LPVGalerkinODE(nn.Module):
 
         if use_quadratic_adv:
             # Energy-preserving triadic advection: M(q) = sum_j (v_j^T q) (U_j - U_j^T)
-            self.V_adv = nn.Parameter(torch.randn(n_quad, n_modes) * (0.05 / np.sqrt(n_modes)))
+            self.V_adv = nn.Parameter(torch.randn(n_quad, n_modes) * (0.04 / np.sqrt(n_modes)))
             self.U_adv = nn.Parameter(torch.randn(n_quad, n_modes, n_modes) * 0.02)
 
         if use_cubic_sat:
-            # Global Stuart-Landau nonlinear saturation: -softplus(beta) * ||q||^2 * q
-            self.beta_sat = nn.Parameter(torch.full((n_modes,), -3.0))
+            # Scalar isotropic Stuart-Landau radial damping parameter gamma in (0, 0.25)
+            # Integrated ANALYTICALLY via z <- z / sqrt(1 + 2 * gamma * dt * ||z||^2) so it cannot NaN!
+            self.beta_sat = nn.Parameter(torch.tensor(-2.0))
 
-    def precompute_linear_terms(self, phi_seq: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """
-        Precompute time-varying (J, R, forcing+mu) across an entire rollout sequence (B, T, n_phi)
-        before the sequential time loop, cutting CUDA kernel overhead by >5x.
-        """
+    def _effective_skew_and_diss(self, phi_seq: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         B, T, _ = phi_seq.shape
         ones = torch.ones((B, T, 1), device=phi_seq.device, dtype=phi_seq.dtype)
-        weights = torch.cat([ones, phi_seq], dim=-1)  # (B, T, 1 + n_phi)
+        # Bound kinematic weights smoothly to prevent quadratic OOD explosion while preserving linear local behavior
+        phi_bound = 2.5 * torch.tanh(phi_seq / 2.5)
+        weights = torch.cat([ones, phi_bound], dim=-1)  # (B, T, 1 + n_phi)
 
         skew_basis = self.W_skew - self.W_skew.transpose(-1, -2)  # (1 + n_phi, r, r)
         J_seq = torch.einsum("btm,mij->btij", weights, skew_basis)
 
-        L_seq = torch.einsum("btm,mij->btij", weights, self.L_diss)
+        L_raw = torch.einsum("btm,mij->btij", weights, self.L_diss)
+        L_seq = self.max_diss_scale * torch.tanh(L_raw / self.max_diss_scale)
         R_seq = torch.matmul(L_seq, L_seq.transpose(-1, -2))  # symmetric PSD
 
-        mu_seq = torch.tanh(self.mu_head(phi_seq)) * 0.5  # (B, T, 1)
+        mu_seq = torch.tanh(self.mu_head(phi_bound)) * 0.5  # (B, T, r)
         f_seq = self.force(phi_seq)  # (B, T, r)
         return J_seq, R_seq, mu_seq, f_seq
 
+    def precompute_linear_terms(self, phi_seq: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Precompute A_seq = J - R + diag(mu) [B, T, r, r] and f_seq [B, T, r] outside time loop."""
+        J_seq, R_seq, mu_seq, f_seq = self._effective_skew_and_diss(phi_seq)
+        A_seq = J_seq - R_seq + torch.diag_embed(mu_seq)
+        return A_seq, f_seq
+
+    def _advect_rhs(self, z: torch.Tensor, skew_U: torch.Tensor) -> torch.Tensor:
+        """Compute M(z) z identically satisfying z^T M(z) z == 0 without 3D (B,r,r) allocation."""
+        proj = z @ self.V_adv.t()  # (B, K)
+        uz = torch.einsum("kij,bj->bki", skew_U, z)  # (B, K, r)
+        return torch.einsum("bk,bki->bi", proj, uz)
+
     def rhs_precomputed(
-        self, z: torch.Tensor, J: torch.Tensor, R: torch.Tensor, mu: torch.Tensor, f: torch.Tensor
+        self, z: torch.Tensor, A: torch.Tensor, f: torch.Tensor, skew_U: torch.Tensor | None
     ) -> torch.Tensor:
-        """Evaluate dz/dt using precomputed linear LPV operators."""
-        dz = torch.bmm(J - R, z.unsqueeze(-1)).squeeze(-1) + mu * z + f
-
-        if self.use_quadratic_adv:
-            proj = z @ self.V_adv.t()  # (B, n_quad)
-            skew_U = self.U_adv - self.U_adv.transpose(-1, -2)  # (n_quad, r, r)
-            M_q = torch.einsum("bj,jik->bik", proj, skew_U)
-            dz = dz + torch.bmm(M_q, z.unsqueeze(-1)).squeeze(-1)
-
-        if self.use_cubic_sat:
-            e2 = (z * z).sum(dim=-1, keepdim=True)
-            gamma = torch.nn.functional.softplus(self.beta_sat)
-            dz = dz - gamma.unsqueeze(0) * e2 * z
-
+        """Evaluate non-stiff ODE RHS dz/dt (radial cubic damping applied analytically via operator split)."""
+        dz = torch.bmm(A, z.unsqueeze(-1)).squeeze(-1) + f
+        if self.use_quadratic_adv and skew_U is not None:
+            dz = dz + self._advect_rhs(z, skew_U)
         return dz
 
-    def rhs(self, z: torch.Tensor, phi: torch.Tensor) -> torch.Tensor:
-        """Single-step dz/dt evaluation (used in tests and single-step diagnostics)."""
-        J, R, mu, f = self.precompute_linear_terms(phi.unsqueeze(1))
-        return self.rhs_precomputed(z, J[:, 0], R[:, 0], mu[:, 0], f[:, 0])
+    def apply_exact_cubic_flow(self, z: torch.Tensor, dt: float) -> torch.Tensor:
+        """Exact analytical flow of dz/dt = -gamma * ||z||^2 * z (unconditionally stable for any ||z||)."""
+        if not self.use_cubic_sat:
+            return z
+        gamma = 0.25 * torch.sigmoid(self.beta_sat)
+        e2 = torch.sum(z * z, dim=-1, keepdim=True)
+        return z * torch.rsqrt(1.0 + 2.0 * gamma * dt * e2)
 
-    def rollout_rk4(self, z0: torch.Tensor, phi_seq: torch.Tensor, dt: float) -> torch.Tensor:
-        """Roll out H steps in parallel across batch using precomputed LPV operators + RK4."""
+    def rhs(self, z: torch.Tensor, phi: torch.Tensor, include_cubic: bool = True) -> torch.Tensor:
+        """Single-step continuous RHS evaluation (for invariant tests & diagnostics)."""
+        A, f = self.precompute_linear_terms(phi.unsqueeze(1))
+        skew_U = (self.U_adv - self.U_adv.transpose(-1, -2)) if self.use_quadratic_adv else None
+        dz = self.rhs_precomputed(z, A[:, 0], f[:, 0], skew_U)
+        if include_cubic and self.use_cubic_sat:
+            gamma = 0.25 * torch.sigmoid(self.beta_sat)
+            e2 = torch.sum(z * z, dim=-1, keepdim=True)
+            dz = dz - gamma * e2 * z
+        return dz
+
+    def rollout_rk4(self, z0: torch.Tensor, phi_seq: torch.Tensor, dt: float, n_substeps: int = 2) -> torch.Tensor:
+        """
+        Roll out H steps via n_substeps-RK4 for (L(phi) + M(z) + f) combined with
+        exact analytical Stuart-Landau cubic radial operator splitting.
+        """
         H = phi_seq.shape[1] - 1
-        phi_mid = 0.5 * (phi_seq[:, :-1] + phi_seq[:, 1:])
-        J0, R0, mu0, f0 = self.precompute_linear_terms(phi_seq)
-        Jm, Rm, mum, fm = self.precompute_linear_terms(phi_mid)
+        dt_sub = dt / n_substeps
+        skew_U = (self.U_adv - self.U_adv.transpose(-1, -2)) if self.use_quadratic_adv else None
+
+        # Precompute endpoints + intermediate substep kinematics across entire trajectory
+        # Total kinematic grid points per step: 2 * n_substeps (start + midpoints) -> vectorize cleanly!
+        A0, f0 = self.precompute_linear_terms(phi_seq)
+        # Midpoints at (k + 0.5/n_substeps) if n_substeps == 2: sub-knots 0.0, 0.25, 0.5, 0.75, 1.0
+        if n_substeps == 2:
+            phi_q1 = 0.75 * phi_seq[:, :-1] + 0.25 * phi_seq[:, 1:]
+            phi_q2 = 0.50 * phi_seq[:, :-1] + 0.50 * phi_seq[:, 1:]
+            phi_q3 = 0.25 * phi_seq[:, :-1] + 0.75 * phi_seq[:, 1:]
+            A_q, f_q = self.precompute_linear_terms(torch.cat([phi_q1, phi_q2, phi_q3], dim=1))
+            A1, A2, A3 = A_q[:, :H], A_q[:, H : 2 * H], A_q[:, 2 * H :]
+            f1, f2, f3 = f_q[:, :H], f_q[:, H : 2 * H], f_q[:, 2 * H :]
 
         z = z0
         preds = []
         for k in range(H):
-            k1 = self.rhs_precomputed(z, J0[:, k], R0[:, k], mu0[:, k], f0[:, k])
-            k2 = self.rhs_precomputed(z + 0.5 * dt * k1, Jm[:, k], Rm[:, k], mum[:, k], fm[:, k])
-            k3 = self.rhs_precomputed(z + 0.5 * dt * k2, Jm[:, k], Rm[:, k], mum[:, k], fm[:, k])
-            k4 = self.rhs_precomputed(z + dt * k3, J0[:, k + 1], R0[:, k + 1], mu0[:, k + 1], f0[:, k + 1])
-            z = z + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+            if n_substeps == 2:
+                # Substep 1: [0 -> 0.5]
+                k1 = self.rhs_precomputed(z, A0[:, k], f0[:, k], skew_U)
+                k2 = self.rhs_precomputed(z + 0.5 * dt_sub * k1, A1[:, k], f1[:, k], skew_U)
+                k3 = self.rhs_precomputed(z + 0.5 * dt_sub * k2, A1[:, k], f1[:, k], skew_U)
+                k4 = self.rhs_precomputed(z + dt_sub * k3, A2[:, k], f2[:, k], skew_U)
+                z = z + (dt_sub / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+                z = self.apply_exact_cubic_flow(z, dt_sub)
+                # Substep 2: [0.5 -> 1.0]
+                k1 = self.rhs_precomputed(z, A2[:, k], f2[:, k], skew_U)
+                k2 = self.rhs_precomputed(z + 0.5 * dt_sub * k1, A3[:, k], f3[:, k], skew_U)
+                k3 = self.rhs_precomputed(z + 0.5 * dt_sub * k2, A3[:, k], f3[:, k], skew_U)
+                k4 = self.rhs_precomputed(z + dt_sub * k3, A0[:, k + 1], f0[:, k + 1], skew_U)
+                z = z + (dt_sub / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+                z = self.apply_exact_cubic_flow(z, dt_sub)
+            else:
+                A_m = 0.5 * (A0[:, k] + A0[:, k + 1])
+                f_m = 0.5 * (f0[:, k] + f0[:, k + 1])
+                k1 = self.rhs_precomputed(z, A0[:, k], f0[:, k], skew_U)
+                k2 = self.rhs_precomputed(z + 0.5 * dt * k1, A_m, f_m, skew_U)
+                k3 = self.rhs_precomputed(z + 0.5 * dt * k2, A_m, f_m, skew_U)
+                k4 = self.rhs_precomputed(z + dt * k3, A0[:, k + 1], f0[:, k + 1], skew_U)
+                z = z + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+                z = self.apply_exact_cubic_flow(z, dt)
             preds.append(z)
         return torch.stack(preds, dim=1)
 
@@ -277,11 +328,12 @@ class EnergyPreservingLPVGalerkin:
         n_quad: int = 8,
         use_quadratic_adv: bool = True,
         use_cubic_sat: bool = True,
-        include_quadratic_phi: bool = True,
+        include_quadratic_phi: bool = False,
         dt: float = 0.1,
         rollout_horizon: int = 65,
-        epochs: int = 250,
-        lr: float = 3e-3,
+        epochs: int = 160,
+        lr: float = 4e-3,
+        n_substeps: int = 2,
         seed: int = 2025,
     ):
         self.n_modes = n_modes
@@ -293,6 +345,7 @@ class EnergyPreservingLPVGalerkin:
         self.rollout_horizon = rollout_horizon
         self.epochs = epochs
         self.lr = lr
+        self.n_substeps = n_substeps
         self.seed = seed
         self.pod: PODBasis | None = None
         self.ode: _LPVGalerkinODE | None = None
@@ -361,7 +414,7 @@ class EnergyPreservingLPVGalerkin:
                 z_cur = Z0_t[idx]
                 phi_b = Phi_t[idx, : cur_H + 1]
                 tgt_b = Ztgt_t[idx, :cur_H]
-                pred_seq = self.ode.rollout_rk4(z_cur, phi_b, self.dt)
+                pred_seq = self.ode.rollout_rk4(z_cur, phi_b, self.dt, n_substeps=self.n_substeps)
 
                 # Relative trajectory MSE + energy-matching regularizer (prevents amplitude collapse)
                 mse_loss = torch.mean((pred_seq - tgt_b) ** 2)
@@ -390,6 +443,6 @@ class EnergyPreservingLPVGalerkin:
         )
         z_cur = torch.tensor(z0[None, :], dtype=torch.float32, device=device)
         phi_t = torch.tensor(phi_seq[None, :, :], dtype=torch.float32, device=device)
-        z_pred = self.ode.rollout_rk4(z_cur, phi_t, self.dt).squeeze(0).cpu().numpy() * self.z_scale
+        z_pred = self.ode.rollout_rk4(z_cur, phi_t, self.dt, n_substeps=self.n_substeps).squeeze(0).cpu().numpy() * self.z_scale
         vecs_pred = self.pod.decode(z_pred)
         return unflatten_case_velocities(vecs_pred, ny, nx)

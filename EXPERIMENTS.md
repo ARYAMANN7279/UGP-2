@@ -35,3 +35,37 @@ Before running `scripts/stage2_sciml_ablation.py` on Kaggle T4:
 3. **Full Energy-Preserving Galerkin LPV (`lpv_ph_ode_r40_galerkin`, `lpv_ph_ode_r60_galerkin`, 3 seeds):**
    - Adding $q^\top M(q) q = 0$ quadratic advection + cubic Stuart–Landau saturation outperforms `lpv_ph_ode_r40_linear` on `freq_extrap_f0p5` and `near_resonance_f0p25` by preventing unphysical amplitude drift (`final_amp_ratio ∈ [0.85, 1.15]`, `mean_nmse < 0.60` on `freq_extrap_f0p5` and `< 0.35` on `freq_interp`), beating both `dmdc` and `pod_lstm_r20` across all 3 OOD folds.
    - `r=60` improves short-horizon accuracy over `r=40` (`trunc_nmse` drops `5×`), though higher dimensionality may trade slightly on `freq_extrap_f0p5` — we pre-register testing both cleanly.
+
+---
+
+## Stage 2a — Bilinear LPV-DMDc + Initial Port-Hamiltonian Galerkin ODE (Completed on Kaggle CPU, `results/stage2a/stage2a_results.json`)
+
+### Observed Outcomes vs. Stage 2 Predictions
+1. **Analytic Bilinear LPV-DMDc (`AnalyticBilinearDMDc`):**
+   - `nocap` exploded on `in_sample` (`204,483`) and `freq_extrap_f0p5` (`1.32e8`) — confirming spectral/norm control is strictly necessary for bilinear terms.
+   - `bilinear_r40_quadphi_r10_cap1p00` reduced `near_resonance_f0p25` from `2.086` (`dmdc_r40_ridge`) to **`0.4793`** and `freq_extrap_f0p5` from `23.752` down to **`0.7999`**, but naive scalar spectral capping damped final amplitude to **`0.435`**.
+   - `bilinear_r20_quadphi_cap1p00` exploded on `f0p5` (`12.526`) while `linphi` stayed bounded (`1.011`), proving unbounded $\dot\alpha^2$ features harm frequency extrapolation.
+2. **Initial `lpv_ph_ode_r30_galerkin_3seed` (Explicit RK4, `dt=0.1`, `include_quadratic_phi=True`):**
+   - **Massive breakthrough on every non-NaN seed:**
+     - `in_sample_future`: Seed 0 **`0.0128`** (`amp=1.002, cos=0.989`), Seed 1 **`0.0093`** (`amp=0.999, cos=0.994`) — **20×–33× better** than `dmdc_r20` (`0.3046`) and **~15×–20× better** than `pod_lstm_r20` (`0.1860`).
+     - `near_resonance_f0p25`: Seed 0 **`0.1555`** (`cos=0.922`), Seed 1 **`0.2172`** (`cos=0.795`) — beating `dmdc_r40` (`2.0857`) and `pod_lstm_r20` (`0.6557 ± 0.252`).
+     - `freq_interp` (all 3 seeds finite!): **`0.4856 ± 0.021`** (`amp=0.806`) — beating both `dmdc_r20` (`0.6265`) and `pod_lstm_r20` (`0.9406 ± 0.114`).
+   - **Diagnosed Failure Mode (`NaN` on Seed 2 & `freq_extrap_f0p5`):** Two numerical issues: (a) unbounded $\dot\alpha^2$ grows too aggressively at $f_P=0.5$, and (b) explicit RK4 at $\Delta t=0.1$ violates its stability limit on the stiff cubic term $-\gamma \|z\|^2 z$ when $\|z\|$ spikes transiently.
+
+---
+
+## Stage 2b — Exact Operator-Split LPV Port-Hamiltonian Galerkin ODE (Pre-Registered Predictions)
+
+Fixes applied in `src/c22/models/lpv_koopman.py` (`tests/test_lpv_math.py` passes with `8.88e-16` conservation and bounded `||1e4|| -> 12.95` radial split):
+- Linear bounded kinematics (`include_quadratic_phi=False` + smooth `2.5 * tanh(phi / 2.5)` modulation + bounded `L_diss`).
+- `n_substeps=2` RK4 ($\Delta t_{\text{sub}} = 0.05$) coupled with **exact analytical Stuart–Landau operator splitting** $z \leftarrow z (1 + 2\gamma\Delta t\|z\|^2)^{-1/2}$.
+
+**Pre-registered predictions for `scripts/stage2b_stable_galerkin.py` (`r=30`, 3 seeds):**
+1. **Zero `NaN`s:** `3/3` seeds finite and stable across **all 4 splits**, including `freq_extrap_f0p5`.
+2. **`lpv_ph_ode_r30_galerkin_split` vs. baselines:**
+   - `in_sample_future`: `mean_nmse <= 0.03`, `final_amp_ratio ∈ [0.92, 1.08]`, `final_phase_cos >= 0.97`.
+   - `near_resonance_f0p25`: `mean_nmse <= 0.30` (beating `pod_lstm` `0.656` and `dmdc_r40` `2.086`).
+   - `freq_interp`: `mean_nmse <= 0.45` (beating `dmdc_r20` `0.626` and `pod_lstm` `0.941`).
+   - `freq_extrap_f0p5`: `mean_nmse <= 0.85` with `final_amp_ratio >= 0.60` (avoiding `dmdc_r20` `2.82` explosion and `bilinear` `0.43` over-damping).
+3. **Ablation (`galerkin_split` vs `linear_split` without $M(z)z$ & cubic split):** Adding exact energy-preserving triadic advection $M(z)z$ + cubic split improves `freq_extrap_f0p5` and multi-seed variance relative to the linear-in-$z$ LPV ODE.
+
