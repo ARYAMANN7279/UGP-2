@@ -1,0 +1,25 @@
+# Large datasets, downloaded artifacts & macOS/Drive junk
+*.h5
+*.hdf5
+*.part
+Icon
+Icon?
+.DS_Store
+
+# Python & ML environments / checkpoints
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+checkpoints/
+runs/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.npy
+*.npz
+scratch/
