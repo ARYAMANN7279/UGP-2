@@ -61,6 +61,10 @@ def ensure_data(data_dir: Path) -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
     for fname, fid in GDRIVE_FILES.items():
         dst = data_dir / fname
+        # Prefer an attached Kaggle dataset: the organisers' Drive files started requiring sign-in.
+        attached = next(Path("/kaggle/input").rglob(fname), None) if Path("/kaggle/input").exists() else None
+        if attached is not None and not dst.exists():
+            dst.symlink_to(attached)
         if not dst.exists() or dst.stat().st_size < 500:
             subprocess.run(["gdown", f"https://drive.google.com/uc?id={fid}", "-O", str(dst)], check=True)
 

@@ -9,7 +9,9 @@
   "enable_tpu": true,
   "enable_internet": true,
   "keywords": [],
-  "dataset_sources": [],
+  "dataset_sources": [
+    "aryamannsrivastava/ugp2-c22-data"
+  ],
   "kernel_sources": [],
   "competition_sources": [],
   "model_sources": []
