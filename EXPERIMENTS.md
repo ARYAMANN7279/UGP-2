@@ -69,3 +69,51 @@ Fixes applied in `src/c22/models/lpv_koopman.py` (`tests/test_lpv_math.py` passe
    - `freq_extrap_f0p5`: `mean_nmse <= 0.85` with `final_amp_ratio >= 0.60` (avoiding `dmdc_r20` `2.82` explosion and `bilinear` `0.43` over-damping).
 3. **Ablation (`galerkin_split` vs `linear_split` without $M(z)z$ & cubic split):** Adding exact energy-preserving triadic advection $M(z)z$ + cubic split improves `freq_extrap_f0p5` and multi-seed variance relative to the linear-in-$z$ LPV ODE.
 
+
+---
+
+## Stage 2 (T4 run, `results/stage2/stage2_results.json`) — recorded 2026-12-14
+
+Run with the pre-operator-split code (`64d192b`); it finished after Stage 2a but had not been written up.
+
+| Prediction | Outcome |
+| --- | --- |
+| Bilinear DMDc cap: near-resonance `< 0.8`, `f0p5` `< 1.2` | r=20 **failed** (0.94 / 16.7); r=60 held (0.62 / 0.90) |
+| `r40_linear`: in-sample `< 0.15`, interp `< 0.50`, amp in [0.8, 1.2] | NMSE held (0.014 / 0.49); amp **failed** near resonance (1.48); NaN on `f0p5` |
+| Galerkin r40/r60: stable, `f0p5 < 0.60`, interp `< 0.35` | **Failed**: r40 NaN on every split; r60 gave 0.0049 in-sample and 0.19 near resonance but NaN on interp and `f0p5` |
+
+## Stage 2b — partial (`results/stage2b/stage2b_partial_from_log.json`)
+
+The CPU kernel was cancelled at about 11.5 h (40–55 min per model), before writing its JSON. Numbers are recovered from its log.
+
+| Split | linear r30 | Galerkin r30 | Prediction for Galerkin |
+| --- | --- | --- | --- |
+| in_sample_future (3 seeds) | 0.048 | **0.029 ± 0.003** (amp 1.00, cos 0.98) | `<= 0.03`: held |
+| near_resonance (3 seeds) | 1.41 | **0.19 ± 0.03** (amp 0.71, cos 0.88) | `<= 0.30`: held |
+| freq_interp | 0.43 (2 seeds) | not run | open |
+| freq_extrap_f0p5 | not run | not run | open |
+
+## Analog (periodic-replay) baseline — measured locally, `src/c22/analog.py`
+
+For a seen `(alpha0, f_P)`, replay the training window whose pitch kinematics match over all 200 steps and whose velocity best matches the 70-frame hindcast.
+
+- Held-out check (library frames 0–599, forecast 670–799): median NMSE **8.6e-8**. 12 of 16 cases are below 1e-3 and `a30_f0p1` is 1.0e-2.
+- It fails where the wake is not phase-locked (`a30_f0p05` 1.31, `a30_f0p35` 0.56), so the mean (0.12) is worse than the neural ODE.
+- Consequence: the in-sample-future skill of any model has to be judged against this. It says nothing about unseen conditions.
+
+## Stage 3 — JAX port, ablations and blind forecasts (pre-registered 2026-12-14, before running)
+
+`scripts/stage3_jax.py`. Same equations, loss and optimiser as `lpv_koopman.py`, compiled and vmapped over 5 seeds. LRO folds are scored on hindcast windows starting at 100, 300 and 500.
+
+Predictions:
+1. JAX and PyTorch rollout and gradients agree to `< 1e-3` relative.
+2. `galerkin_r30` has no NaN on any split; freq_interp `<= 0.45`; `f0p5` `<= 0.85` with final amp `>= 0.60`.
+3. The 5-seed ensemble NMSE is no worse than the single-seed mean on every LRO fold.
+4. Dense training (stride 4, 300 epochs) lowers the LRO-average NMSE by `>= 10 %` at the same r.
+5. r=60 beats r=30 in-sample but changes the LRO average by less than 10 %.
+6. Fine-tuning on the 70-frame hindcast lowers near-resonance NMSE by `>= 10 %` without worsening another fold by more than 10 %.
+
+Fixed selection rules:
+- Model: lowest ensemble NMSE averaged over the three LRO folds; within 5 % take the earlier (simpler) candidate.
+- Seen blind cases: replay if it beat the selected model on frames 670–799 **and** its blind hindcast NMSE is `<= 5e-3`; otherwise the model.
+- Limitation: training has only `alpha0` 25 and 30, so no fold tests interpolation to the blind `a28` cases.

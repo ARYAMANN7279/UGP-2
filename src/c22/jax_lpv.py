@@ -1,0 +1,174 @@
+"""JAX port of `_LPVGalerkinODE` (models/lpv_koopman.py), compiled with scan and vmapped over seeds.
+
+Same equations, knots, operator splitting, loss and optimiser as the PyTorch version.
+Only the evaluation order differs: A(phi) z is applied as J z - L (L^T z) + mu z
+without forming per-sample A matrices. `scripts/stage3_jax.py` checks rollout and
+gradient parity against PyTorch before any training.
+"""
+
+from __future__ import annotations
+
+from functools import partial
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import optax
+
+MAX_DISS = 1.5
+
+
+def init_params(key, r: int, n_phi: int, n_quad: int, quad: bool) -> dict:
+    k1, k2, k3 = jax.random.split(key, 3)
+    m = 1 + n_phi
+    p = {
+        "W_skew": jax.random.normal(k1, (m, r, r)) * 0.05,
+        "L_diss": jnp.zeros((m, r, r)).at[0].set(jnp.eye(r) * 0.20),
+        "mu_W": jnp.zeros((r, n_phi)),
+        "mu_b": jnp.zeros(r),
+        "f_W": jnp.zeros((r, n_phi)),
+        "f_b": jnp.zeros(r),
+    }
+    if quad:
+        p["V_adv"] = jax.random.normal(k2, (n_quad, r)) * (0.04 / np.sqrt(r))
+        p["U_adv"] = jax.random.normal(k3, (n_quad, r, r)) * 0.02
+        p["beta_sat"] = jnp.array(-2.0)
+    return p
+
+
+def rollout(p: dict, z0, phi, dt: float):
+    """z0 [B, r], phi [B, H+1, n_phi] -> predictions [B, H, r] (2-substep RK4 + exact cubic flow)."""
+    quad = "V_adv" in p
+    skew = p["W_skew"] - jnp.swapaxes(p["W_skew"], -1, -2)
+    skew_u = p["U_adv"] - jnp.swapaxes(p["U_adv"], -1, -2) if quad else None
+    dt_sub = dt / 2.0
+    gamma = 0.25 * jax.nn.sigmoid(p["beta_sat"]) if quad else 0.0
+
+    def knot(ph):
+        bounded = 2.5 * jnp.tanh(ph / 2.5)
+        w = jnp.concatenate([jnp.ones_like(bounded[:, :1]), bounded], axis=-1)
+        L = MAX_DISS * jnp.tanh(jnp.einsum("bm,mij->bij", w, p["L_diss"]) / MAX_DISS)
+        mu = jnp.tanh(bounded @ p["mu_W"].T + p["mu_b"]) * 0.5
+        f = ph @ p["f_W"].T + p["f_b"]
+        return w, L, mu, f
+
+    def rhs(z, kn):
+        w, L, mu, f = kn
+        jz = jnp.einsum("bm,bmi->bi", w, jnp.einsum("mij,bj->bmi", skew, z))
+        rz = jnp.einsum("bij,bj->bi", L, jnp.einsum("bji,bj->bi", L, z))
+        out = jz - rz + mu * z + f
+        if quad:
+            proj = z @ p["V_adv"].T
+            out = out + jnp.einsum("bk,bki->bi", proj, jnp.einsum("kij,bj->bki", skew_u, z))
+        return out
+
+    def substep(z, a, m, b):
+        k1 = rhs(z, a)
+        k2 = rhs(z + 0.5 * dt_sub * k1, m)
+        k3 = rhs(z + 0.5 * dt_sub * k2, m)
+        k4 = rhs(z + dt_sub * k3, b)
+        z = z + (dt_sub / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        if quad:
+            z = z / jnp.sqrt(1.0 + 2.0 * gamma * dt_sub * jnp.sum(z * z, axis=-1, keepdims=True))
+        return z
+
+    def step(z, ends):
+        a, b = ends
+        kn = [knot((1 - s) * a + s * b) for s in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        z = substep(z, kn[0], kn[1], kn[2])
+        z = substep(z, kn[2], kn[3], kn[4])
+        return z, z
+
+    ends = (jnp.swapaxes(phi[:, :-1], 0, 1), jnp.swapaxes(phi[:, 1:], 0, 1))
+    _, preds = jax.lax.scan(step, z0, ends)
+    return jnp.swapaxes(preds, 0, 1)
+
+
+def loss_fn(p, z0, phi, tgt, sample_w, h_mask, dt):
+    """MSE + 0.1 * energy match, over real samples and the first cur_H steps."""
+    pred = rollout(p, z0, phi, dt)
+    w = sample_w[:, None] * h_mask[None, :]
+    mse = jnp.sum(w[..., None] * (pred - tgt) ** 2) / (jnp.sum(w) * pred.shape[-1])
+    pe = jnp.sqrt(jnp.sum(pred**2, axis=-1) + 1e-6)
+    te = jnp.sqrt(jnp.sum(tgt**2, axis=-1) + 1e-6)
+    return mse + 0.1 * jnp.sum(w * (pe - te) ** 2) / jnp.sum(w)
+
+
+def _optimiser():
+    return optax.chain(
+        optax.clip_by_global_norm(1.0),
+        optax.inject_hyperparams(optax.adamw)(learning_rate=1e-3, weight_decay=1e-5),
+    )
+
+
+@partial(jax.jit, static_argnames=("dt",))
+def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt):
+    """One optimiser step for every seed; all batch arguments have a leading seed axis."""
+
+    def one(p, s, a, b, c, d):
+        g = jax.grad(loss_fn)(p, a, b, c, d, h_mask, dt)
+        s[1].hyperparams["learning_rate"] = lr
+        updates, s = _optimiser().update(g, s, p)
+        return optax.apply_updates(p, updates), s
+
+    return jax.vmap(one)(params, state, z0, phi, tgt, sample_w)
+
+
+def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256):
+    """Train one model per seed; returns a parameter pytree with a leading seed axis."""
+    n, H = tgt.shape[0], tgt.shape[1]
+    params = jax.vmap(lambda s: init_params(jax.random.PRNGKey(s), r, phi.shape[-1], n_quad, quad))(
+        jnp.array(seeds)
+    )
+    state = jax.vmap(_optimiser().init)(params)
+    rngs = [np.random.default_rng(s) for s in seeds]
+    z0, phi, tgt = jnp.asarray(z0), jnp.asarray(phi), jnp.asarray(tgt)
+    n_batches = int(np.ceil(n / batch))
+    for ep in range(epochs):
+        cur_h = min(H, max(10, int(10 + (H - 10) * (ep + 1) / max(1, int(0.4 * epochs)))))
+        h_mask = jnp.asarray((np.arange(H) < cur_h).astype(np.float32))
+        lr_ep = lr * 0.05 + (lr - lr * 0.05) * 0.5 * (1 + np.cos(np.pi * ep / epochs))
+        # Pad the last batch by repetition; padded slots carry zero loss weight.
+        perms = np.stack([np.resize(g.permutation(n), n_batches * batch) for g in rngs])
+        weights = (np.arange(n_batches * batch) < n).astype(np.float32)
+        for i in range(n_batches):
+            idx = perms[:, i * batch : (i + 1) * batch]
+            sw = jnp.tile(jnp.asarray(weights[i * batch : (i + 1) * batch]), (len(seeds), 1))
+            params, state = _train_step(params, state, z0[idx], phi[idx], tgt[idx], sw, h_mask, lr_ep, dt=dt)
+    return params
+
+
+@partial(jax.jit, static_argnames=("dt",))
+def predict(params, z0, phi, dt):
+    """params with a leading seed axis; z0 [B, r], phi [B, H+1, n_phi] -> [seeds, B, H, r]."""
+    return jax.vmap(lambda p: rollout(p, z0, phi, dt))(params)
+
+
+@partial(jax.jit, static_argnames=("dt",))
+def _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt):
+    def one(p, p0, s):
+        def obj(q):
+            ones_s = jnp.ones(z0.shape[0])
+            ones_h = jnp.ones(tgt.shape[1])
+            prox = sum(jnp.sum((a - b) ** 2) for a, b in zip(jax.tree_util.tree_leaves(q), jax.tree_util.tree_leaves(p0)))
+            return loss_fn(q, z0, phi, tgt, ones_s, ones_h, dt) + 1e-3 * prox
+
+        g = jax.grad(obj)(p)
+        s[1].hyperparams["learning_rate"] = lr
+        updates, s = _optimiser().update(g, s, p)
+        return optax.apply_updates(p, updates), s
+
+    return jax.vmap(one)(params, anchor, state)
+
+
+def adapt(params, z_hind, phi_hind, *, dt, horizon=30, steps=60, lr=5e-4):
+    """Fine-tune every seed on one case's hindcast only. z_hind [nt_hind, r], phi_hind [nt_hind, n_phi]."""
+    starts = range(0, len(z_hind) - horizon)
+    z0 = jnp.asarray(np.stack([z_hind[s] for s in starts]))
+    phi = jnp.asarray(np.stack([phi_hind[s : s + horizon + 1] for s in starts]))
+    tgt = jnp.asarray(np.stack([z_hind[s + 1 : s + horizon + 1] for s in starts]))
+    state = jax.vmap(_optimiser().init)(params)
+    anchor = params
+    for _ in range(steps):
+        params, state = _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt=dt)
+    return params
