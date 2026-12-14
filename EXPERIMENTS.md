@@ -120,3 +120,14 @@ Fixed selection rules:
 
 ### Stage 3 compute change (2026-12-14, before any result)
 Kaggle returned a CPU-only machine for TPU requests and both GPU slots were busy, so Stage 3 runs as four CPU shards (one per split) plus a final run. Equations, configs, seeds, predictions and selection rules are unchanged. A dense config is skipped if its predicted cost would pass a 10.5 h budget; a config is eligible for selection only if all three LRO folds finished it.
+
+### Stage 3 addendum: periodic-extrapolation baseline (pre-registered 2026-12-14, before running)
+
+Added after the near-resonance shard showed hindcast adaptation taking `galerkin_r60` from 0.154 to 0.0047, which suggests the response is locked to the pitching. `scripts/periodic_baseline.py` continues the 70-frame hindcast with a per-pixel harmonic fit at the pitching frequency (no training; harmonic count chosen on hindcast frames 55-69). It applies only when the hindcast holds a full period (`f >= 0.15`).
+
+Predictions:
+1. On `a25_f0p25` and `a30_f0p25` its NMSE is below the adapted `galerkin_r60` value of 0.0047.
+2. It fails on `a30_f0p35` (NMSE `> 0.1`), as replay did.
+3. Wherever its self-check NMSE is `<= 0.01`, its forecast NMSE is `<= 0.02`.
+
+This changes no selection rule already fixed above.
