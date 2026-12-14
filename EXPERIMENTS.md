@@ -138,3 +138,28 @@ Outcome (`results/stage3/periodic_baseline.json`): all three predictions held.
 3. 27 of 36 windows pass the self-check (`<= 0.01`); their worst NMSE is 0.0015.
 
 On the blind set 16 of 31 cases pass the self-check (10 at `a25`, `a28_f0p15`, 5 at `a30`). For these a no-training baseline is likely far better than any model tried so far; the neural model matters for the other 15. Using it in the submission would be a new selection rule, not yet adopted.
+
+### Stage 3 validation outcomes (four CPU shards, `results/stage3/`)
+
+Seed-ensemble NMSE (`plain` / `adapted` to the 70-frame hindcast):
+
+| Config | in-sample future | near resonance | freq interp | freq extrap f0p5 | LRO average |
+| --- | --- | --- | --- | --- | --- |
+| `linear_r30` | 0.032 / 0.042 | 1.360 / 0.022 | 0.421 / 0.032 | 0.221 / 0.046 | 0.667 / 0.033 |
+| `galerkin_r30` | 0.016 / 0.024 | 0.126 / 0.0075 | 0.342 / 0.018 | 0.221 / 0.035 | 0.230 / **0.020** |
+| `galerkin_r60` | 0.0085 / 7.05 | 0.154 / 0.0047 | 0.340 / 0.015 | 148 / 105 | 49 / 35 |
+
+Against the predictions:
+1. Held: parity about 1.4e-6.
+2. Held: no NaN; freq_interp 0.342; f0p5 0.221 with amp 0.72.
+3. Held on every LRO fold and config.
+4. Not tested: the dense configs did not fit the CPU time budget.
+5. Half held: r=60 beats r=30 in-sample (0.0085 vs 0.016), but its LRO average is far worse because it blows up on f0p5.
+6. Held for the LRO folds. In-sample, adaptation makes `galerkin_r30` worse (0.016 to 0.024).
+
+Selected by the fixed rule: `galerkin_r30`, adapted.
+
+The three LRO windows (100, 300, 500) give nearly identical scores where the response repeats with the pitching, so they are not three independent tests.
+
+### Stage 3 rule added before the final run (2026-12-14)
+Decided by Aryamann after seeing the validation results above, so it is **not** part of the original pre-registration: a blind case whose periodic-extrapolation self-check NMSE is `<= 0.01` is forecast by periodic extrapolation (16 of 31 cases). All other cases follow the rules fixed earlier.
