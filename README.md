@@ -17,3 +17,21 @@ gdown --folder "https://drive.google.com/drive/folders/1o-LJC5NSKtCndNWiqAhOCP_Z
 
 - Challenge portal: https://fluids-challenge.engin.umich.edu/
 - Intent to Participate form: [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfxmy6TsukLyUgyn3Kol4UJuzh8ZYmtOwEIZuZDs5DiqRNduA/viewform?usp=header)
+
+> The Drive files started requiring sign-in (seen 2026-12-14), so `gdown` may fail; download them in a browser from the portal instead.
+
+## Current status (2026-12-14, branch `c22-stage3`)
+
+Model: a parameter-varying port-Hamiltonian Galerkin ODE on 30 POD modes, conditioned on the pitching kinematics and fine-tuned on each case's 70 given frames. Code in `src/c22/`, run by `scripts/stage3_jax.py`; full history and predictions in [`EXPERIMENTS.md`](./EXPERIMENTS.md).
+
+Seed-ensemble NMSE averaged over three leave-regime-out folds:
+
+| Model | Not adapted | Adapted |
+| --- | --- | --- |
+| Linear, r=30 | 0.667 | 0.033 |
+| Galerkin, r=30 (selected) | 0.230 | 0.020 |
+| Galerkin, r=60 | 49 (unstable) | 35 (unstable) |
+
+Where the response repeats with the pitching, simply continuing the hindcast at the pitching frequency (`src/c22/periodic.py`, no training) is far more accurate than the model: about 3e-6 against 0.0047 near resonance. It fails on several `alpha0 = 30` cases at higher frequency. The blind forecasts therefore use it for 16 cases, replay of a training run for 4 and the model for 11.
+
+Open points: no validation fold tests the blind `a28` cases; dense-window training was never run.

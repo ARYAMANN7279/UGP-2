@@ -163,3 +163,16 @@ The three LRO windows (100, 300, 500) give nearly identical scores where the res
 
 ### Stage 3 rule added before the final run (2026-12-14)
 Decided by Aryamann after seeing the validation results above, so it is **not** part of the original pre-registration: a blind case whose periodic-extrapolation self-check NMSE is `<= 0.01` is forecast by periodic extrapolation (16 of 31 cases). All other cases follow the rules fixed earlier.
+
+### Stage 3 blind forecasts (final run, `results/stage3/stage3_submission.json`)
+
+`galerkin_r30`, retrained on all 16 training cases, adapted per case. Sources for the 31 cases: 16 periodic extrapolation, 4 replay, 11 model. The h5 (`results/stage3/Challenge2_2_test_LPVGalerkin.h5`, gitignored) has not been sent to anyone.
+
+Checks (no blind truth exists, so none of these measures accuracy):
+- Format validates; all values finite; maximum speed stays within 3 % of the hindcast's.
+- The 16 periodic forecasts reproduce locally to about 5e-15.
+- On those 16 cases the model differs from the periodic forecast by NMSE 0.0013-0.038 (median 0.005). If the periodic forecast is right there, that is the model's blind error on phase-locked cases.
+- The official DMDc files differ from ours by NMSE 4.3-7.5 on the four `f0p23`/`f0p27` cases, where the paper reports DMDc blowing up.
+- Start jump is 1.4-1.7 hindcast steps for `a28_f0p05`, `a28_f0p1`, `a30_f0p05`; about one step elsewhere.
+
+Least trustworthy: the 11 model cases, above all the six `a28` ones and `f <= 0.1`. No validation fold held out an `alpha0` or a low frequency, and these cases do not repeat within the hindcast.
