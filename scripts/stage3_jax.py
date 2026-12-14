@@ -178,7 +178,7 @@ def main() -> None:
     data_dir = Path(os.environ.get("UGP2_DATA_DIR", "/tmp/c22_data"))
     ensure_data(data_dir)
     print("jax devices:", jax.devices(), "| torch cuda:", torch.cuda.is_available(), flush=True)
-    if jax.default_backend() not in ("gpu", "tpu"):
+    if jax.default_backend() not in ("gpu", "tpu") and not os.environ.get("STAGE3_ALLOW_CPU"):
         raise SystemExit("JAX has no accelerator; aborting before an hours-long CPU run.")
 
     grid = load_grid_and_params(data_dir)
@@ -193,9 +193,21 @@ def main() -> None:
         (name, [k for k in keys if k not in val], val, None, LRO_WINDOWS) for name, val in folds.items()
     ]
 
+    # Shard mode runs one split; final mode reads the shards committed under results/stage3.
+    only, final = os.environ.get("STAGE3_SPLIT"), bool(os.environ.get("STAGE3_FINAL"))
+    budget = float(os.environ.get("STAGE3_BUDGET_H", "1000")) * 3600
     results = {}
-    out_json = work / "stage3_results.json"
-    for split, tr_keys, val_keys, t_end, windows in splits:
+    if final:
+        for path in sorted((ROOT / "results" / "stage3").glob("stage3_results_*.json")):
+            results.update(json.loads(path.read_text()))
+        missing = [n for n, *_ in splits if n not in results]
+        if missing:
+            raise SystemExit(f"missing shard results for {missing}")
+    if only and only not in [x[0] for x in splits]:
+        raise SystemExit(f"unknown split {only}")
+    out_json = work / (f"stage3_results_{only}.json" if only else "stage3_results.json")
+    for split, tr_keys, val_keys, t_end, windows in [] if final else [x for x in splits if only in (None, x[0])]:
+        took = {}
         train_list = [train[k] for k in tr_keys]
         mean = compute_train_velocity_mean({k: train[k] for k in tr_keys}, t_end=t_end)
         pod = fit_pod_basis(train_list, n_modes=60, max_time_per_case=t_end)
@@ -215,6 +227,12 @@ def main() -> None:
 
         for name, cfg in CONFIGS.items():
             t0 = time.time()
+            # A dense config costs about 9.4x its stride-15 twin; skip rather than hit Kaggle's 12 h kill.
+            twin = took.get(name.removesuffix("_dense")) if name.endswith("_dense") else None
+            if twin is not None and time.time() - t_start + 9.4 * twin > budget:
+                print(f"{split} {name}: skipped, predicted {9.4 * twin / 3600:.1f} h exceeds the time budget", flush=True)
+                results[split][name] = {"skipped": "time budget"}
+                continue
             try:
                 params, basis, scale = train_config(cfg, train_list, t_end, pod, dt)
                 res = {}
@@ -225,13 +243,18 @@ def main() -> None:
                           f"cos={e['final_phase_cos']:.3f} seed_nmse={res[tag]['seed_mean']['mean_nmse']:.4f}"
                           f"+-{res[tag]['seed_std_nmse']:.4f}", flush=True)
                 results[split][name] = res
-                print(f"  {name} took {time.time() - t0:.0f}s", flush=True)
+                took[name] = time.time() - t0
+                print(f"  {name} took {took[name]:.0f}s", flush=True)
             except Exception:
                 traceback.print_exc()
                 results[split][name] = {"error": traceback.format_exc()[-2000:]}
             with open(out_json, "w") as f:
                 json.dump(results, f, indent=1)
             jax.clear_caches()
+
+    if only:
+        print(f"shard {only} done in {time.time() - t_start:.0f}s", flush=True)
+        return
 
     # Pre-registered selection: lowest ensemble mean_nmse averaged over the three LRO folds;
     # within 5 % prefer the earlier (simpler) candidate.

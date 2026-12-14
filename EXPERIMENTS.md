@@ -117,3 +117,6 @@ Fixed selection rules:
 - Model: lowest ensemble NMSE averaged over the three LRO folds; within 5 % take the earlier (simpler) candidate.
 - Seen blind cases: replay if it beat the selected model on frames 670–799 **and** its blind hindcast NMSE is `<= 5e-3`; otherwise the model.
 - Limitation: training has only `alpha0` 25 and 30, so no fold tests interpolation to the blind `a28` cases.
+
+### Stage 3 compute change (2026-12-14, before any result)
+Kaggle returned a CPU-only machine for TPU requests and both GPU slots were busy, so Stage 3 runs as four CPU shards (one per split) plus a final run. Equations, configs, seeds, predictions and selection rules are unchanged. A dense config is skipped if its predicted cost would pass a 10.5 h budget; a config is eligible for selection only if all three LRO folds finished it.
