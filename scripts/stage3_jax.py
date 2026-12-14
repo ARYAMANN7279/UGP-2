@@ -14,6 +14,8 @@ import traceback
 from pathlib import Path
 
 os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+# TPUs default to reduced-precision matmuls; the parity check needs full float32.
+os.environ.setdefault("JAX_DEFAULT_MATMUL_PRECISION", "highest")
 
 import jax
 import jax.numpy as jnp
@@ -172,8 +174,8 @@ def main() -> None:
     data_dir = Path(os.environ.get("UGP2_DATA_DIR", "/tmp/c22_data"))
     ensure_data(data_dir)
     print("jax devices:", jax.devices(), "| torch cuda:", torch.cuda.is_available(), flush=True)
-    if jax.default_backend() != "gpu":
-        raise SystemExit("JAX has no GPU; aborting before an hours-long CPU run.")
+    if jax.default_backend() not in ("gpu", "tpu"):
+        raise SystemExit("JAX has no accelerator; aborting before an hours-long CPU run.")
 
     grid = load_grid_and_params(data_dir)
     dt = float(grid["dt"])
