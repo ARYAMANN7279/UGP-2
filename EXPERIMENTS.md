@@ -131,3 +131,10 @@ Predictions:
 3. Wherever its self-check NMSE is `<= 0.01`, its forecast NMSE is `<= 0.02`.
 
 This changes no selection rule already fixed above.
+
+Outcome (`results/stage3/periodic_baseline.json`): all three predictions held.
+1. `f0p25` near resonance: 1.9e-6 to 3.8e-6, about 1000x below adapted `galerkin_r60` (0.0047).
+2. `a30_f0p35` fails (0.58-0.63). Not predicted: `a30_f0p4` and `a30_f0p5` fail too (0.73-0.96).
+3. 27 of 36 windows pass the self-check (`<= 0.01`); their worst NMSE is 0.0015.
+
+On the blind set 16 of 31 cases pass the self-check (10 at `a25`, `a28_f0p15`, 5 at `a30`). For these a no-training baseline is likely far better than any model tried so far; the neural model matters for the other 15. Using it in the submission would be a new selection rule, not yet adopted.
