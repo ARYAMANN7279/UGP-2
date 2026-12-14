@@ -35,6 +35,7 @@ from c22.metrics import (
     validate_submission_h5,
     write_submission_h5,
 )
+from c22.periodic import periodic_forecast
 from c22.models.lpv_koopman import _LPVGalerkinODE, build_kinematic_features
 
 GDRIVE_FILES = {
@@ -55,6 +56,7 @@ CONFIGS = {
     "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
 }
 LRO_WINDOWS = [100, 300, 500]
+PERIODIC_TOL = 1e-2  # self-check NMSE below which the periodic extrapolation is used
 
 
 def ensure_data(data_dir: Path) -> None:
@@ -296,12 +298,22 @@ def main() -> None:
                 got = None
         per_seed = forecast(params, basis, scale, case, 0, dt, adapt=(tag == "adapted"))
         model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))
-        if got is not None:
+        cyc = periodic_forecast(case.ux, case.uy, case.freq, dt, *mean)
+        if cyc is not None and cyc[2] <= PERIODIC_TOL:
+            preds[k] = cyc[:2]
+            src = {"source": "periodic", "check_nmse": cyc[2], "k": cyc[3]}
+        elif got is not None:
             preds[k] = got[:2]
-            sources["_".join(k)] = {"source": "analog", "hindcast_nmse": got[2], "start": got[3]}
+            src = {"source": "analog", "hindcast_nmse": got[2], "start": got[3]}
         else:
             preds[k] = model
-            sources["_".join(k)] = {"source": "model"}
+            src = {"source": "model"}
+        if src["source"] != "model":
+            # How far the neural forecast is from the one submitted, relative to the fluctuation energy.
+            num = sum(np.sum((m - p) ** 2) for m, p in zip(model, preds[k]))
+            den = sum(np.sum((p - m0) ** 2) for p, m0 in zip(preds[k], mean))
+            src["model_vs_source_nmse"] = float(num / den)
+        sources["_".join(k)] = src
         # Seed disagreement, a proxy for reliability where no truth exists.
         fluct = model[0] - mean[0]
         spread["_".join(k)] = float(np.sqrt(np.mean(np.var([p[0] for p in per_seed], axis=0)) / np.mean(fluct**2)))
