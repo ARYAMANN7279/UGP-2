@@ -176,3 +176,15 @@ Checks (no blind truth exists, so none of these measures accuracy):
 - Start jump is 1.4-1.7 hindcast steps for `a28_f0p05`, `a28_f0p1`, `a30_f0p05`; about one step elsewhere.
 
 Least trustworthy: the 11 model cases, above all the six `a28` ones and `f <= 0.1`. No validation fold held out an `alpha0` or a low frequency, and these cases do not repeat within the hindcast.
+
+### Stage 3 low-frequency check (pre-registered 2026-12-14, before running)
+
+In-sample (`in_sample_future`, `galerkin_r30`), adaptation to the hindcast made all four `f <= 0.1` cases worse: `a30_f0p1` 0.0185 to 0.137, `a30_f0p05` 0.028 to 0.072, `a25_f0p05` 0.026 to 0.044, `a25_f0p1` 0.021 to 0.025. At `f >= 0.2` it mostly helped. Reading: below `f = 0.15` the 70-frame hindcast holds less than one pitching cycle, so fine-tuning fits one phase. That test is in-sample, so it is not conclusive.
+
+New split `lowfreq_a30`: hold out `a30_f0p05` and `a30_f0p1`, train `galerkin_r30` on the other 14 cases (5 seeds, same settings), score plain and adapted on windows starting at 100, 130, 170 and 230 (100, 300, 500 would all give the same phase here). Only `galerkin_r30` is run.
+
+Predictions:
+1. Adapted NMSE is at least 20 % worse than plain.
+2. Plain NMSE is `<= 0.1`.
+
+Rule fixed now: if prediction 1 holds, blind cases with `f < 0.15` (`a28_f0p05`, `a28_f0p1`, `a30_f0p05`, `a30_f0p1`) are forecast by the plain model; all other rules stay. Limits: this tests an unseen `alpha0 = 30` at low frequency, not the blind `a28` cases; `a30_f0p15` (hindcast just over one cycle) stays adapted.
