@@ -196,3 +196,9 @@ Outcome (`results/stage3/stage3_results_lowfreq_a30.json`): both predictions fai
 So the rule does not trigger: all model forecasts keep hindcast adaptation and the submitted file is unchanged (the script with this result reproduces it; not rerun). The in-sample reading above was wrong as a guide for unseen conditions, where adaptation helps even below one cycle (amplitude 0.79, phase cosine 0.51 adapted).
 
 The real finding: with `a30` at `f <= 0.1` held out, the model is poor either way (NMSE about 0.45-0.58; the four phase windows range 0.18-0.64 adapted). Blind `a28_f0p05` and `a28_f0p1` are unseen conditions at those frequencies, so expect large errors there. `a30_f0p05` and `a30_f0p1` are seen conditions and should do better (in-sample 0.03-0.14).
+
+### Corrected test input (2026-12-15)
+
+The organisers fixed `alphadot` for `f0p23` and `f0p27` at `a25` and `a30` in `Challenge2_2_test_input.h5` (our copy had the old file). Compared on Kaggle (`results/stage3/test_input_fix_report.json`) against the corrected file from their Drive folder (kept locally in `challenge_2_2/data_fixed/`, gitignored; also the private Kaggle dataset `ugp2-c22-test-input-fixed`): only `alphadot` of exactly those four cases differs. Hindcast frames, angle and plate coordinates are identical in all 31 cases, and in the corrected file the pitch rate matches the derivative of the angle to 2.6 % or better.
+
+Effect on our submission: none. The four affected forecasts come from the periodic baseline, which uses neither angle nor pitch rate, and no model or replay forecast reads those four cases' pitch rate. The earlier note that the official DMD files differed from ours by NMSE 4.3-7.5 on these four cases is explained by the faulty input, not by DMD blowing up at resonance.
