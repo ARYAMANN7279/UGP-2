@@ -151,6 +151,9 @@ def leaderboard() -> list:
     for name, splits in _entries().items():
         full = all(s in splits and splits[s]["scored"] == splits[s]["expected"] for s in LRO)
         row = {"entry": name, "lro_average": float(np.mean([splits[s]["nmse"] for s in LRO])) if full else None}
+        # Spread across cases: the organisers also score the NMSE standard deviation.
+        row["lro_case_std"] = (float(np.std([c["nmse"] for s in LRO for c in splits[s]["cases"].values()]))
+                               if full else None)
         row.update({s: splits[s]["nmse"] if s in splits else None for s in SPLITS})
         rows.append(row)
     return sorted(rows, key=lambda r: (r["lro_average"] is None, r["lro_average"] or 0))
