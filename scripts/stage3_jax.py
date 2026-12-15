@@ -56,6 +56,8 @@ CONFIGS = {
     "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
 }
 LRO_WINDOWS = [100, 300, 500]
+LOWFREQ_WINDOWS = [100, 130, 170, 230]  # 100/300/500 share one phase at f = 0.05 and 0.1
+LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 PERIODIC_TOL = 1e-2  # self-check NMSE below which the periodic extrapolation is used
 
 
@@ -194,15 +196,18 @@ def main() -> None:
     splits = [("in_sample_future", keys, keys, 600, [600])] + [
         (name, [k for k in keys if k not in val], val, None, LRO_WINDOWS) for name, val in folds.items()
     ]
+    low = [("a30", "f0p05"), ("a30", "f0p1")]
+    splits.append(("lowfreq_a30", [k for k in keys if k not in low], low, None, LOWFREQ_WINDOWS))
 
     # Shard mode runs one split; final mode reads the shards committed under results/stage3.
     only, final = os.environ.get("STAGE3_SPLIT"), bool(os.environ.get("STAGE3_FINAL"))
     budget = float(os.environ.get("STAGE3_BUDGET_H", "1000")) * 3600
+    only_cfgs = [c for c in os.environ.get("STAGE3_CONFIGS", "").split(",") if c]
     results = {}
     if final:
         for path in sorted((ROOT / "results" / "stage3").glob("stage3_results_*.json")):
             results.update(json.loads(path.read_text()))
-        missing = [n for n, *_ in splits if n not in results]
+        missing = [n for n, *_ in splits if n not in results and n != "lowfreq_a30"]
         if missing:
             raise SystemExit(f"missing shard results for {missing}")
     if only and only not in [x[0] for x in splits]:
@@ -228,6 +233,8 @@ def main() -> None:
             print(split, "analog", results[split]["analog"]["ensemble"], "cases", len(analog), flush=True)
 
         for name, cfg in CONFIGS.items():
+            if only_cfgs and name not in only_cfgs:
+                continue
             t0 = time.time()
             # A dense config costs about 9.4x its stride-15 twin; skip rather than hit Kaggle's 12 h kill.
             twin = took.get(name.removesuffix("_dense")) if name.endswith("_dense") else None
@@ -281,6 +288,12 @@ def main() -> None:
         if a is not None:
             use_analog[k] = a["mean_nmse"] < ins[name][tag]["per_case"][cid]["mean_nmse"]
 
+    # Pre-registered (EXPERIMENTS.md, low-frequency check): skip hindcast adaptation below LOWFREQ_BELOW
+    # if adapting made the held-out low-frequency split at least 20 % worse.
+    lf = results.get("lowfreq_a30", {}).get("galerkin_r30", {})
+    low_plain = "plain" in lf and lf["adapted"]["ensemble"]["mean_nmse"] >= 1.2 * lf["plain"]["ensemble"]["mean_nmse"]
+    print("low-frequency cases use the plain model:", low_plain, flush=True)
+
     train_list = [train[k] for k in keys]
     mean = compute_train_velocity_mean(train)
     pod = fit_pod_basis(train_list, n_modes=60)
@@ -296,7 +309,8 @@ def main() -> None:
             # Guard: only replay when the blind hindcast matches as well as validation required.
             if got is not None and got[2] > 5e-3:
                 got = None
-        per_seed = forecast(params, basis, scale, case, 0, dt, adapt=(tag == "adapted"))
+        adapt = tag == "adapted" and not (low_plain and case.freq < LOWFREQ_BELOW)
+        per_seed = forecast(params, basis, scale, case, 0, dt, adapt=adapt)
         model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))
         cyc = periodic_forecast(case.ux, case.uy, case.freq, dt, *mean)
         if cyc is not None and cyc[2] <= PERIODIC_TOL:
@@ -307,7 +321,7 @@ def main() -> None:
             src = {"source": "analog", "hindcast_nmse": got[2], "start": got[3]}
         else:
             preds[k] = model
-            src = {"source": "model"}
+            src = {"source": "model", "adapted": adapt}
         if src["source"] != "model":
             # How far the neural forecast is from the one submitted, relative to the fluctuation energy.
             num = sum(np.sum((m - p) ** 2) for m, p in zip(model, preds[k]))
