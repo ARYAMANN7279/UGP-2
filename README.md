@@ -35,3 +35,13 @@ Seed-ensemble NMSE averaged over three leave-regime-out folds:
 Where the response repeats with the pitching, simply continuing the hindcast at the pitching frequency (`src/c22/periodic.py`, no training) is far more accurate than the model: about 3e-6 against 0.0047 near resonance. It fails on several `alpha0 = 30` cases at higher frequency. The blind forecasts therefore use it for 16 cases, replay of a training run for 4 and the model for 11.
 
 Open points: no validation fold tests the blind `a28` cases; dense-window training was never run.
+
+## Local scoreboard (subscores)
+
+`scripts/scores_mcp.py` is an MCP server with per-split and per-case subscores of every past run, and can score new validation predictions. It uses the per-step error of `Challenge2_2_evaluate.m` on held-out parts of the **training** data; the blind truth is withheld, so it cannot score a real submission. Register it with:
+
+```bash
+claude mcp add c22-scores -- python3 "$PWD/scripts/scores_mcp.py"
+```
+
+`python3` must have `numpy` and `h5py`. Test with `python3 tests/test_scorecard.py`.
