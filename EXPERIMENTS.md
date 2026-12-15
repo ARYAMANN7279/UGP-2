@@ -188,3 +188,11 @@ Predictions:
 2. Plain NMSE is `<= 0.1`.
 
 Rule fixed now: if prediction 1 holds, blind cases with `f < 0.15` (`a28_f0p05`, `a28_f0p1`, `a30_f0p05`, `a30_f0p1`) are forecast by the plain model; all other rules stay. Limits: this tests an unseen `alpha0 = 30` at low frequency, not the blind `a28` cases; `a30_f0p15` (hindcast just over one cycle) stays adapted.
+
+Outcome (`results/stage3/stage3_results_lowfreq_a30.json`): both predictions failed.
+1. Adapted was 23 % **better** than plain (0.445 vs 0.577), not worse.
+2. Plain NMSE was 0.577, not `<= 0.1`.
+
+So the rule does not trigger: all model forecasts keep hindcast adaptation and the submitted file is unchanged (the script with this result reproduces it; not rerun). The in-sample reading above was wrong as a guide for unseen conditions, where adaptation helps even below one cycle (amplitude 0.79, phase cosine 0.51 adapted).
+
+The real finding: with `a30` at `f <= 0.1` held out, the model is poor either way (NMSE about 0.45-0.58; the four phase windows range 0.18-0.64 adapted). Blind `a28_f0p05` and `a28_f0p1` are unseen conditions at those frequencies, so expect large errors there. `a30_f0p05` and `a30_f0p1` are seen conditions and should do better (in-sample 0.03-0.14).

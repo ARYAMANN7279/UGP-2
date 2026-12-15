@@ -36,6 +36,8 @@ Where the response repeats with the pitching, simply continuing the hindcast at 
 
 Open points: no validation fold tests the blind `a28` cases; dense-window training was never run.
 
+Weak spot: with `a30` at `f <= 0.1` held out, the model scores about 0.45 NMSE even with adaptation, so expect large errors on the blind `a28_f0p05` and `a28_f0p1`.
+
 ## Local scoreboard (subscores)
 
 `scripts/scores_mcp.py` is an MCP server with per-split and per-case subscores of every past run, and can score new validation predictions. It uses the per-step error of `Challenge2_2_evaluate.m` on held-out parts of the **training** data; the blind truth is withheld, so it cannot score a real submission. Register it with:
