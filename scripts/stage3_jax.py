@@ -131,11 +131,15 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
     return params, basis, scale
 
 
-def forecast(params, basis, scale, case, start: int, dt: float, adapt: bool):
-    """Per-seed velocity forecasts [(ux, uy)] for 130 steps after a 70-frame hindcast at `start`."""
+def forecast(params, basis, scale, case, start: int, dt: float, adapt):
+    """Per-seed velocity forecasts [(ux, uy)] for 130 steps after a 70-frame hindcast at `start`.
+
+    adapt: False (plain), True (all weights), or a Stage 4 arm name from jax_lpv.SUBSET_ARMS."""
     ny, nx = case.ux.shape[1:]
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
-    if adapt:
+    if adapt in jax_lpv.SUBSET_ARMS:
+        params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70), adapt, dt=dt)
+    elif adapt:
         params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt)
     phi = phi_of(case, start + 69, start + 200)[None]
     z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
@@ -201,6 +205,10 @@ def main() -> None:
 
     # Shard mode runs one split; final mode reads the shards committed under results/stage3.
     only, final = os.environ.get("STAGE3_SPLIT"), bool(os.environ.get("STAGE3_FINAL"))
+    # Stage 4: several splits in one job, extra adaptation arms, and its own output file.
+    arms = [("plain", False), ("adapted", True)] + [
+        (a, a) for a in os.environ.get("STAGE4_ARMS", "").split(",") if a]
+    prefix = os.environ.get("STAGE3_OUT_PREFIX", "stage3_results")
     budget = float(os.environ.get("STAGE3_BUDGET_H", "1000")) * 3600
     only_cfgs = [c for c in os.environ.get("STAGE3_CONFIGS", "").split(",") if c]
     results = {}
@@ -210,10 +218,11 @@ def main() -> None:
         missing = [n for n, *_ in splits if n not in results and n != "lowfreq_a30"]
         if missing:
             raise SystemExit(f"missing shard results for {missing}")
-    if only and only not in [x[0] for x in splits]:
-        raise SystemExit(f"unknown split {only}")
-    out_json = work / (f"stage3_results_{only}.json" if only else "stage3_results.json")
-    for split, tr_keys, val_keys, t_end, windows in [] if final else [x for x in splits if only in (None, x[0])]:
+    chosen = only.split(",") if only else None
+    if chosen and set(chosen) - {x[0] for x in splits}:
+        raise SystemExit(f"unknown split in {only}")
+    out_json = work / (f"{prefix}_{only.replace(',', '+')}.json" if only else "stage3_results.json")
+    for split, tr_keys, val_keys, t_end, windows in [] if final else [x for x in splits if not chosen or x[0] in chosen]:
         took = {}
         train_list = [train[k] for k in tr_keys]
         mean = compute_train_velocity_mean({k: train[k] for k in tr_keys}, t_end=t_end)
@@ -245,7 +254,7 @@ def main() -> None:
             try:
                 params, basis, scale = train_config(cfg, train_list, t_end, pod, dt)
                 res = {}
-                for tag, adapt in [("plain", False), ("adapted", True)]:
+                for tag, adapt in arms:
                     res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt)
                     e = res[tag]["ensemble"]
                     print(f"{split} {name} {tag}: ens_nmse={e['mean_nmse']:.4f} amp={e['final_amp_ratio']:.3f} "

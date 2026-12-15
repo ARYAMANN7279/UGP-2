@@ -43,6 +43,8 @@ def rollout(p: dict, z0, phi, dt: float):
     skew_u = p["U_adv"] - jnp.swapaxes(p["U_adv"], -1, -2) if quad else None
     dt_sub = dt / 2.0
     gamma = 0.25 * jax.nn.sigmoid(p["beta_sat"]) if quad else 0.0
+    # Optional per-case time scale (Stage 4 "rate" arms); absent in trained models, so their output is unchanged.
+    tau = jnp.exp(p["log_tau"]) if "log_tau" in p else None
 
     def knot(ph):
         bounded = 2.5 * jnp.tanh(ph / 2.5)
@@ -60,7 +62,7 @@ def rollout(p: dict, z0, phi, dt: float):
         if quad:
             proj = z @ p["V_adv"].T
             out = out + jnp.einsum("bk,bki->bi", proj, jnp.einsum("kij,bj->bki", skew_u, z))
-        return out
+        return out if tau is None else tau * out
 
     def substep(z, a, m, b):
         k1 = rhs(z, a)
@@ -172,3 +174,44 @@ def adapt(params, z_hind, phi_hind, *, dt, horizon=30, steps=60, lr=5e-4):
     for _ in range(steps):
         params, state = _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt=dt)
     return params
+
+
+# Stage 4: adapt only a few parameters per case (EXPERIMENTS.md, Stage 4 pre-registration).
+SUBSET_ARMS = {"bias": ("mu_b", "f_b"), "rate": ("log_tau",), "bias_rate": ("mu_b", "f_b", "log_tau")}
+SUBSET_LR, SUBSET_STEPS, SUBSET_PROX = 1e-2, 100, 1e-3
+
+
+def _subset_optimiser():
+    return optax.chain(optax.clip_by_global_norm(1.0), optax.adam(SUBSET_LR))
+
+
+@partial(jax.jit, static_argnames=("dt",))
+def _subset_step(train, frozen, anchor, state, z0, phi, tgt, dt):
+    def one(t, f, t0, s):
+        def obj(q):
+            prox = sum(jnp.sum((a - b) ** 2) for a, b in zip(jax.tree_util.tree_leaves(q), jax.tree_util.tree_leaves(t0)))
+            return loss_fn({**f, **q}, z0, phi, tgt, jnp.ones(z0.shape[0]), jnp.ones(tgt.shape[1]), dt) + SUBSET_PROX * prox
+
+        g = jax.grad(obj)(t)
+        updates, s = _subset_optimiser().update(g, s, t)
+        return optax.apply_updates(t, updates), s
+
+    return jax.vmap(one)(train, frozen, anchor, state)
+
+
+def adapt_subset(params, z_hind, phi_hind, arm: str, *, dt, horizon=30):
+    """Like `adapt`, but only the parameters of SUBSET_ARMS[arm] move; the rest stay as trained."""
+    n_seeds = params["mu_b"].shape[0]
+    if "log_tau" in SUBSET_ARMS[arm]:
+        params = dict(params, log_tau=jnp.zeros(n_seeds))
+    train = {k: params[k] for k in SUBSET_ARMS[arm]}
+    frozen = {k: v for k, v in params.items() if k not in train}
+    starts = range(0, len(z_hind) - horizon)
+    z0 = jnp.asarray(np.stack([z_hind[s] for s in starts]))
+    phi = jnp.asarray(np.stack([phi_hind[s : s + horizon + 1] for s in starts]))
+    tgt = jnp.asarray(np.stack([z_hind[s + 1 : s + horizon + 1] for s in starts]))
+    state = jax.vmap(_subset_optimiser().init)(train)
+    anchor = train
+    for _ in range(SUBSET_STEPS):
+        train, state = _subset_step(train, frozen, anchor, state, z0, phi, tgt, dt=dt)
+    return {**frozen, **train}

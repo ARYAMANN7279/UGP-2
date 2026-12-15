@@ -210,3 +210,26 @@ Prediction 4 (dense training, stride 4 and 300 epochs, lowers the LRO-average NM
 ### Stage 3 rule: seen conditions use the model without adaptation (2026-12-15, before the next final run)
 
 Not pre-registered: chosen from the existing `in_sample_future` results, which are the validation that matches blind cases at training conditions (same `alpha0` and `f`, later frames). There `galerkin_r30` plain beats adapted on the ensemble mean (0.0155 vs 0.0236) and on the spread across cases (std 0.011 vs 0.035; the organisers now score the NMSE standard deviation too), and on all three seen blind cases that use the model: `a30_f0p05` 0.028 vs 0.072, `a30_f0p1` 0.0185 vs 0.137, `a30_f0p35` 0.021 vs 0.022. Rule: for a blind case at a training condition, use plain if plain beat adapted on `in_sample_future` for the selected config; unseen conditions keep the LRO-selected choice. Applied at the next final run.
+
+## Stage 4: adapt only a few parameters per case (pre-registered 2026-12-15, before any run)
+
+**Question.** Full adaptation retrains every weight on 70 frames. It helps unseen conditions (LRO average 0.0203 vs 0.230 plain) but hurts seen ones (0.0236 vs 0.0155) and leaves unseen low frequency poor (0.445). Literature (CoDA, ICML 2022; arXiv 2608.07189, phase drift dominates wake rollout error) suggests adapting a small per-case context instead.
+
+**Arms** (all on `galerkin_r30`, same training, seeds and windows as Stage 3; one Kaggle CPU job runs all five splits):
+- `plain`, `adapted`: the Stage 3 controls, rerun in the same job so every comparison is within one training.
+- `bias`: only the growth-rate and forcing biases `mu_b`, `f_b` move (60 numbers per seed).
+- `rate`: only a new time scale `log_tau` moves; the right-hand side is multiplied by `exp(log_tau)`, starting at 0 (1 number per seed).
+- `bias_rate`: both.
+- Subset arms: Adam, lr `1e-2`, 100 steps, gradient clip 1, proximal weight `1e-3` on the moved numbers, horizon 30. Fixed now, not tuned.
+
+**Gate.** `tests/test_adapt_subset.py` runs first in the job: `log_tau = 0` reproduces the rollout exactly, each arm moves only its own parameters, and each lowers the hindcast error on a synthetic case. A failure stops the job.
+
+**Predictions** (within this job):
+1. On `lowfreq_a30`, the best subset arm has ensemble NMSE `<= 0.8 x adapted`.
+2. On the LRO average, no subset arm beats `adapted` by more than 5 %.
+3. On `in_sample_future`, the best subset arm is `<= plain`.
+
+**Rules for the next final run** (fixed now; arm results come from `galerkin_r30` and are reused if Stage 3 selects the dense config):
+- Seen conditions: the arm among `plain` and the subset arms with the lowest `in_sample_future` NMSE; within 5 % prefer `plain`.
+- Unseen, `f >= 0.15`: the arm among `adapted` and the subset arms with the lowest LRO average; within 5 % prefer `adapted`.
+- Unseen, `f < 0.15`: the best subset arm on `lowfreq_a30` if it is `<= 0.8 x adapted`, else `adapted`.
