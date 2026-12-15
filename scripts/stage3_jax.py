@@ -293,6 +293,10 @@ def main() -> None:
     lf = results.get("lowfreq_a30", {}).get("galerkin_r30", {})
     low_plain = "plain" in lf and lf["adapted"]["ensemble"]["mean_nmse"] >= 1.2 * lf["plain"]["ensemble"]["mean_nmse"]
     print("low-frequency cases use the plain model:", low_plain, flush=True)
+    # Seen conditions: in_sample_future is their validation (EXPERIMENTS.md, seen-conditions rule).
+    ins_sel = results["in_sample_future"][name]
+    seen_plain = ins_sel["plain"]["ensemble"]["mean_nmse"] < ins_sel["adapted"]["ensemble"]["mean_nmse"]
+    print("seen conditions use the plain model:", seen_plain, flush=True)
 
     train_list = [train[k] for k in keys]
     mean = compute_train_velocity_mean(train)
@@ -309,7 +313,7 @@ def main() -> None:
             # Guard: only replay when the blind hindcast matches as well as validation required.
             if got is not None and got[2] > 5e-3:
                 got = None
-        adapt = tag == "adapted" and not (low_plain and case.freq < LOWFREQ_BELOW)
+        adapt = tag == "adapted" and not (low_plain and case.freq < LOWFREQ_BELOW) and not (seen_plain and k in train)
         per_seed = forecast(params, basis, scale, case, 0, dt, adapt=adapt)
         model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))
         cyc = periodic_forecast(case.ux, case.uy, case.freq, dt, *mean)
