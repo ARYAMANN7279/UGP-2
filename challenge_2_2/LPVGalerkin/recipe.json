@@ -1,0 +1,11 @@
+{
+ "config": "galerkin_r30",
+ "arm_seen": "plain",
+ "arm_unseen": "adapted",
+ "arm_unseen_low": "adapted",
+ "low_f_below": 0.15,
+ "periodic_tol": 0.01,
+ "analog_cases": ["a25_f0p05", "a25_f0p1", "a25_f0p2", "a25_f0p25", "a25_f0p3", "a25_f0p35", "a25_f0p4",
+                  "a25_f0p5", "a30_f0p1", "a30_f0p2", "a30_f0p25", "a30_f0p3", "a30_f0p4", "a30_f0p5"],
+ "analog_max_hindcast_nmse": 0.005
+}

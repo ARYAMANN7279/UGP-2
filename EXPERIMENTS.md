@@ -233,3 +233,9 @@ Not pre-registered: chosen from the existing `in_sample_future` results, which a
 - Seen conditions: the arm among `plain` and the subset arms with the lowest `in_sample_future` NMSE; within 5 % prefer `plain`.
 - Unseen, `f >= 0.15`: the arm among `adapted` and the subset arms with the lowest LRO average; within 5 % prefer `adapted`.
 - Unseen, `f < 0.15`: the best subset arm on `lowfreq_a30` if it is `<= 0.8 x adapted`, else `adapted`.
+
+## Submission driver (2026-12-15)
+
+The challenge site requires open-source code in a "driver + utilities" layout like the organisers' baselines. `challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py` follows their DMD driver's five steps (read data, train, in-sample check, forecast, write and check the results file) and reads its choices from `recipe.json`. The forecasting loop moved from `scripts/stage3_jax.py` into `src/c22/pipeline.py` (`make_forecasts`), which both call, so the driver and the experiments cannot drift apart. The Stage 3 final mode now writes the recipe it derives from validation, which is copied next to the driver.
+
+The committed recipe applies the rules fixed so far: Stage 3 selection (`galerkin_r30`, adapted), the replay and periodic rules, and the seen-conditions rule (seen cases use `plain`). It will change if the dense-training or Stage 4 rules trigger. Check run on Kaggle (`ugp2-c22-driver`, corrected test input): periodic and replay cases must match the current results file exactly, unseen model cases must match closely, and the three seen model cases (`a30_f0p05`, `a30_f0p1`, `a30_f0p35`) change by design.

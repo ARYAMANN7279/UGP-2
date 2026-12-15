@@ -1,0 +1,122 @@
+"""The forecasting pipeline shared by the Stage 3 script and the submission driver.
+
+`make_forecasts` turns a recipe (which model and which per-case adaptation to use, fixed by the
+validation rules in EXPERIMENTS.md) into the 31 blind forecasts. `scripts/stage3_jax.py` builds the
+recipe from validation results; `challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py` reads it
+from `recipe.json`. Both call this one function, so they cannot drift apart.
+"""
+
+from __future__ import annotations
+
+import jax.numpy as jnp
+import numpy as np
+
+from . import jax_lpv
+from .analog import analog_forecast
+from .baselines import PODBasis, flatten_case_velocities, unflatten_case_velocities
+from .models.lpv_koopman import build_kinematic_features
+from .periodic import periodic_forecast
+
+SEEDS = [2025, 2026, 2027, 2028, 2029]
+HORIZON = 55
+LR = 5e-3
+CONFIGS = {
+    "linear_r30": dict(r=30, quad=False, stride=15, epochs=120),
+    "galerkin_r30": dict(r=30, quad=True, stride=15, epochs=120),
+    "galerkin_r60": dict(r=60, quad=True, stride=15, epochs=120),
+    "galerkin_r30_dense": dict(r=30, quad=True, stride=4, epochs=300),
+    "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
+}
+LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
+PERIODIC_TOL = 1e-2  # self-check NMSE below which the periodic extrapolation is used
+
+
+def phi_of(case, t0: int, t1: int) -> np.ndarray:
+    return build_kinematic_features(case.alpha[t0:t1], case.alphadot[t0:t1], include_quadratic=False).astype(np.float32)
+
+
+def sub_basis(pod: PODBasis, r: int) -> PODBasis:
+    return PODBasis(mean_vec=pod.mean_vec, modes=pod.modes[:, :r], singular_values=pod.singular_values)
+
+
+def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
+    basis = sub_basis(pod, cfg["r"])
+    zs = [basis.encode(flatten_case_velocities(c, 0, t_end)) for c in train_list]
+    scale = float(np.sqrt(np.mean(np.sum(np.vstack(zs) ** 2, axis=-1)))) + 1e-8
+    z0, phi, tgt = [], [], []
+    for c, z in zip(train_list, zs):
+        z = (z / scale).astype(np.float32)
+        ph = phi_of(c, 0, len(z))
+        for s in range(0, len(z) - HORIZON, cfg["stride"]):
+            z0.append(z[s])
+            phi.append(ph[s : s + HORIZON + 1])
+            tgt.append(z[s + 1 : s + HORIZON + 1])
+    params = jax_lpv.fit(
+        np.stack(z0), np.stack(phi), np.stack(tgt), r=cfg["r"], n_quad=6, quad=cfg["quad"],
+        seeds=seeds, epochs=cfg["epochs"], lr=LR, dt=dt,
+    )
+    return params, basis, scale
+
+
+def forecast(params, basis, scale, case, start: int, dt: float, adapt):
+    """Per-seed velocity forecasts [(ux, uy)] for 130 steps after a 70-frame hindcast at `start`.
+
+    adapt: False (plain), True (all weights), or a Stage 4 arm name from jax_lpv.SUBSET_ARMS."""
+    ny, nx = case.ux.shape[1:]
+    z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
+    if adapt in jax_lpv.SUBSET_ARMS:
+        params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70), adapt, dt=dt)
+    elif adapt:
+        params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt)
+    phi = phi_of(case, start + 69, start + 200)[None]
+    z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
+    return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
+
+
+
+def arm_for(key, freq: float, train_keys, recipe: dict) -> str:
+    """Adaptation arm for one blind case: seen conditions first, then low frequency, then the rest."""
+    if key in train_keys:
+        return recipe["arm_seen"]
+    return recipe["arm_unseen_low"] if freq < recipe["low_f_below"] else recipe["arm_unseen"]
+
+
+def _adapt_flag(arm: str):
+    return {"plain": False, "adapted": True}.get(arm, arm)
+
+
+def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, mean, dt: float):
+    """Blind forecasts per the recipe. Returns (preds, sources, seed_spread)."""
+    preds, sources, spread = {}, {}, {}
+    for k, case in sorted(test.items()):
+        name = "_".join(k)
+        got = None
+        if name in recipe["analog_cases"]:
+            c = train[k]
+            got = analog_forecast(c.ux, c.uy, c.alpha, case.ux, case.uy, case.alpha, *mean)
+            # Guard: only replay when the blind hindcast matches as well as validation required.
+            if got is not None and got[2] > recipe["analog_max_hindcast_nmse"]:
+                got = None
+        arm = arm_for(k, case.freq, train, recipe)
+        per_seed = forecast(params, basis, scale, case, 0, dt, adapt=_adapt_flag(arm))
+        model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))
+        cyc = periodic_forecast(case.ux, case.uy, case.freq, dt, *mean)
+        if cyc is not None and cyc[2] <= recipe["periodic_tol"]:
+            preds[k] = cyc[:2]
+            src = {"source": "periodic", "check_nmse": cyc[2], "k": cyc[3]}
+        elif got is not None:
+            preds[k] = got[:2]
+            src = {"source": "analog", "hindcast_nmse": got[2], "start": got[3]}
+        else:
+            preds[k] = model
+            src = {"source": "model", "arm": arm, "adapted": arm != "plain"}
+        if src["source"] != "model":
+            # How far the neural forecast is from the one submitted, relative to the fluctuation energy.
+            num = sum(np.sum((m - p) ** 2) for m, p in zip(model, preds[k]))
+            den = sum(np.sum((p - m0) ** 2) for p, m0 in zip(preds[k], mean))
+            src["model_vs_source_nmse"] = float(num / den)
+        sources[name] = src
+        # Seed disagreement, a proxy for reliability where no truth exists.
+        fluct = model[0] - mean[0]
+        spread[name] = float(np.sqrt(np.mean(np.var([p[0] for p in per_seed], axis=0)) / np.mean(fluct**2)))
+    return preds, sources, spread
