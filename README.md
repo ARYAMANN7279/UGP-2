@@ -38,6 +38,20 @@ Open points: no validation fold tests the blind `a28` cases; dense-window traini
 
 Weak spot: with `a30` at `f <= 0.1` held out, the model scores about 0.45 NMSE even with adaptation, so expect large errors on the blind `a28_f0p05` and `a28_f0p1`.
 
+## Submission driver (driver + utilities layout)
+
+The challenge requires the code in a "driver + utilities" layout like the organisers' baselines:
+
+- [`challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py`](challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py) runs their five steps: read data, train, in-sample check, forecast, write and check the results file.
+- [`utils/`](challenge_2_2/LPVGalerkin/utils/__init__.py) exposes the method's code from `src/c22`.
+- [`recipe.json`](challenge_2_2/LPVGalerkin/recipe.json) holds the per-case choices fixed by the validation rules in `EXPERIMENTS.md`.
+
+```bash
+cd challenge_2_2/LPVGalerkin && python Challenge2_2_LPVGalerkin.py --data-dir ../data --test-input ../data_fixed/Challenge2_2_test_input.h5
+```
+
+It takes about 1.5 h on a 4-core CPU and writes `results/Challenge2_2_test_LPVGalerkin.h5`.
+
 ## Local scoreboard (subscores)
 
 `scripts/scores_mcp.py` is an MCP server with per-split and per-case subscores of every past run, and can score new validation predictions. It uses the per-step error of `Challenge2_2_evaluate.m` on held-out parts of the **training** data; the blind truth is withheld, so it cannot score a real submission. Register it with:
