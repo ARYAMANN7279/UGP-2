@@ -36,7 +36,7 @@ from c22.metrics import (
     write_submission_h5,
 )
 from c22.pipeline import (
-    CONFIGS, LOWFREQ_BELOW, PERIODIC_TOL, SEEDS, forecast, make_forecasts, train_config,
+    CONFIGS, GUARD_LOG, LOWFREQ_BELOW, PERIODIC_TOL, SEEDS, forecast, make_forecasts, train_config,
 )
 from c22.models.lpv_koopman import _LPVGalerkinODE
 
@@ -148,6 +148,8 @@ def main() -> None:
     ]
     low = [("a30", "f0p05"), ("a30", "f0p1")]
     splits.append(("lowfreq_a30", [k for k in keys if k not in low], low, None, LOWFREQ_WINDOWS))
+    f04 = [("a25", "f0p4"), ("a30", "f0p4")]  # Stage 5 fresh fold: held out by no earlier stage
+    splits.append(("freq_f0p4", [k for k in keys if k not in f04], f04, None, LRO_WINDOWS))
 
     # Shard mode runs one split; final mode reads the shards committed under results/stage3.
     only, final = os.environ.get("STAGE3_SPLIT"), bool(os.environ.get("STAGE3_FINAL"))
@@ -161,7 +163,7 @@ def main() -> None:
     if final:
         for path in sorted((ROOT / "results" / "stage3").glob("stage3_results_*.json")):
             results.update(json.loads(path.read_text()))
-        missing = [n for n, *_ in splits if n not in results and n != "lowfreq_a30"]
+        missing = [n for n, *_ in splits if n not in results and n not in ("lowfreq_a30", "freq_f0p4")]
         if missing:
             raise SystemExit(f"missing shard results for {missing}")
     chosen = only.split(",") if only else None
@@ -201,7 +203,12 @@ def main() -> None:
                 params, basis, scale = train_config(cfg, train_list, t_end, pod, dt)
                 res = {}
                 for tag, adapt in arms:
+                    GUARD_LOG.clear()
                     res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt)
+                    if adapt == "guarded":
+                        res[tag]["guard_log"] = list(GUARD_LOG)
+                        print(f"{split} {name} guard fired:",
+                              [(c, w, f) for c, w, f in GUARD_LOG if any(f)], flush=True)
                     e = res[tag]["ensemble"]
                     print(f"{split} {name} {tag}: ens_nmse={e['mean_nmse']:.4f} amp={e['final_amp_ratio']:.3f} "
                           f"cos={e['final_phase_cos']:.3f} seed_nmse={res[tag]['seed_mean']['mean_nmse']:.4f}"

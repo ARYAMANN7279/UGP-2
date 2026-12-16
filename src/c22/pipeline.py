@@ -15,6 +15,7 @@ from . import jax_lpv
 from .analog import analog_forecast
 from .baselines import PODBasis, flatten_case_velocities, unflatten_case_velocities
 from .models.lpv_koopman import build_kinematic_features
+from .guard import guarded
 from .periodic import periodic_forecast
 
 SEEDS = [2025, 2026, 2027, 2028, 2029]
@@ -28,6 +29,7 @@ CONFIGS = {
     "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
+GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast
 PERIODIC_TOL = 1e-2  # self-check NMSE below which the periodic extrapolation is used
 
 
@@ -61,14 +63,21 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
 def forecast(params, basis, scale, case, start: int, dt: float, adapt):
     """Per-seed velocity forecasts [(ux, uy)] for 130 steps after a 70-frame hindcast at `start`.
 
-    adapt: False (plain), True (all weights), or a Stage 4 arm name from jax_lpv.SUBSET_ARMS."""
+    adapt: False (plain), True (all weights), a Stage 4 arm name from jax_lpv.SUBSET_ARMS,
+    or "guarded" (Stage 5: all weights, with a per-seed fall-back to plain when the forecast outgrows the hindcast)."""
     ny, nx = case.ux.shape[1:]
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
+    phi = phi_of(case, start + 69, start + 200)[None]
+    if adapt == "guarded":
+        roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
+        z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt))
+        z, fired = guarded(z_h, roll(params), z_ad)
+        GUARD_LOG.append((f"{case.alpha_name}_{case.freq_name}", start, fired.tolist()))
+        return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
     if adapt in jax_lpv.SUBSET_ARMS:
         params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70), adapt, dt=dt)
     elif adapt:
         params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt)
-    phi = phi_of(case, start + 69, start + 200)[None]
     z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
     return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
 
