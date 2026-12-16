@@ -25,9 +25,10 @@ from c22.metrics import (  # noqa: E402
     validate_submission_h5,
     write_submission_h5,
 )
-from c22.pipeline import CONFIGS, forecast, make_forecasts, train_config  # noqa: E402
+from c22.pipeline import CONFIGS, GUARD_LOG, forecast, make_forecasts, train_config  # noqa: E402
 
 __all__ = [
+    "GUARD_LOG",
     "CONFIGS", "compute_rollout_metrics", "compute_train_velocity_mean", "fit_pod_basis", "forecast",
     "load_cases_h5", "load_grid_and_params", "make_forecasts", "train_config", "validate_submission_h5",
     "write_submission_h5",

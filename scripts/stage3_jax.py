@@ -208,7 +208,7 @@ def main() -> None:
                     if adapt == "guarded":
                         res[tag]["guard_log"] = list(GUARD_LOG)
                         print(f"{split} {name} guard fired:",
-                              [(c, w, f) for c, w, f in GUARD_LOG if any(f)], flush=True)
+                              [g for g in GUARD_LOG if any(g[2]) or any(g[3])], flush=True)
                     e = res[tag]["ensemble"]
                     print(f"{split} {name} {tag}: ens_nmse={e['mean_nmse']:.4f} amp={e['final_amp_ratio']:.3f} "
                           f"cos={e['final_phase_cos']:.3f} seed_nmse={res[tag]['seed_mean']['mean_nmse']:.4f}"

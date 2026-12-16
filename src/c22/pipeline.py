@@ -15,7 +15,7 @@ from . import jax_lpv
 from .analog import analog_forecast
 from .baselines import PODBasis, flatten_case_velocities, unflatten_case_velocities
 from .models.lpv_koopman import build_kinematic_features
-from .guard import guarded
+from .guard import finite_seeds, guarded
 from .periodic import periodic_forecast
 
 SEEDS = [2025, 2026, 2027, 2028, 2029]
@@ -72,7 +72,11 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
         roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
         z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt))
         z, fired = guarded(z_h, roll(params), z_ad)
-        GUARD_LOG.append((f"{case.alpha_name}_{case.freq_name}", start, fired.tolist()))
+        ok = finite_seeds(z)
+        GUARD_LOG.append((f"{case.alpha_name}_{case.freq_name}", start, fired.tolist(), (~ok).tolist()))
+        if not ok.any():
+            raise ValueError(f"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}")
+        z = z[ok]  # a seed whose plain fall-back is also non-finite leaves the ensemble
         return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
     if adapt in jax_lpv.SUBSET_ARMS:
         params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70), adapt, dt=dt)

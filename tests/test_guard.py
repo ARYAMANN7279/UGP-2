@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from c22.guard import guard_fires, guarded  # noqa: E402
+from c22.guard import finite_seeds, guard_fires, guarded  # noqa: E402
 
 
 def _osc(amp, n, r=4, phase=0.0):
@@ -23,6 +23,12 @@ def test_guard():
     z, fired = guarded(hind, z_plain, z_adapt)
     assert fired.tolist() == [False, True, False]
     assert np.array_equal(z[0], ok) and np.array_equal(z[1], z_plain[1]) and np.array_equal(z[2], mild)
+    # A NaN forecast must fire too (NaN > x is False), and finite_seeds must flag it.
+    nan = ok.copy(); nan[50:] = np.nan
+    assert guard_fires(hind, np.stack([ok, nan])).tolist() == [False, True]
+    z, _ = guarded(hind, np.stack([ok, ok * 0]), np.stack([ok, nan]))
+    assert np.isfinite(z).all()
+    assert finite_seeds(np.stack([ok, nan])).tolist() == [True, False]
     print("ok")
 
 

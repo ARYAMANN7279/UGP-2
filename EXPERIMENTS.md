@@ -330,3 +330,18 @@ Plain and adapted reproduce the earlier dense numbers exactly, as fixed seeds sh
 4. **Held.** Guarded is equal to adapted where the guard is silent and better where it fires. On `lowfreq_a30` it fired on 5 of 40 seed-windows (all `a30_f0p05`) and lowered the error from 0.302 to 0.264.
 
 **Adopted** under the rule fixed above. New recipe: `galerkin_r30_dense`; seen cases plain; unseen cases guarded, including `f < 0.15` (0.264 vs `galerkin_r30` adapted 0.445, so no second model). Replay list recomputed against the dense model on frames 670-799, as the Stage 3 rule says: `a30_f0p1` drops out (dense plain 0.0032 vs replay 0.0100); the same 13 cases result whether compared with dense plain or adapted. Final run: `ugp2-c22-driver` with this recipe.
+
+### Final driver run v2 failed: NaN forecast for a30_f0p6 (2026-12-16)
+
+The run trained `galerkin_r30_dense` (27,160 s; in-sample check mean NMSE 0.0025, std 0.0016) and made all 31 forecasts
+(16 periodic, 4 replay, 11 model), but the format check stopped it: `a30_f0p6` was entirely NaN. That case lies above
+every training frequency (max f0p5) and uses the guarded arm. The guard compared `max norm > 1.5 x hindcast`, and
+`NaN > x` is False, so a seed whose adapted forecast went to NaN was not swapped and the ensemble mean became NaN.
+
+Fix (a bug in the guard as written, not a new rule; a non-finite forecast is the extreme case of the blow-up it
+was pre-registered to catch):
+- `guard_fires` now also fires on a non-finite forecast.
+- If a seed's plain fall-back is non-finite too, that seed leaves the ensemble; if every seed is non-finite the run stops.
+- `tests/test_guard.py` adds a NaN case. Stage 5 validation never produced a NaN, so its numbers are unchanged.
+- The driver now saves the trained weights (`model.pkl`) and takes `--load-model`, so a later forecasting fix needs no retraining,
+  and writes `sources.json` (with the guard log) before the format check, so a failed run still leaves diagnostics.
