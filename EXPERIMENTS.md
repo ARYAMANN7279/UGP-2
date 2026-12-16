@@ -260,3 +260,27 @@ Gate test `tests/test_adapt_subset.py` passed inside the job (`ok`). Ensemble NM
 Final rules applied: seen cases -> plain; unseen f >= 0.15 -> adapted; unseen f < 0.15 -> adapted. The recipe is unchanged.
 
 Reading: `bias` cuts the hindcast error 55x in the gate test (0.040 -> 0.0007) yet forecasts worse, so with 70 frames it fits the hindcast without fixing the dynamics. The phase-drift idea from the literature did not carry over to this model: `rate` barely moves either error.
+
+### Dense-training outcome (2026-12-16, `results/stage3/dense/`)
+
+Seed-ensemble NMSE, plain / adapted:
+
+| Config | in-sample future | near resonance | freq interp | freq extrap f0p5 | LRO average |
+| --- | --- | --- | --- | --- | --- |
+| `galerkin_r30` | 0.016 / 0.024 | 0.126 / 0.0075 | 0.342 / 0.018 | 0.221 / 0.035 | 0.230 / **0.020** |
+| `galerkin_r30_dense` | **0.0030** / 0.0037 | 0.108 / **0.0055** | 0.234 / **0.0086** | **0.080** / 2.515 | 0.141 / 0.843 |
+
+Prediction 4 (dense lowers the LRO average by `>= 10 %`): **held for plain** (-39 %), **refuted for adapted**. Adapted dense is better on near resonance (-27 %) and freq interp (-53 %), and on 5 of 6 f0p5 windows (0.017-0.034), but one window (`a30_f0p5@500`) blows up to 14.96 (final amplitude 4.3x truth), which sets its average to 2.5.
+
+Fixed selection rule (lowest LRO average): `galerkin_r30`, adapted, unchanged. The dense model is not adopted.
+
+Not pre-registered, noted for a later decision: in-sample, dense plain is 5x better than `galerkin_r30` plain (0.0030 vs 0.016); this is the arm the three seen blind cases use. An amplitude guard on adaptation (fall back to plain when the adapted forecast grows past the hindcast amplitude) would have removed the one blow-up; any such rule would be chosen after seeing these results.
+
+### Driver check (2026-12-16, `ugp2-c22-driver`, corrected test input)
+
+Compared with `results/stage3/Challenge2_2_test_LPVGalerkin.h5`, field by field:
+- 20 periodic and replay cases: identical (relative difference 0).
+- 8 unseen model cases (`a28` except `f0p15`, `a30_f0p15`, `a30_f0p6`): relative difference <= 1.0e-6.
+- 3 seen model cases now use plain, as the seen-conditions rule says: `a30_f0p05` 1.2e-1, `a30_f0p1` 1.4e-1, `a30_f0p35` 5.9e-2 (uy).
+
+The check passed. The driver's file (`results/driver/`) is the current submission candidate.

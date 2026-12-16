@@ -1,0 +1,39 @@
+[{"stream_name":"stderr","time":9.624969593,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.625022779,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.625029943,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.625034277,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.411026413,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.411074338,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.411080805,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.41108519,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.811001778,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":12.014651259,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":12.014821901,"data":"\n"}
+,{"stream_name":"stderr","time":12.014828821,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stdout","time":22.094646452,"data":"jax                                   0.11.1\n"}
+,{"stream_name":"stdout","time":22.094682416,"data":"jaxlib                                0.11.1\n"}
+,{"stream_name":"stdout","time":22.094687257,"data":"optax                                 0.2.8\n"}
+,{"stream_name":"stdout","time":22.297810335,"data":"jax                                   0.11.1\n"}
+,{"stream_name":"stdout","time":22.297846621,"data":"jaxlib                                0.11.1\n"}
+,{"stream_name":"stdout","time":22.297851141,"data":"optax                                 0.2.8\n"}
+,{"stream_name":"stdout","time":27.718122327,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":27.92100491,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":36.797589604,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":37.000676336,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":21334.125014448,"data":"near_resonance_f0p25 galerkin_r30_dense plain: ens_nmse=0.1075 amp=0.753 cos=0.926 seed_nmse=0.1338+-0.0579\n"}
+,{"stream_name":"stdout","time":21334.332884117,"data":"near_resonance_f0p25 galerkin_r30_dense plain: ens_nmse=0.1075 amp=0.753 cos=0.926 seed_nmse=0.1338+-0.0579\n"}
+,{"stream_name":"stdout","time":21541.246377458,"data":"near_resonance_f0p25 galerkin_r30_dense adapted: ens_nmse=0.0055 amp=0.999 cos=0.997 seed_nmse=0.0071+-0.0011\n"}
+,{"stream_name":"stdout","time":21541.24642417,"data":"  galerkin_r30_dense took 21417s\n"}
+,{"stream_name":"stdout","time":21541.452351714,"data":"near_resonance_f0p25 galerkin_r30_dense adapted: ens_nmse=0.0055 amp=0.999 cos=0.997 seed_nmse=0.0071+-0.0011\n"}
+,{"stream_name":"stdout","time":21541.452383732,"data":"  galerkin_r30_dense took 21417s\n"}
+,{"stream_name":"stdout","time":21541.515090354,"data":"shard near_resonance_f0p25 done in 21514s\n"}
+,{"stream_name":"stdout","time":21541.718353702,"data":"shard near_resonance_f0p25 done in 21514s\n"}
+,{"stream_name":"stderr","time":21546.227060022,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":21546.227095894,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":21546.435940972,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":21546.43597372,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":21547.342326937,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":21547.432140758,"data":"[NbConvertApp] Writing 3680 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":21550.63508408,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":21551.270046055,"data":"[NbConvertApp] Writing 277347 bytes to __results__.html\n"}
+]
