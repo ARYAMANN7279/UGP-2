@@ -1,0 +1,41 @@
+[{"stream_name":"stderr","time":8.840695661,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.840747762,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.84075453,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.840759609,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.610523492,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.610561792,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.610568424,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.610573787,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.957412497,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":11.160679514,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":11.160721204,"data":"\n"}
+,{"stream_name":"stderr","time":11.160732905,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stdout","time":18.185607706,"data":"d96ca80 Stage 5: guarded adaptation arm, fresh f0p4 fold and five Kaggle jobs\n"}
+,{"stream_name":"stdout","time":18.392907778,"data":"d96ca80 Stage 5: guarded adaptation arm, fresh f0p4 fold and five Kaggle jobs\n"}
+,{"stream_name":"stdout","time":18.417024145,"data":"ok\n"}
+,{"stream_name":"stdout","time":18.620177034,"data":"ok\n"}
+,{"stream_name":"stdout","time":23.288557767,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":23.491033972,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":32.336114872,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":32.539532034,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":22172.37369361,"data":"freq_extrap_f0p5 galerkin_r30_dense plain: ens_nmse=0.0802 amp=0.867 cos=0.949 seed_nmse=0.0968+-0.0176\n"}
+,{"stream_name":"stdout","time":22172.578678313,"data":"freq_extrap_f0p5 galerkin_r30_dense plain: ens_nmse=0.0802 amp=0.867 cos=0.949 seed_nmse=0.0968+-0.0176\n"}
+,{"stream_name":"stdout","time":22392.845962759,"data":"freq_extrap_f0p5 galerkin_r30_dense adapted: ens_nmse=2.5153 amp=1.517 cos=0.901 seed_nmse=12.5101+-24.9654\n"}
+,{"stream_name":"stdout","time":22393.051041383,"data":"freq_extrap_f0p5 galerkin_r30_dense adapted: ens_nmse=2.5153 amp=1.517 cos=0.901 seed_nmse=12.5101+-24.9654\n"}
+,{"stream_name":"stdout","time":22605.476155953,"data":"freq_extrap_f0p5 galerkin_r30_dense guard fired: [('a30_f0p5', 500, [False, True, False, False, False])]\n"}
+,{"stream_name":"stdout","time":22605.47620764,"data":"freq_extrap_f0p5 galerkin_r30_dense guarded: ens_nmse=0.0253 amp=0.944 cos=0.986 seed_nmse=0.0392+-0.0254\n"}
+,{"stream_name":"stdout","time":22605.47621518,"data":"  galerkin_r30_dense took 22491s\n"}
+,{"stream_name":"stdout","time":22605.680008776,"data":"shard freq_extrap_f0p5 done in 22583s\n"}
+,{"stream_name":"stdout","time":22605.681023155,"data":"freq_extrap_f0p5 galerkin_r30_dense guard fired: [('a30_f0p5', 500, [False, True, False, False, False])]\n"}
+,{"stream_name":"stdout","time":22605.681065729,"data":"freq_extrap_f0p5 galerkin_r30_dense guarded: ens_nmse=0.0253 amp=0.944 cos=0.986 seed_nmse=0.0392+-0.0254\n"}
+,{"stream_name":"stdout","time":22605.681072801,"data":"  galerkin_r30_dense took 22491s\n"}
+,{"stream_name":"stdout","time":22605.88084029,"data":"shard freq_extrap_f0p5 done in 22583s\n"}
+,{"stream_name":"stderr","time":22610.040698067,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":22610.04073911,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":22610.225149874,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":22610.225181242,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":22611.17168092,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":22611.269508408,"data":"[NbConvertApp] Writing 3823 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":22614.723210248,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":22615.400297915,"data":"[NbConvertApp] Writing 278059 bytes to __results__.html\n"}
+]

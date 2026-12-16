@@ -307,3 +307,26 @@ The check passed. The driver's file (`results/driver/`) is the current submissio
 - unseen cases with `f < 0.15`: whichever of dense `guarded` and `galerkin_r30` adapted (0.445) is lower on `lowfreq_a30`;
 - periodic and replay rules unchanged.
 Otherwise the recipe stays as it is.
+
+### Stage 5 outcome (2026-12-16, `results/stage5/`)
+
+Seed-ensemble NMSE:
+
+| Split | Config | plain | adapted | guarded |
+| --- | --- | --- | --- | --- |
+| near_resonance_f0p25 | dense | 0.1075 | 0.0055 | 0.0055 |
+| freq_interp | dense | 0.2344 | 0.0086 | 0.0086 |
+| freq_extrap_f0p5 | dense | 0.0802 | 2.5153 | **0.0253** |
+| LRO average | dense | 0.1407 | 0.8431 | **0.0131** |
+| freq_f0p4 (fresh) | `galerkin_r30` | 0.0426 | 0.0307 | 0.0307 |
+| freq_f0p4 (fresh) | dense | 0.0149 | 0.0074 | **0.0074** |
+| lowfreq_a30 | dense | 0.3134 | 0.3017 | **0.2644** |
+
+Plain and adapted reproduce the earlier dense numbers exactly, as fixed seeds should.
+
+1. **Held.** Dense guarded LRO average 0.0131 vs 0.0203 for the current selection (-35 %).
+2. **Held.** The guard fired on 1 of 5 seeds at `a30_f0p5@500` and on none of the other 119 seed-windows of the three LRO folds.
+3. **Held.** On the fresh fold, dense guarded 0.0074 vs `galerkin_r30` adapted 0.0307 (4x lower). The guard did not fire there.
+4. **Held.** Guarded is equal to adapted where the guard is silent and better where it fires. On `lowfreq_a30` it fired on 5 of 40 seed-windows (all `a30_f0p05`) and lowered the error from 0.302 to 0.264.
+
+**Adopted** under the rule fixed above. New recipe: `galerkin_r30_dense`; seen cases plain; unseen cases guarded, including `f < 0.15` (0.264 vs `galerkin_r30` adapted 0.445, so no second model). Replay list recomputed against the dense model on frames 670-799, as the Stage 3 rule says: `a30_f0p1` drops out (dense plain 0.0032 vs replay 0.0100); the same 13 cases result whether compared with dense plain or adapted. Final run: `ugp2-c22-driver` with this recipe.
