@@ -284,3 +284,26 @@ Compared with `results/stage3/Challenge2_2_test_LPVGalerkin.h5`, field by field:
 - 3 seen model cases now use plain, as the seen-conditions rule says: `a30_f0p05` 1.2e-1, `a30_f0p1` 1.4e-1, `a30_f0p35` 5.9e-2 (uy).
 
 The check passed. The driver's file (`results/driver/`) is the current submission candidate.
+
+## Stage 5: blow-up guard on adaptation (pre-registered 2026-12-16, before running)
+
+**Not blind.** The guard was designed after seeing the dense `a30_f0p5@500` blow-up. Its threshold is fixed here without tuning, and a fresh fold that no earlier stage held out (`freq_f0p4`) is the confirmation test.
+
+**Guard (arm `guarded`).** For each seed separately, adapt to the 70-frame hindcast as before. Let `zbar` be the mean POD coefficient vector over the hindcast and `A_h = max_t ||z_h(t) - zbar||`. If the adapted forecast has `max_t ||z_f(t) - zbar|| > 1.5 * A_h`, that seed uses its plain forecast instead. The ensemble then averages the 5 seeds as usual. The guard reads only the hindcast and the forecast, never the truth.
+
+**Jobs** (Kaggle CPU, same code, seeds and windows as Stage 3):
+- `galerkin_r30_dense` on `near_resonance_f0p25`, `freq_interp` and `freq_extrap_f0p5` with arms plain / adapted / guarded (retrained; seeds are fixed, so plain and adapted should reproduce the earlier dense numbers).
+- `freq_f0p4` (new fold: `a25_f0p4` and `a30_f0p4` held out, windows 100/300/500): `galerkin_r30` and `galerkin_r30_dense`, arms plain / adapted / guarded.
+- `lowfreq_a30`: `galerkin_r30_dense`, arms plain / adapted / guarded.
+
+**Predictions:**
+1. On the LRO average (three original folds), dense `guarded` is at least 10 % below the current selection (`galerkin_r30` adapted, 0.0203), so `<= 0.0183`.
+2. The guard fires on at least one seed of `a30_f0p5@500`, and on at most 10 % of the other seed-windows of the three LRO folds.
+3. On `freq_f0p4`, dense `guarded` is no worse than `galerkin_r30` adapted.
+4. `guarded` is never worse than `adapted` by more than 5 % on any fold.
+
+**Adoption rule.** Dense `guarded` replaces `galerkin_r30` adapted for unseen cases with `f >= 0.15` only if prediction 1 holds **and** on `freq_f0p4` it is not more than 10 % worse than `galerkin_r30` adapted. If adopted:
+- seen cases: dense plain (in-sample 0.0030 vs dense adapted 0.0037, the same reasoning as the seen-conditions rule);
+- unseen cases with `f < 0.15`: whichever of dense `guarded` and `galerkin_r30` adapted (0.445) is lower on `lowfreq_a30`;
+- periodic and replay rules unchanged.
+Otherwise the recipe stays as it is.
