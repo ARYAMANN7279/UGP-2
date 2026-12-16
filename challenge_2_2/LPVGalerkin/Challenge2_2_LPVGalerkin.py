@@ -14,7 +14,7 @@ Like the organisers' DMD and LSTM drivers, this script performs five steps:
 (4) Forecasts the 130 unknown steps of every test case
 (5) Writes the results file to send to the challenge POC, and checks its layout
 
-Usage (about 1.5 h on a 4-core CPU):
+Usage (about 1.5 h on a 4-core CPU for galerkin_r30; about 7 h for galerkin_r30_dense):
     python Challenge2_2_LPVGalerkin.py [--data-dir ../data] [--test-input FILE] [--out-dir results]
 
 Repository: https://github.com/ARYAMANN7279/UGP-2
@@ -74,6 +74,11 @@ def main() -> None:
     pod = fit_pod_basis(train_list, n_modes=60)
     params, basis, scale = train_config(CONFIGS[recipe["config"]], train_list, None, pod, dt)
     print(f"(2) trained {recipe['config']} in {time.time() - t0:.0f} s", flush=True)
+    low_model = None
+    if recipe.get("config_low", recipe["config"]) != recipe["config"]:
+        # A second model only for unseen low-frequency cases, when validation chose a different one there.
+        low_model = train_config(CONFIGS[recipe["config_low"]], train_list, None, pod, dt)
+        print(f"    trained {recipe['config_low']} for unseen f < {recipe['low_f_below']}", flush=True)
 
     # (3) Reproduce frames 670-799 of each training case from frames 600-669 (in-sample check).
     nmse = []
@@ -87,7 +92,7 @@ def main() -> None:
     print(f"(3) in-sample check: mean NMSE {np.mean(nmse):.4f}, std {np.std(nmse):.4f}", flush=True)
 
     # (4) Forecast the test cases.
-    preds, sources, spread = make_forecasts(recipe, params, basis, scale, train, test, mean, dt)
+    preds, sources, spread = make_forecasts(recipe, params, basis, scale, train, test, mean, dt, low_model)
     counts = {s: sum(v["source"] == s for v in sources.values()) for s in ("periodic", "analog", "model")}
     print(f"(4) forecast {len(preds)} test cases: {counts}", flush=True)
 

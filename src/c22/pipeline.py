@@ -94,8 +94,11 @@ def _adapt_flag(arm: str):
     return {"plain": False, "adapted": True}.get(arm, arm)
 
 
-def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, mean, dt: float):
-    """Blind forecasts per the recipe. Returns (preds, sources, seed_spread)."""
+def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, mean, dt: float, low_model=None):
+    """Blind forecasts per the recipe. Returns (preds, sources, seed_spread).
+
+    low_model: optional (params, basis, scale) of recipe["config_low"], used for unseen cases below
+    recipe["low_f_below"] (Stage 5 adoption rule); otherwise every model forecast uses the main model."""
     preds, sources, spread = {}, {}, {}
     for k, case in sorted(test.items()):
         name = "_".join(k)
@@ -107,7 +110,9 @@ def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, 
             if got is not None and got[2] > recipe["analog_max_hindcast_nmse"]:
                 got = None
         arm = arm_for(k, case.freq, train, recipe)
-        per_seed = forecast(params, basis, scale, case, 0, dt, adapt=_adapt_flag(arm))
+        low = low_model is not None and k not in train and case.freq < recipe["low_f_below"]
+        model_args = low_model if low else (params, basis, scale)
+        per_seed = forecast(*model_args, case, 0, dt, adapt=_adapt_flag(arm))
         model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))
         cyc = periodic_forecast(case.ux, case.uy, case.freq, dt, *mean)
         if cyc is not None and cyc[2] <= recipe["periodic_tol"]:
@@ -118,7 +123,8 @@ def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, 
             src = {"source": "analog", "hindcast_nmse": got[2], "start": got[3]}
         else:
             preds[k] = model
-            src = {"source": "model", "arm": arm, "adapted": arm != "plain"}
+            src = {"source": "model", "config": recipe["config_low"] if low else recipe["config"],
+                   "arm": arm, "adapted": arm != "plain"}
         if src["source"] != "model":
             # How far the neural forecast is from the one submitted, relative to the fluctuation energy.
             num = sum(np.sum((m - p) ** 2) for m, p in zip(model, preds[k]))
