@@ -16,6 +16,31 @@ import numpy as np
 import optax
 
 MAX_DISS = 1.5
+ATT_DIM, ATT_KEY, HIST_LEN = 4, 4, 70
+
+
+def init_attention(key, d_in: int) -> dict:
+    kq, kk, kv = jax.random.split(key, 3)
+    s = 0.3 / np.sqrt(d_in)
+    return {
+        "att_Wq": jax.random.normal(kq, (d_in, ATT_KEY)) * s,
+        "att_Wk": jax.random.normal(kk, (d_in, ATT_KEY)) * s,
+        "att_Wv": jax.random.normal(kv, (d_in, ATT_DIM)) * s,
+        "att_lag": jnp.zeros(HIST_LEN),  # learned preference for how far back to look
+    }
+
+
+def context(p: dict, hist):
+    """hist [B, 70, r + 2 + 1]: POD state, kinematics, validity mask (valid frames first). -> [B, ATT_DIM].
+
+    One attention head: the query is the newest valid frame, i.e. the frame the forecast starts from."""
+    x, valid = hist[..., :-1], hist[..., -1] > 0.5
+    last = valid.sum(axis=1) - 1
+    q = jnp.take_along_axis(x, last[:, None, None], axis=1)[:, 0] @ p["att_Wq"]
+    lag = jnp.clip(last[:, None] - jnp.arange(hist.shape[1])[None], 0, HIST_LEN - 1)
+    score = jnp.einsum("bk,btk->bt", q, x @ p["att_Wk"]) / np.sqrt(ATT_KEY) + p["att_lag"][lag]
+    w = jax.nn.softmax(jnp.where(valid, score, -1e9), axis=1)
+    return jnp.tanh(jnp.einsum("bt,btd->bd", w, x @ p["att_Wv"]))
 
 
 def init_params(key, r: int, n_phi: int, n_quad: int, quad: bool) -> dict:
@@ -36,8 +61,11 @@ def init_params(key, r: int, n_phi: int, n_quad: int, quad: bool) -> dict:
     return p
 
 
-def rollout(p: dict, z0, phi, dt: float):
+def rollout(p: dict, z0, phi, dt: float, hist=None):
     """z0 [B, r], phi [B, H+1, n_phi] -> predictions [B, H, r] (2-substep RK4 + exact cubic flow)."""
+    if "att_Wv" in p:
+        c = context(p, hist)
+        phi = jnp.concatenate([phi, jnp.broadcast_to(c[:, None], (*phi.shape[:2], c.shape[-1]))], axis=-1)
     quad = "V_adv" in p
     skew = p["W_skew"] - jnp.swapaxes(p["W_skew"], -1, -2)
     skew_u = p["U_adv"] - jnp.swapaxes(p["U_adv"], -1, -2) if quad else None
@@ -86,9 +114,9 @@ def rollout(p: dict, z0, phi, dt: float):
     return jnp.swapaxes(preds, 0, 1)
 
 
-def loss_fn(p, z0, phi, tgt, sample_w, h_mask, dt):
+def loss_fn(p, z0, phi, tgt, sample_w, h_mask, dt, hist=None):
     """MSE + 0.1 * energy match, over real samples and the first cur_H steps."""
-    pred = rollout(p, z0, phi, dt)
+    pred = rollout(p, z0, phi, dt, hist)
     w = sample_w[:, None] * h_mask[None, :]
     mse = jnp.sum(w[..., None] * (pred - tgt) ** 2) / (jnp.sum(w) * pred.shape[-1])
     pe = jnp.sqrt(jnp.sum(pred**2, axis=-1) + 1e-6)
@@ -104,24 +132,30 @@ def _optimiser():
 
 
 @partial(jax.jit, static_argnames=("dt",))
-def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt):
+def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None):
     """One optimiser step for every seed; all batch arguments have a leading seed axis."""
 
-    def one(p, s, a, b, c, d):
-        g = jax.grad(loss_fn)(p, a, b, c, d, h_mask, dt)
+    def one(p, s, a, b, c, d, h):
+        g = jax.grad(loss_fn)(p, a, b, c, d, h_mask, dt, h)
         s[1].hyperparams["learning_rate"] = lr
         updates, s = _optimiser().update(g, s, p)
         return optax.apply_updates(p, updates), s
 
-    return jax.vmap(one)(params, state, z0, phi, tgt, sample_w)
+    return jax.vmap(one)(params, state, z0, phi, tgt, sample_w, hist)
 
 
-def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256):
+def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None):
     """Train one model per seed; returns a parameter pytree with a leading seed axis."""
     n, H = tgt.shape[0], tgt.shape[1]
-    params = jax.vmap(lambda s: init_params(jax.random.PRNGKey(s), r, phi.shape[-1], n_quad, quad))(
-        jnp.array(seeds)
-    )
+    def init(s):
+        key = jax.random.PRNGKey(s)
+        if hist is None:
+            return init_params(key, r, phi.shape[-1], n_quad, quad)
+        return {**init_params(key, r, phi.shape[-1] + ATT_DIM, n_quad, quad),
+                **init_attention(jax.random.fold_in(key, 7), hist.shape[-1] - 1)}
+
+    params = jax.vmap(init)(jnp.array(seeds))
+    hist = None if hist is None else jnp.asarray(hist)
     state = jax.vmap(_optimiser().init)(params)
     rngs = [np.random.default_rng(s) for s in seeds]
     z0, phi, tgt = jnp.asarray(z0), jnp.asarray(phi), jnp.asarray(tgt)
@@ -136,24 +170,25 @@ def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256):
         for i in range(n_batches):
             idx = perms[:, i * batch : (i + 1) * batch]
             sw = jnp.tile(jnp.asarray(weights[i * batch : (i + 1) * batch]), (len(seeds), 1))
-            params, state = _train_step(params, state, z0[idx], phi[idx], tgt[idx], sw, h_mask, lr_ep, dt=dt)
+            params, state = _train_step(params, state, z0[idx], phi[idx], tgt[idx], sw, h_mask, lr_ep, dt=dt,
+                                        hist=None if hist is None else hist[idx])
     return params
 
 
 @partial(jax.jit, static_argnames=("dt",))
-def predict(params, z0, phi, dt):
+def predict(params, z0, phi, dt, hist=None):
     """params with a leading seed axis; z0 [B, r], phi [B, H+1, n_phi] -> [seeds, B, H, r]."""
-    return jax.vmap(lambda p: rollout(p, z0, phi, dt))(params)
+    return jax.vmap(lambda p: rollout(p, z0, phi, dt, hist))(params)
 
 
 @partial(jax.jit, static_argnames=("dt",))
-def _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt):
+def _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt, hist=None):
     def one(p, p0, s):
         def obj(q):
             ones_s = jnp.ones(z0.shape[0])
             ones_h = jnp.ones(tgt.shape[1])
             prox = sum(jnp.sum((a - b) ** 2) for a, b in zip(jax.tree_util.tree_leaves(q), jax.tree_util.tree_leaves(p0)))
-            return loss_fn(q, z0, phi, tgt, ones_s, ones_h, dt) + 1e-3 * prox
+            return loss_fn(q, z0, phi, tgt, ones_s, ones_h, dt, hist) + 1e-3 * prox
 
         g = jax.grad(obj)(p)
         s[1].hyperparams["learning_rate"] = lr
@@ -169,10 +204,15 @@ def adapt(params, z_hind, phi_hind, *, dt, horizon=30, steps=60, lr=5e-4):
     z0 = jnp.asarray(np.stack([z_hind[s] for s in starts]))
     phi = jnp.asarray(np.stack([phi_hind[s : s + horizon + 1] for s in starts]))
     tgt = jnp.asarray(np.stack([z_hind[s + 1 : s + horizon + 1] for s in starts]))
+    hist = None
+    if "att_Wv" in params:  # each sub-window may only attend to frames up to its own start
+        frames = np.concatenate([z_hind, phi_hind], axis=-1)
+        hist = jnp.asarray(np.stack([
+            np.column_stack([frames, np.arange(len(frames)) <= s]) for s in starts]).astype(np.float32))
     state = jax.vmap(_optimiser().init)(params)
     anchor = params
     for _ in range(steps):
-        params, state = _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt=dt)
+        params, state = _adapt_step(params, anchor, state, z0, phi, tgt, lr, dt=dt, hist=hist)
     return params
 
 

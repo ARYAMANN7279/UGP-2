@@ -515,3 +515,20 @@ Because of the seed variation above, Stage 8's prediction 1 alone could pass by 
 2030-2034 (`ugp2-c22-s8-seeds`), and the adoption rule is tightened to: on `lowfreq_a30`, guarded, the memory model
 (a) beats the current model at the same seeds in **both** seed sets, and (b) its mean over the two seed sets is <= 0.227
 (10% under the current model's two-set mean, 0.2525).
+
+## Stage 9: learned memory via attention (pre-registered 2026-12-17, before running)
+
+Idea (suggested by Aryamann). The model forecasts from the last of the 70 given frames; the other 69 are used only for fine-tuning.
+`galerkin_r30_att_dense` adds one small attention head over the 70 frames (POD state + kinematics, key size 4, plus a learned
+bias per lag) that produces a 4-number context, appended to the kinematic inputs. Otherwise identical to `galerkin_r30_dense`.
+During fine-tuning each sub-window may attend only to frames up to its own start. Training windows start at frame 69 or later.
+
+Test: `lowfreq_a30`, guarded, seeds 2025-29 (`ugp2-c22-s9-att`) and 2030-34 (`ugp2-c22-s9-att-seeds`).
+
+Predictions:
+1. Beats the current model at the same seeds in both seed sets (0.2644 and 0.2406).
+2. Two-seed-set mean <= 0.227.
+My prior: below even odds for 2. There are only 14 training runs in this fold and attention overfits small data.
+
+Adoption rule: same as amended Stage 8, i.e. 1 and 2 both. If Stage 8 and Stage 9 both pass, the lower two-set mean is used.
+If it passes, the learned `att_lag` weights are inspected for a peak near the 7.1 delay (reported either way, not part of the rule).

@@ -31,6 +31,7 @@ CONFIGS = {
     "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
     "linear_r30_dense": dict(r=30, quad=False, stride=4, epochs=300),
     "galerkin_r30_mem_dense": dict(r=30, quad=True, stride=4, epochs=300, memory=True),
+    "galerkin_r30_att_dense": dict(r=30, quad=True, stride=4, epochs=300, att=True),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast
@@ -64,17 +65,21 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
     basis = sub_basis(pod, cfg["r"])
     zs = [basis.encode(flatten_case_velocities(c, 0, t_end)) for c in train_list]
     scale = float(np.sqrt(np.mean(np.sum(np.vstack(zs) ** 2, axis=-1)))) + 1e-8
-    z0, phi, tgt = [], [], []
+    z0, phi, tgt, hist = [], [], [], []
+    att = cfg.get("att", False)
     for c, z in zip(train_list, zs):
         z = (z / scale).astype(np.float32)
         ph = phi_of(c, 0, len(z), cfg.get("memory", False))
-        for s in range(0, len(z) - HORIZON, cfg["stride"]):
+        for s in range(jax_lpv.HIST_LEN - 1 if att else 0, len(z) - HORIZON, cfg["stride"]):
+            if att:
+                h = slice(s - jax_lpv.HIST_LEN + 1, s + 1)
+                hist.append(np.column_stack([z[h], ph[h], np.ones(jax_lpv.HIST_LEN)]).astype(np.float32))
             z0.append(z[s])
             phi.append(ph[s : s + HORIZON + 1])
             tgt.append(z[s + 1 : s + HORIZON + 1])
     params = jax_lpv.fit(
         np.stack(z0), np.stack(phi), np.stack(tgt), r=cfg["r"], n_quad=6, quad=cfg["quad"],
-        seeds=seeds, epochs=cfg["epochs"], lr=LR, dt=dt,
+        seeds=seeds, epochs=cfg["epochs"], lr=LR, dt=dt, hist=np.stack(hist) if att else None,
     )
     return params, basis, scale
 
@@ -86,11 +91,15 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
     "guarded" (Stage 5: all weights, with a per-seed fall-back to plain when the forecast outgrows the hindcast),
     or "mixed" (Stage 6: the plain seeds and the guarded seeds pooled into one ensemble)."""
     ny, nx = case.ux.shape[1:]
-    mem = params["mu_W"].shape[-1] > 2  # trained with delayed-angle features
+    att = "att_Wv" in params
+    mem = not att and params["mu_W"].shape[-1] > 2  # trained with delayed-angle features
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
     phi = phi_of(case, start + 69, start + 200, mem)[None]
+    hist = None
+    if att:
+        hist = jnp.asarray(np.column_stack([z_h, phi_of(case, start, start + 70), np.ones(70)])[None].astype(np.float32))
     if adapt in ("guarded", "mixed"):
-        roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
+        roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt, hist=hist))[:, 0]
         z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem), dt=dt))
         z, fired = guarded(z_h, roll(params), z_ad)
         ok = finite_seeds(z)
@@ -107,7 +116,7 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
         params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70, mem), adapt, dt=dt)
     elif adapt:
         params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem), dt=dt)
-    z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
+    z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt, hist=hist))[:, 0]
     return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
 
 
