@@ -22,7 +22,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | - | Mixture of experts (Stage 7) | combine different models with weights | did not work |
 | 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | did not work (no gain on slow cases on average, 2.5x worse at medium frequency) |
 | 2 | Attention memory (Stage 9) | let the model look back over all 70 frames and learn the delay | running |
-| 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | queued |
+| 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | running |
 | 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | queued |
 | 5 | Autoencoder coordinates | a small nonlinear compression instead of POD | queued |
 | 6 | Reservoir computing | a large fixed random memory with a linear readout; strong on small chaotic datasets | queued |

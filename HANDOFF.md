@@ -187,7 +187,7 @@ Set technique #3 to `running` in the `TECHNIQUES.md` board, fill in the section 
 
 ## Report (Antigravity fills this in)
 
-- Task 1, what had finished:
-- Task 2, outcomes recorded:
-- Task 3, launched or not:
-- Anything that went wrong:
+- Task 1, what had finished: `ugp2-c22-s8-lowfreq` finished (`COMPLETE`); downloaded to `results/stage8/stage8_lowfreq_a30.json` (`galerkin_r30_mem_dense` guarded on `lowfreq_a30`: mean `0.2704`, worst `0.5292`). Still `RUNNING`: `ugp2-c22-s8-seeds`, `ugp2-c22-s9-att`, `ugp2-c22-s9-att-seeds`.
+- Task 2, outcomes recorded: None recorded yet — neither Stage 8 nor Stage 9 had both seed sets `COMPLETE` (`ugp2-c22-s8-seeds`, `ugp2-c22-s9-att`, and `ugp2-c22-s9-att-seeds` remain `RUNNING`).
+- Task 3, launched or not: Launched both `aryamannsrivastava/ugp2-c22-s10-noise` and `aryamannsrivastava/ugp2-c22-s10-noise-seeds` on Kaggle after local check printed `NEW MODEL OK` and `SUBMISSION UNCHANGED`; both confirmed `KernelWorkerStatus.RUNNING` (`results/stage8` + Stage 10 pre-registration committed and pushed to `c22-stage3` at `c73ed60` before launch).
+- Anything that went wrong: First push attempt for `kaggle/stage10_noise_seeds` hit Kaggle's 5-concurrent batch CPU limit (`Maximum batch CPU session count of 5 reached`) while all four Stage 8/9 jobs plus `s10-noise` were running; once `ugp2-c22-s8-lowfreq` completed, `kaggle/stage10_noise_seeds` launched cleanly and is now `RUNNING`. Also note `results/stage8/stage8_lowfreq_a30.json` and `ugp2-c22-s8-lowfreq.log` are downloaded on disk (`git add` below commits them).
