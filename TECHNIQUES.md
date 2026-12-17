@@ -1,0 +1,46 @@
+# Technique queue: one new idea a day
+
+Goal: find what actually improves the Challenge 2.2 forecasts, one technique (or combination) at a time, until 25 January 2027.
+The last week before the 1 February deadline is kept for the submission itself.
+
+## Rules for every experiment
+
+1. Write the prediction and the pass rule in `EXPERIMENTS.md` and commit **before** the run.
+2. Main test: `lowfreq_a30`, guarded arm, **two seed sets** (2025-29 and 2030-34). Current model: 0.2644 and 0.2406, mean 0.2525.
+3. **Win** = beats the current model at the same seeds in both sets, and two-set mean <= 0.227.
+4. Trying many ideas on one test finds lucky ones. So a win is only **confirmed** if it is also no worse than the current
+   model on two other held-out tests (`freq_interp` 0.0086, `freq_f0p4` 0.0074). Only a confirmed win may change the submission.
+5. Record failures too. "Tried it, didn't work, here is why" goes in the paper.
+6. Every change must leave the existing submission reproducible from `results/driver/model.pkl`.
+
+## Board
+
+| # | Technique | In one line | Status |
+| --- | --- | --- | --- |
+| - | Cheaper fine-tuning (Stage 4) | adapt only a few numbers per case | did not work |
+| - | Pooled ensemble (Stage 6) | average adapted and unadapted forecasts | did not work |
+| - | Mixture of experts (Stage 7) | combine different models with weights | did not work |
+| 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | running |
+| 2 | Attention memory (Stage 9) | let the model look back over all 70 frames and learn the delay | running |
+| 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | queued |
+| 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | queued |
+| 5 | Autoencoder coordinates | a small nonlinear compression instead of POD | queued |
+| 6 | Reservoir computing | a large fixed random memory with a linear readout; strong on small chaotic datasets | queued |
+| 7 | Delay embedding (Takens / HAVOK) | build the state from several past frames | queued |
+| 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
+| 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
+| 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
+| 11 | Spectral loss | penalise wrong frequency content during training | queued |
+| 12 | Curriculum on horizon | train on short forecasts first, lengthen more slowly | queued |
+| 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | queued |
+| 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
+| 15 | Diffusion over phase | sample many possible futures and average them | queued |
+| 16 | Combine the winners | amalgamate whatever was confirmed above | queued |
+
+New ideas from papers can be inserted anywhere. Techniques that need outside data or our own simulations of the test
+conditions are **not** allowed without asking the organisers first.
+
+## Daily log
+
+- **17 Dec 2026:** built and launched attention memory (#2). Fixed memory (#1) launched earlier the same day. Results pending.
+  Today's slot is used: the daily runner should only check results on 17 Dec and start #3 on 18 Dec.
