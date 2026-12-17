@@ -44,3 +44,5 @@ conditions are **not** allowed without asking the organisers first.
 
 - **17 Dec 2026:** built and launched attention memory (#2). Fixed memory (#1) launched earlier the same day. Results pending.
   Today's slot is used: the daily runner should only check results on 17 Dec and start #3 on 18 Dec.
+- **17 Dec 2026, scheduled check (21:40 IST):** nothing new to score. The four deciding jobs are still running (`ugp2-c22-s8-lowfreq`, `ugp2-c22-s8-seeds`,
+  `ugp2-c22-s9-att`, `ugp2-c22-s9-att-seeds`), none errored; the Stage 8 `freq_interp` result was already recorded. No new technique today (slot used); #3 is next, on 18 Dec.
