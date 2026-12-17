@@ -20,23 +20,31 @@ gdown --folder "https://drive.google.com/drive/folders/1o-LJC5NSKtCndNWiqAhOCP_Z
 
 > The Drive files started requiring sign-in (seen 2026-12-14), so `gdown` may fail; download them in a browser from the portal instead.
 
-## Current status (2026-12-14, branch `c22-stage3`)
+## Current status (2026-12-17, branch `c22-stage3`)
 
-Model: a parameter-varying port-Hamiltonian Galerkin ODE on 30 POD modes, conditioned on the pitching kinematics and fine-tuned on each case's 70 given frames. Code in `src/c22/`, run by `scripts/stage3_jax.py`; full history and predictions in [`EXPERIMENTS.md`](./EXPERIMENTS.md).
+Model: a parameter-varying port-Hamiltonian Galerkin ODE on 30 POD modes trained on dense windows (`galerkin_r30_dense`),
+conditioned on the pitching kinematics. Unseen conditions are fine-tuned on the case's 70 given frames, with a per-seed
+guard that falls back to the unadapted forecast when the adapted one outgrows the given frames or is not finite.
+Code in `src/c22/`; full history and pre-registered predictions in [`EXPERIMENTS.md`](./EXPERIMENTS.md).
 
-Seed-ensemble NMSE averaged over three leave-regime-out folds:
+Seed-ensemble NMSE on held-out training conditions (lower is better):
 
-| Model | Not adapted | Adapted |
+| Test | `galerkin_r30`, adapted | `galerkin_r30_dense`, guarded |
 | --- | --- | --- |
-| Linear, r=30 | 0.667 | 0.033 |
-| Galerkin, r=30 (selected) | 0.230 | 0.020 |
-| Galerkin, r=60 | 49 (unstable) | 35 (unstable) |
+| Three leave-regime-out folds, average | 0.020 | 0.013 |
+| Fresh `f0p4` fold | 0.031 | 0.0074 |
+| Unseen low-frequency `a30` | 0.445 | 0.264 |
+| Training conditions, later frames (unadapted) | 0.016 | 0.0030 |
 
-Where the response repeats with the pitching, simply continuing the hindcast at the pitching frequency (`src/c22/periodic.py`, no training) is far more accurate than the model: about 3e-6 against 0.0047 near resonance. It fails on several `alpha0 = 30` cases at higher frequency. The blind forecasts therefore use it for 16 cases, replay of a training run for 4 and the model for 11.
+Where the response repeats with the pitching, continuing the given frames at the pitching frequency
+(`src/c22/periodic.py`, no training) is far more accurate (about 3e-6). The blind forecasts use it for 16 cases,
+replay of a training run for 4 and the model for 11.
 
-Open points: no validation fold tests the blind `a28` cases; dense-window training was never run.
+**Submission candidate:** `results/driver/Challenge2_2_test_LPVGalerkin.h5` (driver run v3, commit `20af276`; passes
+the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. The previous file is kept in `results/driver/v1_galerkin_r30/`.
 
-Weak spot: with `a30` at `f <= 0.1` held out, the model scores about 0.45 NMSE even with adaptation, so expect large errors on the blind `a28_f0p05` and `a28_f0p1`.
+Weak spot: the blind `a28_f0p05` and `a28_f0p1` (unseen angle, under one pitching cycle in the given frames);
+expect errors around 0.3 there.
 
 ## Submission driver (driver + utilities layout)
 
@@ -50,7 +58,9 @@ The challenge requires the code in a "driver + utilities" layout like the organi
 cd challenge_2_2/LPVGalerkin && python Challenge2_2_LPVGalerkin.py --data-dir ../data --test-input ../data_fixed/Challenge2_2_test_input.h5
 ```
 
-It takes about 1.5 h on a 4-core CPU and writes `results/Challenge2_2_test_LPVGalerkin.h5`.
+It takes about 6.5 h on a 4-core CPU (training the dense model) and writes `results/Challenge2_2_test_LPVGalerkin.h5`
+and the trained weights `results/model.pkl`. Pass `--load-model results/model.pkl` to skip training; the weights used
+for the submission candidate are in `results/driver/model.pkl`.
 
 ## Local scoreboard (subscores)
 

@@ -1,67 +1,67 @@
-[{"stream_name":"stderr","time":8.324689018,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
-,{"stream_name":"stderr","time":8.324747018,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
-,{"stream_name":"stderr","time":8.324751928,"data":"0.00s - to python to disable frozen modules.\n"}
-,{"stream_name":"stderr","time":8.324754308,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
-,{"stream_name":"stderr","time":8.941243357,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
-,{"stream_name":"stderr","time":8.941280827,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
-,{"stream_name":"stderr","time":8.941285397,"data":"0.00s - to python to disable frozen modules.\n"}
-,{"stream_name":"stderr","time":8.941288697,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
-,{"stream_name":"stderr","time":10.09620226,"data":"Cloning into '/tmp/UGP-2'...\n"}
-,{"stream_name":"stderr","time":10.298876436,"data":"Cloning into '/tmp/UGP-2'...\n"}
-,{"stream_name":"stderr","time":10.298941226,"data":"\n"}
-,{"stream_name":"stderr","time":10.298944896,"data":"Cloning into '/tmp/UGP-2'...\n"}
-,{"stream_name":"stdout","time":11.426995996,"data":"b721a2b README: how to run the submission driver\n"}
-,{"stream_name":"stdout","time":11.633246903,"data":"b721a2b README: how to run the submission driver\n"}
-,{"stream_name":"stdout","time":18.063284208,"data":"c439eeb70748aea5c75ec6b18a4c042bc7a259fd3db22b58ac39e6ae42f21155  /kaggle/input/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
-,{"stream_name":"stdout","time":18.266089844,"data":"c439eeb70748aea5c75ec6b18a4c042bc7a259fd3db22b58ac39e6ae42f21155  /kaggle/input/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
-,{"stream_name":"stdout","time":34.271955817,"data":"(1) 16 training cases, 31 test cases, dt = 0.1\n"}
-,{"stream_name":"stdout","time":34.474898193,"data":"(1) 16 training cases, 31 test cases, dt = 0.1\n"}
-,{"stream_name":"stdout","time":2338.022634411,"data":"(2) trained galerkin_r30 in 2316 s\n"}
-,{"stream_name":"stdout","time":2338.226711838,"data":"(2) trained galerkin_r30 in 2316 s\n"}
-,{"stream_name":"stdout","time":2348.917237296,"data":"    a25_f0p05: NMSE 0.0210\n"}
-,{"stream_name":"stdout","time":2348.99325914,"data":"    a25_f0p1: NMSE 0.0149\n"}
-,{"stream_name":"stdout","time":2349.065852755,"data":"    a25_f0p2: NMSE 0.0048\n"}
-,{"stream_name":"stdout","time":2349.122307143,"data":"    a25_f0p05: NMSE 0.0210\n"}
-,{"stream_name":"stdout","time":2349.122338673,"data":"    a25_f0p1: NMSE 0.0149\n"}
-,{"stream_name":"stdout","time":2349.122343643,"data":"    a25_f0p2: NMSE 0.0048\n"}
-,{"stream_name":"stdout","time":2349.138555369,"data":"    a25_f0p25: NMSE 0.0023\n"}
-,{"stream_name":"stdout","time":2349.212228194,"data":"    a25_f0p3: NMSE 0.0041\n"}
-,{"stream_name":"stdout","time":2349.283956218,"data":"    a25_f0p35: NMSE 0.0154\n"}
-,{"stream_name":"stdout","time":2349.342409986,"data":"    a25_f0p25: NMSE 0.0023\n"}
-,{"stream_name":"stdout","time":2349.342441866,"data":"    a25_f0p3: NMSE 0.0041\n"}
-,{"stream_name":"stdout","time":2349.342446756,"data":"    a25_f0p35: NMSE 0.0154\n"}
-,{"stream_name":"stdout","time":2349.356608883,"data":"    a25_f0p4: NMSE 0.0124\n"}
-,{"stream_name":"stdout","time":2349.428375758,"data":"    a25_f0p5: NMSE 0.0318\n"}
-,{"stream_name":"stdout","time":2349.500188813,"data":"    a30_f0p05: NMSE 0.0185\n"}
-,{"stream_name":"stdout","time":2349.558690511,"data":"    a25_f0p4: NMSE 0.0124\n"}
-,{"stream_name":"stdout","time":2349.558766911,"data":"    a25_f0p5: NMSE 0.0318\n"}
-,{"stream_name":"stdout","time":2349.558771841,"data":"    a30_f0p05: NMSE 0.0185\n"}
-,{"stream_name":"stdout","time":2349.575120077,"data":"    a30_f0p1: NMSE 0.0132\n"}
-,{"stream_name":"stdout","time":2349.646767422,"data":"    a30_f0p2: NMSE 0.0020\n"}
-,{"stream_name":"stdout","time":2349.717681767,"data":"    a30_f0p25: NMSE 0.0018\n"}
-,{"stream_name":"stdout","time":2349.776542515,"data":"    a30_f0p1: NMSE 0.0132\n"}
-,{"stream_name":"stdout","time":2349.776573105,"data":"    a30_f0p2: NMSE 0.0020\n"}
-,{"stream_name":"stdout","time":2349.776576845,"data":"    a30_f0p25: NMSE 0.0018\n"}
-,{"stream_name":"stdout","time":2349.791947001,"data":"    a30_f0p3: NMSE 0.0053\n"}
-,{"stream_name":"stdout","time":2349.868499205,"data":"    a30_f0p35: NMSE 0.0127\n"}
-,{"stream_name":"stdout","time":2349.944645509,"data":"    a30_f0p4: NMSE 0.0117\n"}
-,{"stream_name":"stdout","time":2349.993868769,"data":"    a30_f0p3: NMSE 0.0053\n"}
-,{"stream_name":"stdout","time":2349.993903409,"data":"    a30_f0p35: NMSE 0.0127\n"}
-,{"stream_name":"stdout","time":2349.993907299,"data":"    a30_f0p4: NMSE 0.0117\n"}
-,{"stream_name":"stdout","time":2350.023228013,"data":"    a30_f0p5: NMSE 0.0056\n"}
-,{"stream_name":"stdout","time":2350.023286583,"data":"(3) in-sample check: mean NMSE 0.0111, std 0.0080\n"}
-,{"stream_name":"stdout","time":2350.22392964,"data":"    a30_f0p5: NMSE 0.0056\n"}
-,{"stream_name":"stdout","time":2350.223962731,"data":"(3) in-sample check: mean NMSE 0.0111, std 0.0080\n"}
-,{"stream_name":"stdout","time":2733.330113376,"data":"(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}\n"}
-,{"stream_name":"stdout","time":2733.491488224,"data":"(5) wrote /kaggle/working/Challenge2_2_test_LPVGalerkin.h5; total 2711 s\n"}
-,{"stream_name":"stdout","time":2733.533516251,"data":"(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}\n"}
-,{"stream_name":"stdout","time":2733.533540671,"data":"(5) wrote /kaggle/working/Challenge2_2_test_LPVGalerkin.h5; total 2711 s\n"}
-,{"stream_name":"stderr","time":2737.079116417,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":2737.079156597,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":2737.233224226,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":2737.233261876,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":2737.942749645,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
-,{"stream_name":"stderr","time":2738.00556743,"data":"[NbConvertApp] Writing 4454 bytes to __notebook__.ipynb\n"}
-,{"stream_name":"stderr","time":2740.345957602,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
-,{"stream_name":"stderr","time":2740.808338129,"data":"[NbConvertApp] Writing 279160 bytes to __results__.html\n"}
+[{"stream_name":"stderr","time":10.110757928,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.110832617,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.110846187,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.110851334,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.919328418,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.919411962,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.919421436,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.919425896,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.347714605,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":12.551220421,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":12.551267236,"data":"\n"}
+,{"stream_name":"stderr","time":12.551272386,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stdout","time":13.124543077,"data":"20af276 Guard fires on non-finite forecasts; driver saves its trained model and keeps diagnostics on failure\n"}
+,{"stream_name":"stdout","time":13.327138168,"data":"20af276 Guard fires on non-finite forecasts; driver saves its trained model and keeps diagnostics on failure\n"}
+,{"stream_name":"stdout","time":22.148105032,"data":"c439eeb70748aea5c75ec6b18a4c042bc7a259fd3db22b58ac39e6ae42f21155  /kaggle/input/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":22.353853078,"data":"c439eeb70748aea5c75ec6b18a4c042bc7a259fd3db22b58ac39e6ae42f21155  /kaggle/input/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":42.782979497,"data":"(1) 16 training cases, 31 test cases, dt = 0.1\n"}
+,{"stream_name":"stdout","time":42.987574736,"data":"(1) 16 training cases, 31 test cases, dt = 0.1\n"}
+,{"stream_name":"stdout","time":22647.922229354,"data":"(2) trained galerkin_r30_dense in 22620 s\n"}
+,{"stream_name":"stdout","time":22648.133512087,"data":"(2) trained galerkin_r30_dense in 22620 s\n"}
+,{"stream_name":"stdout","time":22662.947130569,"data":"    a25_f0p05: NMSE 0.0032\n"}
+,{"stream_name":"stdout","time":22663.067516453,"data":"    a25_f0p1: NMSE 0.0031\n"}
+,{"stream_name":"stdout","time":22663.151763665,"data":"    a25_f0p05: NMSE 0.0032\n"}
+,{"stream_name":"stdout","time":22663.151822245,"data":"    a25_f0p1: NMSE 0.0031\n"}
+,{"stream_name":"stdout","time":22663.190238946,"data":"    a25_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":22663.30567673,"data":"    a25_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":22663.393978796,"data":"    a25_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":22663.394016224,"data":"    a25_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":22663.421912766,"data":"    a25_f0p3: NMSE 0.0011\n"}
+,{"stream_name":"stdout","time":22663.537365169,"data":"    a25_f0p35: NMSE 0.0030\n"}
+,{"stream_name":"stdout","time":22663.624735691,"data":"    a25_f0p3: NMSE 0.0011\n"}
+,{"stream_name":"stdout","time":22663.624779179,"data":"    a25_f0p35: NMSE 0.0030\n"}
+,{"stream_name":"stdout","time":22663.652155396,"data":"    a25_f0p4: NMSE 0.0040\n"}
+,{"stream_name":"stdout","time":22663.768419088,"data":"    a25_f0p5: NMSE 0.0070\n"}
+,{"stream_name":"stdout","time":22663.855085091,"data":"    a25_f0p4: NMSE 0.0040\n"}
+,{"stream_name":"stdout","time":22663.855138322,"data":"    a25_f0p5: NMSE 0.0070\n"}
+,{"stream_name":"stdout","time":22663.88453646,"data":"    a30_f0p05: NMSE 0.0042\n"}
+,{"stream_name":"stdout","time":22664.001635975,"data":"    a30_f0p1: NMSE 0.0027\n"}
+,{"stream_name":"stdout","time":22664.087076201,"data":"    a30_f0p05: NMSE 0.0042\n"}
+,{"stream_name":"stdout","time":22664.087112507,"data":"    a30_f0p1: NMSE 0.0027\n"}
+,{"stream_name":"stdout","time":22664.121391074,"data":"    a30_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":22664.235306538,"data":"    a30_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":22664.321634625,"data":"    a30_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":22664.321668843,"data":"    a30_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":22664.35209331,"data":"    a30_f0p3: NMSE 0.0014\n"}
+,{"stream_name":"stdout","time":22664.46756944,"data":"    a30_f0p35: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":22664.555489066,"data":"    a30_f0p3: NMSE 0.0014\n"}
+,{"stream_name":"stdout","time":22664.555524573,"data":"    a30_f0p35: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":22664.588874924,"data":"    a30_f0p4: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":22664.706131867,"data":"    a30_f0p5: NMSE 0.0019\n"}
+,{"stream_name":"stdout","time":22664.706387523,"data":"(3) in-sample check: mean NMSE 0.0025, std 0.0016\n"}
+,{"stream_name":"stdout","time":22664.791166178,"data":"    a30_f0p4: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":22664.791203917,"data":"    a30_f0p5: NMSE 0.0019\n"}
+,{"stream_name":"stdout","time":22664.79120933,"data":"(3) in-sample check: mean NMSE 0.0025, std 0.0016\n"}
+,{"stream_name":"stdout","time":23184.119157877,"data":"(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}\n"}
+,{"stream_name":"stdout","time":23184.328098267,"data":"(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}\n"}
+,{"stream_name":"stdout","time":23184.396759318,"data":"(5) wrote /kaggle/working/Challenge2_2_test_LPVGalerkin.h5; total 23157 s\n"}
+,{"stream_name":"stdout","time":23184.599676939,"data":"(5) wrote /kaggle/working/Challenge2_2_test_LPVGalerkin.h5; total 23157 s\n"}
+,{"stream_name":"stderr","time":23189.540605345,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":23189.540644537,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":23189.76360465,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":23189.763639538,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":23190.753707678,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":23190.859772977,"data":"[NbConvertApp] Writing 4527 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":23194.148351305,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":23194.835443058,"data":"[NbConvertApp] Writing 279228 bytes to __results__.html\n"}
 ]

@@ -345,3 +345,19 @@ was pre-registered to catch):
 - `tests/test_guard.py` adds a NaN case. Stage 5 validation never produced a NaN, so its numbers are unchanged.
 - The driver now saves the trained weights (`model.pkl`) and takes `--load-model`, so a later forecasting fix needs no retraining,
   and writes `sources.json` (with the guard log) before the format check, so a failed run still leaves diagnostics.
+
+### Final driver run v3 (2026-12-17): passes; this is the submission candidate
+
+Commit `20af276`, `galerkin_r30_dense` trained in 22,620 s; in-sample check mean NMSE 0.0025 (std 0.0016), the same as v2.
+31 forecasts: 16 periodic, 4 replay, 11 model; the format check passed on Kaggle and again locally against the corrected test input.
+
+- Guard log: `a30_f0p6` fired on seed 1 only (the seed whose adapted forecast was NaN in v2), so the fix did what it should.
+  `a28_f0p05` fired on 4 of 5 seeds, so that forecast is mostly unadapted. No seed was left non-finite after the fall-back.
+- Against the v1 file (`galerkin_r30`): the 20 periodic and replay forecasts are identical; the 11 model forecasts differ by
+  9-44% of their fluctuation energy (largest `a28_f0p45` 0.44, `a28_f0p05` 0.29).
+- Forecast size against the given frames (fluctuation rms ratio): 0.87-1.22 for the nine cases at f >= 0.1, and 2.2 (`a28_f0p05`)
+  and 1.9 (`a30_f0p05`) at f = 0.05, where the 70 given frames cover about a third of a pitching cycle and so understate the swing.
+  The seen case `a30_f0p05` is unadapted and scored 0.0042 in the in-sample check, so a ratio near 2 is expected there; no sign of blow-up.
+
+Outputs: `results/driver/` (results file gitignored; `model.pkl` with the trained weights, `sources.json` with the guard log, run log).
+The v1 outputs are kept in `results/driver/v1_galerkin_r30/`.

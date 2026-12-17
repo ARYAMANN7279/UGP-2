@@ -1,9 +1,9 @@
 {
  "recipe": {
-  "config": "galerkin_r30",
+  "config": "galerkin_r30_dense",
   "arm_seen": "plain",
-  "arm_unseen": "adapted",
-  "arm_unseen_low": "adapted",
+  "arm_unseen": "guarded",
+  "arm_unseen_low": "guarded",
   "low_f_below": 0.15,
   "periodic_tol": 0.01,
   "analog_cases": [
@@ -15,7 +15,6 @@
    "a25_f0p35",
    "a25_f0p4",
    "a25_f0p5",
-   "a30_f0p1",
    "a30_f0p2",
    "a30_f0p25",
    "a30_f0p3",
@@ -29,157 +28,167 @@
    "source": "analog",
    "hindcast_nmse": 9.68327821165024e-10,
    "start": 600,
-   "model_vs_source_nmse": 0.021273684617782486
+   "model_vs_source_nmse": 0.003143465688189122
   },
   "a25_f0p1": {
    "source": "analog",
    "hindcast_nmse": 8.023645596306069e-10,
    "start": 600,
-   "model_vs_source_nmse": 0.013308489561815092
+   "model_vs_source_nmse": 0.0028452325464350175
   },
   "a25_f0p15": {
    "source": "periodic",
    "check_nmse": 0.00037973094003781197,
    "k": 7,
-   "model_vs_source_nmse": 0.013459435688360574
+   "model_vs_source_nmse": 0.004857355026747413
   },
   "a25_f0p2": {
    "source": "periodic",
    "check_nmse": 1.606317163801604e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.004768598988126336
+   "model_vs_source_nmse": 0.000996756334413033
   },
   "a25_f0p23": {
    "source": "periodic",
    "check_nmse": 1.970616483169839e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.0016088601935404098
+   "model_vs_source_nmse": 0.000874046821380351
   },
   "a25_f0p25": {
    "source": "periodic",
    "check_nmse": 3.1802272746926575e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.0022665994298612796
+   "model_vs_source_nmse": 0.0008446001340521999
   },
   "a25_f0p27": {
    "source": "periodic",
    "check_nmse": 2.1274879085445813e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.0014185353539705582
+   "model_vs_source_nmse": 0.0008473015096588044
   },
   "a25_f0p3": {
    "source": "periodic",
    "check_nmse": 3.1790461700053663e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.0040597441583235605
+   "model_vs_source_nmse": 0.0011352900647438274
   },
   "a25_f0p35": {
    "source": "periodic",
    "check_nmse": 1.0651338876292477e-05,
    "k": 8,
-   "model_vs_source_nmse": 0.015236388865442704
+   "model_vs_source_nmse": 0.002885425933605182
   },
   "a25_f0p4": {
    "source": "periodic",
    "check_nmse": 9.20318581259326e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.012093792325695716
+   "model_vs_source_nmse": 0.0039625418635210186
   },
   "a25_f0p5": {
    "source": "periodic",
    "check_nmse": 0.001534732697540821,
    "k": 8,
-   "model_vs_source_nmse": 0.03048123630154474
+   "model_vs_source_nmse": 0.007361160434767535
   },
   "a25_f0p6": {
    "source": "periodic",
    "check_nmse": 2.795877765426441e-05,
    "k": 8,
-   "model_vs_source_nmse": 0.03803893001913021
+   "model_vs_source_nmse": 0.024618941507792157
   },
   "a28_f0p05": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a28_f0p1": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a28_f0p15": {
    "source": "periodic",
    "check_nmse": 0.0002622424647999186,
    "k": 5,
-   "model_vs_source_nmse": 0.0076437264884765144
+   "model_vs_source_nmse": 0.0033655827946310734
   },
   "a28_f0p25": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a28_f0p35": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a28_f0p45": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a28_f0p6": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a30_f0p05": {
    "source": "model",
+   "config": "galerkin_r30_dense",
    "arm": "plain",
    "adapted": false
   },
   "a30_f0p1": {
    "source": "model",
+   "config": "galerkin_r30_dense",
    "arm": "plain",
    "adapted": false
   },
   "a30_f0p15": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   },
   "a30_f0p2": {
    "source": "periodic",
    "check_nmse": 2.8243944330547946e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.001975127100044439
+   "model_vs_source_nmse": 0.0010028338592985902
   },
   "a30_f0p23": {
    "source": "periodic",
    "check_nmse": 2.6332583117581164e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.0015420664387073698
+   "model_vs_source_nmse": 0.0009114854793706837
   },
   "a30_f0p25": {
    "source": "periodic",
    "check_nmse": 2.0929318600067977e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.0017545974907051828
+   "model_vs_source_nmse": 0.0007753540298562615
   },
   "a30_f0p27": {
    "source": "periodic",
    "check_nmse": 1.2813639002947027e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.002221478330739979
+   "model_vs_source_nmse": 0.0014448004599464592
   },
   "a30_f0p3": {
    "source": "periodic",
    "check_nmse": 5.275678000717903e-06,
    "k": 8,
-   "model_vs_source_nmse": 0.005248229644460982
+   "model_vs_source_nmse": 0.0013967732146189255
   },
   "a30_f0p35": {
    "source": "model",
+   "config": "galerkin_r30_dense",
    "arm": "plain",
    "adapted": false
   },
@@ -187,51 +196,324 @@
    "source": "analog",
    "hindcast_nmse": 0.0004404945900306331,
    "start": 500,
-   "model_vs_source_nmse": 0.010280912923553886
+   "model_vs_source_nmse": 0.0029420504735485353
   },
   "a30_f0p5": {
    "source": "analog",
    "hindcast_nmse": 7.166454889111307e-08,
    "start": 600,
-   "model_vs_source_nmse": 0.0055831172804044525
+   "model_vs_source_nmse": 0.0018461790154510683
   },
   "a30_f0p6": {
    "source": "model",
-   "arm": "adapted",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
    "adapted": true
   }
  },
  "seed_spread": {
-  "a25_f0p05": 0.08068224187281785,
-  "a25_f0p1": 0.08895515100034229,
-  "a25_f0p15": 0.11550262250297579,
-  "a25_f0p2": 0.07618964744719543,
-  "a25_f0p23": 0.03562413239338156,
-  "a25_f0p25": 0.04458699923337415,
-  "a25_f0p27": 0.03215016337368537,
-  "a25_f0p3": 0.07053351736464247,
-  "a25_f0p35": 0.14099425801740276,
-  "a25_f0p4": 0.10282796682205846,
-  "a25_f0p5": 0.14061784607593902,
-  "a25_f0p6": 0.12447824101192898,
-  "a28_f0p05": 0.145257957412227,
-  "a28_f0p1": 0.10967760699681034,
-  "a28_f0p15": 0.08782871307411706,
-  "a28_f0p25": 0.21325483131721332,
-  "a28_f0p35": 0.050270060346031,
-  "a28_f0p45": 0.12788194314352802,
-  "a28_f0p6": 0.1679019771709472,
-  "a30_f0p05": 0.11878569762716187,
-  "a30_f0p1": 0.10510112765773615,
-  "a30_f0p15": 0.08486724218428603,
-  "a30_f0p2": 0.04548196861623181,
-  "a30_f0p23": 0.030523210035967654,
-  "a30_f0p25": 0.04407051479335148,
-  "a30_f0p27": 0.05320474793624642,
-  "a30_f0p3": 0.07565318504240713,
-  "a30_f0p35": 0.11969986132887821,
-  "a30_f0p4": 0.11193941403811897,
-  "a30_f0p5": 0.08718480981573072,
-  "a30_f0p6": 0.22759138144914925
- }
+  "a25_f0p05": 0.023775952585018967,
+  "a25_f0p1": 0.0245167239278629,
+  "a25_f0p15": 0.042427319761391975,
+  "a25_f0p2": 0.012877196201817131,
+  "a25_f0p23": 0.0116335561929681,
+  "a25_f0p25": 0.012718645942505054,
+  "a25_f0p27": 0.012688133425370951,
+  "a25_f0p3": 0.012392992053100176,
+  "a25_f0p35": 0.02744945738351817,
+  "a25_f0p4": 0.026386451504376525,
+  "a25_f0p5": 0.027728425058692996,
+  "a25_f0p6": 0.06383163197159382,
+  "a28_f0p05": 0.08502916316624756,
+  "a28_f0p1": 0.048424346974511784,
+  "a28_f0p15": 0.03702842702054563,
+  "a28_f0p25": 0.1348382839367507,
+  "a28_f0p35": 0.02442699331902512,
+  "a28_f0p45": 0.05143186587615204,
+  "a28_f0p6": 0.08609109305952077,
+  "a30_f0p05": 0.03154103045028765,
+  "a30_f0p1": 0.029317236794631715,
+  "a30_f0p15": 0.04074127484689182,
+  "a30_f0p2": 0.011001381454951113,
+  "a30_f0p23": 0.013498478041654842,
+  "a30_f0p25": 0.012005363491259424,
+  "a30_f0p27": 0.02318198448276579,
+  "a30_f0p3": 0.014302771724404193,
+  "a30_f0p35": 0.03415709228207263,
+  "a30_f0p4": 0.028810316289548065,
+  "a30_f0p5": 0.018650916002592898,
+  "a30_f0p6": 0.16619571020756535
+ },
+ "guard_log": [
+  [
+   "a25_f0p15",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p23",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p27",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p05",
+   0,
+   [
+    true,
+    true,
+    true,
+    false,
+    true
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p1",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p15",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p25",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p35",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p45",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p15",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p23",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p27",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p6",
+   0,
+   [
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ]
+ ]
 }
