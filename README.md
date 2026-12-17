@@ -5,6 +5,7 @@ Workspace for **UGP-2** (AE, IIT Kanpur — Prof. Rajesh Ranjan & Prashant Kumar
 ## Repository Map
 
 - [`UGP1_CONTEXT.md`](./UGP1_CONTEXT.md) — Condensed takeaways, architecture notes, E1–E11 findings, and experimental protocol carried over from UGP-1 (RealPDE Track 1 & Aurora-JAX).
+- [`FINDINGS.md`](./FINDINGS.md) — The three main findings with their evidence (draft for the paper).
 - [`AIAA_CHALLENGE_CONTEXT.md`](./AIAA_CHALLENGE_CONTEXT.md) — Reference breakdown of the AIAA Community Challenge (all 3 tracks, 6 sub-challenges, baselines, deadlines, and mathematically grounded research directions).
 - `challenge_2_2/` — Official Challenge 2.2 baseline code (`DMD/`, `LSTM/`, `Challenge2_2_evaluate.m`, `utils/`) and HDF5 datasets (`data/`, gitignored).
 
