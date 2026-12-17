@@ -1,0 +1,7 @@
+{
+ "lowfreq_a30": {
+  "galerkin_r30_dense": {
+   "error": "Traceback (most recent call last):\n  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 212, in main\n    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 118, in evaluate\n    per_seed[i].append(score(pr, c, w, mean))\n    ~~~~~~~~^^^\nIndexError: list index out of range\n"
+  }
+ }
+}

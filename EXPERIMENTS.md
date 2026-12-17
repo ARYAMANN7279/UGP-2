@@ -444,3 +444,22 @@ passes. Applying W or anything with G' or L to the blind cases needs those model
   `galerkin_r30_dense` with seeds 2030-2034 (`ugp2-c22-driver-seeds`) and of `linear_r30_dense` (`ugp2-c22-driver-linear`).
   Their only use is `model.pkl` for the mixture; they change no rule. The scorer (`scripts/stage7_score.py`) reproduces the
   challenge metric exactly (replay A: 0.5975 both ways).
+
+### Stage 6 outcome (2026-12-17): pooling does not help; not adopted
+
+The job reproduced Stage 5 exactly (guarded 0.2644, plain 0.3134, adapted 0.3017; same guard firings) and, as expected
+from the amendment, the `mixed` arm raised `IndexError`. Scored from the saved ensemble means (`scripts/stage7_score.py`,
+which reproduces the job's numbers to fp16 rounding: plain 0.3135):
+
+| Arm | Mean NMSE | Worst window |
+| --- | --- | --- |
+| plain | 0.3135 | 0.728 |
+| adapted | 0.3017 | 0.616 |
+| guarded | **0.2644** | 0.616 |
+| mixed (plain + guarded) | 0.2713 | 0.583 |
+
+1. `mixed` <= 0.251: **refuted** (0.2713, 3% worse than guarded).
+2. Worst window no worse than guarded's: held (0.583 vs 0.616).
+
+Rule not met; nothing changes. Averaging the unadapted seeds back in costs more on the good windows than it saves on
+the worst one. Stage 7 (more seeds, a linear model) is still running.
