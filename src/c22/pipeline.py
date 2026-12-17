@@ -30,14 +30,30 @@ CONFIGS = {
     "galerkin_r30_dense": dict(r=30, quad=True, stride=4, epochs=300),
     "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
     "linear_r30_dense": dict(r=30, quad=False, stride=4, epochs=300),
+    "galerkin_r30_mem_dense": dict(r=30, quad=True, stride=4, epochs=300, memory=True),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast
 PERIODIC_TOL = 1e-2  # self-check NMSE below which the periodic extrapolation is used
 
 
-def phi_of(case, t0: int, t1: int) -> np.ndarray:
-    return build_kinematic_features(case.alpha[t0:t1], case.alphadot[t0:t1], include_quadratic=False).astype(np.float32)
+MEMORY_LAGS = (3.55, 7.1)  # time units; 7.1 is the shedding delay measured on a25_f0p05 (Stage 8)
+
+
+def delayed_alpha(case, t0: int, t1: int, tau: float) -> np.ndarray:
+    """alpha(t - tau), exact for sinusoidal pitching, from the current angle and rate (no history needed)."""
+    w = 2 * np.pi * case.freq
+    a0 = float(case.alpha_name[1:])
+    x, xd = case.alpha[t0:t1].reshape(-1) - a0, case.alphadot[t0:t1].reshape(-1)
+    return a0 + x * np.cos(w * tau) - xd / w * np.sin(w * tau)
+
+
+def phi_of(case, t0: int, t1: int, memory: bool = False) -> np.ndarray:
+    phi = build_kinematic_features(case.alpha[t0:t1], case.alphadot[t0:t1], include_quadratic=False)
+    if memory:  # Stage 8: add the delayed angle, on the same normalisation as alpha
+        lagged = [(delayed_alpha(case, t0, t1, tau) - 27.5) / 5.0 for tau in MEMORY_LAGS]
+        phi = np.column_stack([phi, *lagged])
+    return phi.astype(np.float32)
 
 
 def sub_basis(pod: PODBasis, r: int) -> PODBasis:
@@ -51,7 +67,7 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
     z0, phi, tgt = [], [], []
     for c, z in zip(train_list, zs):
         z = (z / scale).astype(np.float32)
-        ph = phi_of(c, 0, len(z))
+        ph = phi_of(c, 0, len(z), cfg.get("memory", False))
         for s in range(0, len(z) - HORIZON, cfg["stride"]):
             z0.append(z[s])
             phi.append(ph[s : s + HORIZON + 1])
@@ -70,11 +86,12 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
     "guarded" (Stage 5: all weights, with a per-seed fall-back to plain when the forecast outgrows the hindcast),
     or "mixed" (Stage 6: the plain seeds and the guarded seeds pooled into one ensemble)."""
     ny, nx = case.ux.shape[1:]
+    mem = params["mu_W"].shape[-1] > 2  # trained with delayed-angle features
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
-    phi = phi_of(case, start + 69, start + 200)[None]
+    phi = phi_of(case, start + 69, start + 200, mem)[None]
     if adapt in ("guarded", "mixed"):
         roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
-        z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt))
+        z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem), dt=dt))
         z, fired = guarded(z_h, roll(params), z_ad)
         ok = finite_seeds(z)
         GUARD_LOG.append((f"{case.alpha_name}_{case.freq_name}", start, fired.tolist(), (~ok).tolist()))
@@ -87,9 +104,9 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
             z = np.concatenate([z_p[finite_seeds(z_p)], z])
         return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
     if adapt in jax_lpv.SUBSET_ARMS:
-        params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70), adapt, dt=dt)
+        params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70, mem), adapt, dt=dt)
     elif adapt:
-        params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt)
+        params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem), dt=dt)
     z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
     return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
 

@@ -469,3 +469,28 @@ the worst one. Stage 7 (more seeds, a linear model) is still running.
 `linear_r30_dense` on `lowfreq_a30`: plain 0.495, adapted 0.493, guarded 0.479, much worse than Galerkin (0.264 guarded).
 Without G', E = 0.300 (worst window 0.497) and W leave-one-case-out = 0.347, neither better than guarded G on the mean.
 No decision until `ugp2-c22-s7-seeds` finishes, since the rule was set on all the pre-registered forecasters.
+
+## Stage 8: bifurcation memory (pre-registered 2026-12-17, before running)
+
+Idea. Vortex shedding switches on through a Hopf bifurcation in angle of attack. When pitching sweeps the angle slowly
+across it, the shedding amplitude cannot follow instantly (slow passage through a Hopf bifurcation), so the wake depends on
+the angle some time ago. Our model is conditioned only on alpha(t) and alphadot(t), with no such delay.
+
+Exploratory evidence (`scripts/probe_delay_law.py`, training data, not pre-registered):
+- At f0p05 the shedding envelope correlates with alpha(t - tau) at r = 1.00 (a25, tau = 7.1) and 0.98 (a30, tau = 6.6),
+  against -0.64 and -0.50 with alpha(t). At f0p1 the same simple measure shows no relation (r = 0.07).
+- `envelope = c0 + c1 alpha_abs(t - tau)`, fitted on a25_f0p05 only and rescaled from the given frames, predicts the envelope
+  of `a30_f0p05` with 37.6% error over the 4 windows, against 49.3% for the model's held-out forecasts and 48.9% for a constant.
+- Caveats: two runs; this was the second form tried (the first, in angle relative to each run's mean, tied at 48.3%); and
+  the held-out run was looked at, so the Stage 8 result on it is not a clean blind test.
+
+**Config `galerkin_r30_mem_dense`:** identical to `galerkin_r30_dense` except two extra input features, alpha(t - 3.55) and
+alpha(t - 7.1), computed exactly from (alpha, alphadot, f). No other change.
+
+Predictions (guarded arm, seed ensemble):
+1. `lowfreq_a30`: mean NMSE <= 0.238 (10% under 0.2644), worst window <= 0.616.
+2. The gain is larger on `a30_f0p05` than on `a30_f0p1`, since the delay signal was seen only at f0p05.
+3. `freq_interp` (no-harm check, outside low frequency): NMSE <= 0.0129 (1.5x the current 0.0086).
+
+Adoption rule: if 1 holds, the blind unseen cases below f = 0.15 switch to this model (after training it on all data).
+3 is reported and would block any wider use.
