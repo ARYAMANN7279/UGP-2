@@ -494,3 +494,24 @@ Predictions (guarded arm, seed ensemble):
 
 Adoption rule: if 1 holds, the blind unseen cases below f = 0.15 switch to this model (after training it on all data).
 3 is reported and would block any wider use.
+
+### Stage 7 outcome (2026-12-17): no mixture adopted
+
+| Forecaster | Mean NMSE | Worst window |
+| --- | --- | --- |
+| G guarded (current, seeds 2025-29) | 0.2644 | 0.616 |
+| G' guarded (same model, seeds 2030-34) | 0.2406 | 0.485 |
+| L guarded (linear) | 0.479 | 0.744 |
+| E, equal-weight average | 0.2649 | 0.455 |
+| W, fitted, leave-one-case-out | 0.332 | 0.718 |
+
+1. E beats guarded G by >= 10%: **refuted** (0.2649, level with it). 2. W beats E: **refuted** (0.332).
+Rule not met; nothing changes. G' alone is 9% better than G with nothing changed but the seeds, so seed-to-seed variation on
+this test is about as large as the 10% margins used in Stages 6-8. G' is not selected: that would be picking seeds on the test.
+
+### Stage 8 amendment (2026-12-17, before any Stage 8 result was seen)
+
+Because of the seed variation above, Stage 8's prediction 1 alone could pass by luck. The memory model is also run with seeds
+2030-2034 (`ugp2-c22-s8-seeds`), and the adoption rule is tightened to: on `lowfreq_a30`, guarded, the memory model
+(a) beats the current model at the same seeds in **both** seed sets, and (b) its mean over the two seed sets is <= 0.227
+(10% under the current model's two-set mean, 0.2525).
