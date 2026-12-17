@@ -392,3 +392,38 @@ Adoption rule: if both hold, the blind unseen cases below f = 0.15 (`a28_f0p05`,
 (`arm_unseen_low`), applied with the saved weights (`--load-model results/driver/model.pkl`, no retraining). Otherwise
 nothing changes. Either way the per-window ensemble forecasts are saved (`*.preds.npz`) for later analysis.
 My prior: a small gain at best, since even the oracle rescaling recovers only about 10%.
+
+### Stage 6 amendment (2026-12-17, while the job runs)
+
+`evaluate()` sized its per-seed lists by `SEEDS` (5), but `mixed` returns 10 members, so the `mixed` arm will raise
+`IndexError` in the running job. The job still saves the plain, adapted and guarded ensemble means per window
+(`*.preds.npz`, written after the error is caught). The `mixed` ensemble mean is by definition the average of the plain
+and guarded ensemble means whenever no seed is dropped, so its score will be computed locally from those, with the
+same metric and the same rule. Fixed in `scripts/stage3_jax.py` for later runs.
+
+## Stage 7: a mixture of forecasters for the unseen low-frequency cases (pre-registered 2026-12-17, before running)
+
+Same test as Stage 6 (`lowfreq_a30`: `a30_f0p05` and `a30_f0p1` held out, windows 100/130/170/230, 8 windows).
+Each forecaster's ensemble-mean forecast per window is saved, and the mixtures are scored locally with the challenge metric.
+
+Forecasters:
+- G: `galerkin_r30_dense`, seeds 2025-2029, plain and guarded (Stage 6 job).
+- G': `galerkin_r30_dense`, new seeds 2030-2034, plain and guarded (job `ugp2-c22-s7-seeds`).
+- L: `linear_r30_dense` (no quadratic term, so different dynamics), plain and guarded (job `ugp2-c22-s7-linear`).
+- A: replay of the same-frequency training run at the other angle, aligned in pitching phase and shifted by the difference
+  of the given frames' mean (laptop; no training).
+- H: the mean of the 70 given frames, held constant (laptop).
+
+Candidates:
+- **E (no fitting):** equal-weight average of the model forecasters' ensemble means (G, G', L, each plain and guarded).
+- **W (fitted):** non-negative weights summing to 1 over all forecasters, chosen to minimise mean NMSE. Scored
+  leave-one-case-out: fit on the 4 windows of one held-out case, score on the 4 of the other, both ways.
+
+Predictions:
+1. E beats guarded G (Stage 5: 0.2644) by at least 10%.
+2. W, scored leave-one-case-out, beats E.
+
+Adoption rule (for the blind unseen cases below f = 0.15 only, i.e. `a28_f0p05` and `a28_f0p1`): take the better
+of E and W (W only if at least 10% better than E, since it is fitted on 4 windows). Adopt it if it is at least 10%
+better than guarded G and its worst window is no worse than guarded G's. This supersedes Stage 6's rule only if it
+passes. Applying W or anything with G' or L to the blind cases needs those models trained on all data (two more Kaggle runs).

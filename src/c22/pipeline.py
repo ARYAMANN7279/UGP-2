@@ -8,6 +8,8 @@ from `recipe.json`. Both call this one function, so they cannot drift apart.
 
 from __future__ import annotations
 
+import os
+
 import jax.numpy as jnp
 import numpy as np
 
@@ -18,7 +20,7 @@ from .models.lpv_koopman import build_kinematic_features
 from .guard import finite_seeds, guarded
 from .periodic import periodic_forecast
 
-SEEDS = [2025, 2026, 2027, 2028, 2029]
+SEEDS = [int(x) for x in os.environ.get("C22_SEEDS", "2025,2026,2027,2028,2029").split(",")]
 HORIZON = 55
 LR = 5e-3
 CONFIGS = {
@@ -27,6 +29,7 @@ CONFIGS = {
     "galerkin_r60": dict(r=60, quad=True, stride=15, epochs=120),
     "galerkin_r30_dense": dict(r=30, quad=True, stride=4, epochs=300),
     "galerkin_r60_dense": dict(r=60, quad=True, stride=4, epochs=300),
+    "linear_r30_dense": dict(r=30, quad=False, stride=4, epochs=300),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast

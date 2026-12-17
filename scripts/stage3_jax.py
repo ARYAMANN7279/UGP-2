@@ -108,21 +108,21 @@ PRED_STORE: dict = {}  # Stage 6: ensemble forecasts per arm and window, saved w
 
 def evaluate(params, basis, scale, val_cases, windows, mean, dt, adapt, tag=None):
     """Per-seed and seed-ensemble metrics, averaged over cases and windows."""
-    per_seed = [[] for _ in SEEDS]
+    per_seed: dict = {}  # "mixed" returns more members than SEEDS
     ens, per_case = [], {}
     for c in val_cases:
         name = f"{c.alpha_name}_{c.freq_name}"
         for w in windows:
             preds = forecast(params, basis, scale, c, w, dt, adapt)
             for i, pr in enumerate(preds):
-                per_seed[i].append(score(pr, c, w, mean))
+                per_seed.setdefault(i, []).append(score(pr, c, w, mean))
             mean_pred = (np.mean([p[0] for p in preds], axis=0), np.mean([p[1] for p in preds], axis=0))
             e = score(mean_pred, c, w, mean)
             if tag is not None and os.environ.get("STAGE3_SAVE_PRED"):
                 PRED_STORE[f"{tag}|{name}@{w}"] = np.stack(mean_pred).astype(np.float16)
             ens.append(e)
             per_case[f"{name}@{w}"] = e
-    seeds = [average(s) for s in per_seed]
+    seeds = [average(per_seed[i]) for i in sorted(per_seed)]
     return {
         "ensemble": average(ens),
         "seed_mean": average(seeds),
