@@ -64,11 +64,12 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
     """Per-seed velocity forecasts [(ux, uy)] for 130 steps after a 70-frame hindcast at `start`.
 
     adapt: False (plain), True (all weights), a Stage 4 arm name from jax_lpv.SUBSET_ARMS,
-    or "guarded" (Stage 5: all weights, with a per-seed fall-back to plain when the forecast outgrows the hindcast)."""
+    "guarded" (Stage 5: all weights, with a per-seed fall-back to plain when the forecast outgrows the hindcast),
+    or "mixed" (Stage 6: the plain seeds and the guarded seeds pooled into one ensemble)."""
     ny, nx = case.ux.shape[1:]
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
     phi = phi_of(case, start + 69, start + 200)[None]
-    if adapt == "guarded":
+    if adapt in ("guarded", "mixed"):
         roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt))[:, 0]
         z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70), dt=dt))
         z, fired = guarded(z_h, roll(params), z_ad)
@@ -77,6 +78,10 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
         if not ok.any():
             raise ValueError(f"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}")
         z = z[ok]  # a seed whose plain fall-back is also non-finite leaves the ensemble
+        if adapt == "mixed":
+            # Stage 6: pool the plain and the guarded seeds into one 2x ensemble (their phases differ).
+            z_p = roll(params)
+            z = np.concatenate([z_p[finite_seeds(z_p)], z])
         return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
     if adapt in jax_lpv.SUBSET_ARMS:
         params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70), adapt, dt=dt)

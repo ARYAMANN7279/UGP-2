@@ -361,3 +361,34 @@ Commit `20af276`, `galerkin_r30_dense` trained in 22,620 s; in-sample check mean
 
 Outputs: `results/driver/` (results file gitignored; `model.pkl` with the trained weights, `sources.json` with the guard log, run log).
 The v1 outputs are kept in `results/driver/v1_galerkin_r30/`.
+
+## Stage 6: the a28 low-frequency cases (pre-registered 2026-12-17, before running)
+
+The blind `a28_f0p05` and `a28_f0p1` are the weakest forecasts: no training run has alpha0 = 28 (it sits at the
+bifurcation), and the 70 given frames cover a third (f0p05) or two thirds (f0p1) of a pitching cycle.
+
+Diagnostics run first, on training data only (exploratory; they decided what to test, not the rule below):
+1. **The low-frequency flow is not periodic.** In `a30_f0p05` and `a30_f0p1`, the frame one pitching period earlier misses
+   the current one by 1.5-1.9 times the fluctuation energy, so continuing the given frames cannot work at f <= 0.1.
+2. **The flow is not a function of the instantaneous angle and rate.** A forecast that averages training frames with
+   the nearest (alpha, alphadot), with `a30_f0p05`/`a30_f0p1` held out, scored 2.1-3.0 (fluctuation-normalised, K = 1-50
+   neighbours, with or without matching the given frames' mean), against 0.26 for the model. Dropped.
+3. **The remaining model error is phase drift, not amplitude.** On `lowfreq_a30` (guarded), end-of-horizon amplitude
+   ratios are 0.65-1.02 and phase cosines 0.35-0.91. Even the oracle rescaling of each forecast (c = cos/amp, which
+   needs the truth) lowers the end-of-horizon error by only 0-26% (mean about 10%).
+
+Under per-step NMSE, when the phase is uncertain the error-minimising forecast is an average over plausible phases.
+The plain and the adapted seeds drift differently, so pooling them is a cheap way to average over phase.
+
+**Arm `mixed`:** the 5 plain seeds and the 5 guarded seeds pooled into one 10-member ensemble mean.
+**Test:** `lowfreq_a30` (holds out `a30_f0p05` and `a30_f0p1`, windows 100/130/170/230), `galerkin_r30_dense`, arms
+plain / adapted / guarded / mixed; training is deterministic, so guarded should reproduce Stage 5 (0.2644).
+
+Predictions:
+1. `mixed` ensemble NMSE <= 0.95 x `guarded` (i.e. <= 0.251 if guarded reproduces 0.2644).
+2. `mixed`'s worst window is no worse than `guarded`'s worst window.
+
+Adoption rule: if both hold, the blind unseen cases below f = 0.15 (`a28_f0p05`, `a28_f0p1`) switch to `mixed`
+(`arm_unseen_low`), applied with the saved weights (`--load-model results/driver/model.pkl`, no retraining). Otherwise
+nothing changes. Either way the per-window ensemble forecasts are saved (`*.preds.npz`) for later analysis.
+My prior: a small gain at best, since even the oracle rescaling recovers only about 10%.

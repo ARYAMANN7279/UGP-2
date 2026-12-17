@@ -103,7 +103,10 @@ def average(dicts):
     return {k: float(np.mean([d[k] for d in dicts])) for k in dicts[0]}
 
 
-def evaluate(params, basis, scale, val_cases, windows, mean, dt, adapt):
+PRED_STORE: dict = {}  # Stage 6: ensemble forecasts per arm and window, saved when STAGE3_SAVE_PRED is set
+
+
+def evaluate(params, basis, scale, val_cases, windows, mean, dt, adapt, tag=None):
     """Per-seed and seed-ensemble metrics, averaged over cases and windows."""
     per_seed = [[] for _ in SEEDS]
     ens, per_case = [], {}
@@ -115,6 +118,8 @@ def evaluate(params, basis, scale, val_cases, windows, mean, dt, adapt):
                 per_seed[i].append(score(pr, c, w, mean))
             mean_pred = (np.mean([p[0] for p in preds], axis=0), np.mean([p[1] for p in preds], axis=0))
             e = score(mean_pred, c, w, mean)
+            if tag is not None and os.environ.get("STAGE3_SAVE_PRED"):
+                PRED_STORE[f"{tag}|{name}@{w}"] = np.stack(mean_pred).astype(np.float16)
             ens.append(e)
             per_case[f"{name}@{w}"] = e
     seeds = [average(s) for s in per_seed]
@@ -204,8 +209,8 @@ def main() -> None:
                 res = {}
                 for tag, adapt in arms:
                     GUARD_LOG.clear()
-                    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt)
-                    if adapt == "guarded":
+                    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)
+                    if adapt in ("guarded", "mixed"):
                         res[tag]["guard_log"] = list(GUARD_LOG)
                         print(f"{split} {name} guard fired:",
                               [g for g in GUARD_LOG if any(g[2]) or any(g[3])], flush=True)
@@ -221,6 +226,8 @@ def main() -> None:
                 results[split][name] = {"error": traceback.format_exc()[-2000:]}
             with open(out_json, "w") as f:
                 json.dump(results, f, indent=1)
+            if PRED_STORE:
+                np.savez_compressed(out_json.with_suffix(".preds.npz"), **PRED_STORE)
             jax.clear_caches()
 
     if only:
