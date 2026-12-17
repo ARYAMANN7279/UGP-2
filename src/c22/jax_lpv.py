@@ -144,7 +144,7 @@ def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None
     return jax.vmap(one)(params, state, z0, phi, tgt, sample_w, hist)
 
 
-def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None):
+def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0):
     """Train one model per seed; returns a parameter pytree with a leading seed axis."""
     n, H = tgt.shape[0], tgt.shape[1]
     def init(s):
@@ -158,6 +158,7 @@ def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist
     hist = None if hist is None else jnp.asarray(hist)
     state = jax.vmap(_optimiser().init)(params)
     rngs = [np.random.default_rng(s) for s in seeds]
+    nrngs = [np.random.default_rng(s + 10_000) for s in seeds]  # separate stream: batch order is unchanged
     z0, phi, tgt = jnp.asarray(z0), jnp.asarray(phi), jnp.asarray(tgt)
     n_batches = int(np.ceil(n / batch))
     for ep in range(epochs):
@@ -170,7 +171,11 @@ def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist
         for i in range(n_batches):
             idx = perms[:, i * batch : (i + 1) * batch]
             sw = jnp.tile(jnp.asarray(weights[i * batch : (i + 1) * batch]), (len(seeds), 1))
-            params, state = _train_step(params, state, z0[idx], phi[idx], tgt[idx], sw, h_mask, lr_ep, dt=dt,
+            zb = z0[idx]
+            if noise > 0:
+                eps = np.stack([g.standard_normal(zb.shape[1:]) for g in nrngs]).astype(np.float32)
+                zb = zb + (noise / np.sqrt(r)) * jnp.asarray(eps)
+            params, state = _train_step(params, state, zb, phi[idx], tgt[idx], sw, h_mask, lr_ep, dt=dt,
                                         hist=None if hist is None else hist[idx])
     return params
 

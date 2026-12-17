@@ -546,3 +546,11 @@ Prediction 3 (<= 0.0129): **refuted**, 2.5x worse. A fixed 7.1 delay hurts outsi
 general replacement, and it cannot pass confirmation rule 4 in `TECHNIQUES.md` (no worse on `freq_interp`), so it will not change
 the submission. The two `lowfreq_a30` seed sets are still running and decide prediction 1, i.e. whether the memory helps where
 the delay was actually measured.
+
+## Stage 10: noise on the start state (pre-registered 18 Dec 2026, before running; designed by Claude, run by Antigravity)
+
+`galerkin_r30_noise_dense`: identical to `galerkin_r30_dense` except that in training the initial POD state of every window gets fresh
+Gaussian noise of RMS norm 0.05 (states are scaled to RMS norm 1). Fine-tuning and forecasting are unchanged.
+Test: `lowfreq_a30`, guarded, seeds 2025-29 and 2030-34.
+Predictions: (1) beats the current model at the same seeds in both sets (0.2644, 0.2406); (2) two-set mean <= 0.227.
+Win = both. A win changes the submission only after the confirmation tests in TECHNIQUES.md rule 4.
