@@ -463,3 +463,9 @@ which reproduces the job's numbers to fp16 rounding: plain 0.3135):
 
 Rule not met; nothing changes. Averaging the unadapted seeds back in costs more on the good windows than it saves on
 the worst one. Stage 7 (more seeds, a linear model) is still running.
+
+### Stage 7 interim (2026-12-17): linear forecaster in, new seeds still running
+
+`linear_r30_dense` on `lowfreq_a30`: plain 0.495, adapted 0.493, guarded 0.479, much worse than Galerkin (0.264 guarded).
+Without G', E = 0.300 (worst window 0.497) and W leave-one-case-out = 0.347, neither better than guarded G on the mean.
+No decision until `ugp2-c22-s7-seeds` finishes, since the rule was set on all the pre-registered forecasters.
