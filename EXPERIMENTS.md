@@ -532,3 +532,17 @@ My prior: below even odds for 2. There are only 14 training runs in this fold an
 
 Adoption rule: same as amended Stage 8, i.e. 1 and 2 both. If Stage 8 and Stage 9 both pass, the lower two-set mean is used.
 If it passes, the learned `att_lag` weights are inspected for a peak near the 7.1 delay (reported either way, not part of the rule).
+
+### Stage 8, first result (2026-12-17): the no-harm check fails
+
+`freq_interp`, `galerkin_r30_mem_dense`, seeds 2025-29, against `galerkin_r30_dense` (Stage 5):
+
+| Arm | Current, mean / worst | With fixed memory, mean / worst |
+| --- | --- | --- |
+| plain | 0.234 / 0.424 | 0.413 / 0.836 |
+| guarded | **0.0086** / 0.013 | 0.0213 / 0.062 |
+
+Prediction 3 (<= 0.0129): **refuted**, 2.5x worse. A fixed 7.1 delay hurts outside low frequency, so this model cannot be a
+general replacement, and it cannot pass confirmation rule 4 in `TECHNIQUES.md` (no worse on `freq_interp`), so it will not change
+the submission. The two `lowfreq_a30` seed sets are still running and decide prediction 1, i.e. whether the memory helps where
+the delay was actually measured.
