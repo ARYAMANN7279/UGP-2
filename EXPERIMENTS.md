@@ -440,3 +440,7 @@ passes. Applying W or anything with G' or L to the blind cases needs those model
   replay from the a30 run at 0.513 and 1.119. At low frequency the alpha0 = 28 flow looks like the alpha0 = 25 one, i.e. on
   the a25 side of the bifurcation. Exploratory and outside the calibrated range, so it changes no rule; it is a finding to report.
 - The laptop now has JAX and reproduces two submitted forecasts from `results/driver/model.pkl` to 1.4e-7 relative, in seconds.
+- Launched ahead of the Stage 7 result so a winning mixture can be applied without waiting: full-data training of
+  `galerkin_r30_dense` with seeds 2030-2034 (`ugp2-c22-driver-seeds`) and of `linear_r30_dense` (`ugp2-c22-driver-linear`).
+  Their only use is `model.pkl` for the mixture; they change no rule. The scorer (`scripts/stage7_score.py`) reproduces the
+  challenge metric exactly (replay A: 0.5975 both ways).
