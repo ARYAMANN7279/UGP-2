@@ -427,3 +427,16 @@ Adoption rule (for the blind unseen cases below f = 0.15 only, i.e. `a28_f0p05` 
 of E and W (W only if at least 10% better than E, since it is fitted on 4 windows). Adopt it if it is at least 10%
 better than guarded G and its worst window is no worse than guarded G's. This supersedes Stage 6's rule only if it
 passes. Applying W or anything with G' or L to the blind cases needs those models trained on all data (two more Kaggle runs).
+
+### Stage 7 laptop forecasters and an exploratory a28 check (2026-12-17)
+
+- On the 8 `lowfreq_a30` windows (challenge metric): A (phase-aligned replay of the a25 run, mean-shifted) 0.598;
+  H (given frames' mean, constant) 1.173; for reference guarded G 0.264 (Stage 5). Forecasts in `results/stage7/stage7_local.preds.npz`.
+- Calibration (`scripts/stage7_calib.py`, all 16 training runs, 176 windows): a replay's fit to frames 35-69 from frames 0-34
+  ranks its 130-step error well (rank correlation 0.94), and every window with fit < 0.15 forecast at <= 0.148. But those
+  windows come from only four lock-in runs (f0p2, f0p25); at f <= 0.1 the fit understates the forecast error
+  (e.g. `a30_f0p05`: fit 0.26-1.37, forecast 0.52-1.15). So it is not a reliable gate at low frequency.
+- **On the blind a28 cases' own given frames**, replay from the a25 run fits frames 35-69 at 0.072 (`f0p05`) and 0.104 (`f0p1`),
+  replay from the a30 run at 0.513 and 1.119. At low frequency the alpha0 = 28 flow looks like the alpha0 = 25 one, i.e. on
+  the a25 side of the bifurcation. Exploratory and outside the calibrated range, so it changes no rule; it is a finding to report.
+- The laptop now has JAX and reproduces two submitted forecasts from `results/driver/model.pkl` to 1.4e-7 relative, in seconds.
