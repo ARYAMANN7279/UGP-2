@@ -20,7 +20,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | - | Cheaper fine-tuning (Stage 4) | adapt only a few numbers per case | did not work |
 | - | Pooled ensemble (Stage 6) | average adapted and unadapted forecasts | did not work |
 | - | Mixture of experts (Stage 7) | combine different models with weights | did not work |
-| 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | hurts at medium frequency (2.5x worse); low-frequency result pending |
+| 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | did not work (no gain on slow cases on average, 2.5x worse at medium frequency) |
 | 2 | Attention memory (Stage 9) | let the model look back over all 70 frames and learn the delay | running |
 | 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | queued |
 | 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | queued |

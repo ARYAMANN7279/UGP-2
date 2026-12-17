@@ -554,3 +554,17 @@ Gaussian noise of RMS norm 0.05 (states are scaled to RMS norm 1). Fine-tuning a
 Test: `lowfreq_a30`, guarded, seeds 2025-29 and 2030-34.
 Predictions: (1) beats the current model at the same seeds in both sets (0.2644, 0.2406); (2) two-set mean <= 0.227.
 Win = both. A win changes the submission only after the confirmation tests in TECHNIQUES.md rule 4.
+
+### Stage 8, low-frequency result (2026-12-17, seeds 2025-29): no win
+
+`lowfreq_a30`, guarded, against `galerkin_r30_dense` at the same seeds:
+
+| | Mean | Worst window | f0p05 | f0p1 |
+| --- | --- | --- | --- | --- |
+| Current | **0.2644** | 0.616 | **0.219** | 0.310 |
+| Fixed memory | 0.2704 | **0.529** | 0.349 | **0.192** |
+
+Prediction 1 (mean <= 0.238): **refuted**, so the two-seed win rule cannot be met whatever seeds 2030-34 give.
+Prediction 2 (larger gain at f0p05): **refuted**, the opposite happened: 38% better at f0p1 and 59% worse at f0p05, although the delay
+was measured at f0p05. The delay law describes the shedding envelope at f0p05, but that is not why or where these features help the model.
+The split is from one seed set and two runs, so it is a lead and not a finding.
