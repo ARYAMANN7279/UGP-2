@@ -661,3 +661,24 @@ The gain is smaller than the 9% seed-to-seed swing, so I cannot call it real fro
    pitching frequency is above anything seen in training, and the guard cannot repair that.
 The current submission is unchanged. Its blind `f0p6` forecasts come from a model whose training included f0p5, and the earlier size check on the actual forecasts
 (0.87-1.22 times the given frames for f >= 0.1) found no blow-up, but this result shows the check matters and that those three cases carry real risk.
+
+## Stage 13: curriculum on the other held-out folds (pre-registered 2026-12-21, before running)
+
+Why. Stage 11 (`galerkin_r30_curric_dense`) missed its 10% bar on `lowfreq_a30` but was 4% and 7% better on both seed sets (0.2537 / 0.2232 against 0.2644 / 0.2406).
+Stage 12 showed that `freq_extrap_f0p5` is where models fail badly (seeds 2030-34: mean 16.96 for the current model). The curriculum trains on short horizons for twice as long,
+which might help stability. Four runs (guarded arm, forecasts saved, same settings as the current-model runs):
+
+| Job | Fold | Seeds | Current-model number to compare with |
+| --- | --- | --- | --- |
+| `ugp2-c22-s13-f0p4` | `freq_f0p4` | 2025-29 | 0.0074 |
+| `ugp2-c22-s13-interp` | `freq_interp` | 2025-29 | 0.0086 |
+| `ugp2-c22-s13-extrap-a` | `freq_extrap_f0p5` | 2025-29 | 0.0253 |
+| `ugp2-c22-s13-extrap-b` | `freq_extrap_f0p5` | 2030-34 | 16.96 |
+
+Predictions. (1) `f0p4` and `interp` are no worse than the current model (<= 0.0074 and <= 0.0086). (2) `extrap-a` is finite with mean <= 0.038.
+(3) `extrap-b` is finite with mean <= 0.038, i.e. the curriculum removes the blow-up. My prior for (3) is low (about one in four): the blow-up looks like a property of the seed
+set and the frequency gap, not of the horizon schedule.
+
+Decision. If (1), (2) and (3) all hold, the curriculum is adopted for the final run: train `galerkin_r30_curric_dense` on all the data on Kaggle (about 7 h), validate the file
+as in Stage 5, and replace the submission only if it is no worse on the check against the training data and has no blow-up in the blind forecasts; the current file is
+kept under `results/driver/v3_5seed/`. If (3) fails but (1) and (2) hold, the curriculum is recorded as a possible small gain and nothing changes. If (1) or (2) fails, it is dropped.
