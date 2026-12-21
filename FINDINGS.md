@@ -39,7 +39,35 @@ At f <= 0.1 the 70 frames cover under one pitching cycle, and three diagnostics 
 - The model's remaining error is phase drift, with end-of-horizon phase cosines of 0.35-0.91. Even an oracle rescaling recovers only about 10%.
 
 So the blind `a28_f0p05` and `a28_f0p1` are limited by missing information (no training run at alpha0 = 28, which sits at the
-bifurcation), not only by the model. Stage 6 tests whether averaging over phase helps (result pending).
+bifurcation), not only by the model. Averaging over phase does not help: pooling adapted and unadapted forecasts scored 0.271
+against 0.264 (Stage 6), and a mixture of seven forecasters (more seeds, a linear model, replay) did no better (Stage 7).
+Seed-to-seed variation alone moves this test by about 9%, so no single-run gain under 10% means anything here.
+
+## 4. Memory of the bifurcation: real in the flow, hard to use in a forecaster
+
+Shedding strength follows the pitch angle about 7 time units late at f = 0.05 (correlation 1.00 and 0.98 on the two angles, against -0.64 and -0.50
+with the current angle). A law fitted on one angle predicts the shedding strength at the other with 38% error, against 49% for the neural model.
+Giving the model the delayed angle as input (Stage 8) then helps in a reproducible but unexpected way:
+
+| Slow-pitching test, guarded | f = 0.05 | f = 0.1 |
+| --- | --- | --- |
+| current model, two seed sets | 0.219 / 0.203 | 0.310 / 0.278 |
+| with delayed-angle inputs | 0.349 / 0.360 | 0.192 / 0.184 |
+
+so 34-38% better at f = 0.1, 59-77% worse at f = 0.05, and 2.5x worse at medium frequency. The memory carries information the model does not
+otherwise use, but a fixed delay is wrong for most conditions. An attention head that should learn the delay instead (Stage 9) was unstable, with
+a diverging seed in one of two seed sets. Open question for the paper: how the delay should scale with the pitching frequency.
+
+## 5. Things that did not work (each pre-registered, each worth one paragraph)
+
+| Idea | Result on the slow-pitching test (current 0.2644 / 0.2406) |
+| --- | --- |
+| Adapt only a few numbers per case (Stage 4) | 2-4x worse than adapting all weights |
+| Pool unadapted and adapted seeds (Stage 6) | 0.271, no gain |
+| Mixture of forecasters, equal or fitted weights (Stage 7) | 0.265 and 0.332, no gain |
+| Fixed delayed-angle inputs (Stage 8) | 0.270 / 0.272, reproducible split above |
+| Attention over the 70 given frames (Stage 9) | 1.69 / 0.387, unstable |
+| Noise on the start state in training (Stage 10) | 0.367 / 0.358, about 45% worse |
 
 ## Status
 

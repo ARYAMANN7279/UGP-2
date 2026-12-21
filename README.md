@@ -5,7 +5,8 @@ Workspace for **UGP-2** (AE, IIT Kanpur — Prof. Rajesh Ranjan & Prashant Kumar
 ## Repository Map
 
 - [`UGP1_CONTEXT.md`](./UGP1_CONTEXT.md) — Condensed takeaways, architecture notes, E1–E11 findings, and experimental protocol carried over from UGP-1 (RealPDE Track 1 & Aurora-JAX).
-- [`FINDINGS.md`](./FINDINGS.md) — The three main findings with their evidence (draft for the paper).
+- [`FINDINGS.md`](./FINDINGS.md) — The main findings with their evidence, including what did not work (draft for the paper).
+- [`TECHNIQUES.md`](./TECHNIQUES.md) — The queue of ideas tried one at a time, with rules and outcomes.
 - [`AIAA_CHALLENGE_CONTEXT.md`](./AIAA_CHALLENGE_CONTEXT.md) — Reference breakdown of the AIAA Community Challenge (all 3 tracks, 6 sub-challenges, baselines, deadlines, and mathematically grounded research directions).
 - `challenge_2_2/` — Official Challenge 2.2 baseline code (`DMD/`, `LSTM/`, `Challenge2_2_evaluate.m`, `utils/`) and HDF5 datasets (`data/`, gitignored).
 
@@ -21,7 +22,7 @@ gdown --folder "https://drive.google.com/drive/folders/1o-LJC5NSKtCndNWiqAhOCP_Z
 
 > The Drive files started requiring sign-in (seen 2026-12-14), so `gdown` may fail; download them in a browser from the portal instead.
 
-## Current status (2026-12-17, branch `c22-stage3`)
+## Current status (2026-12-21, branch `c22-stage3`)
 
 Model: a parameter-varying port-Hamiltonian Galerkin ODE on 30 POD modes trained on dense windows (`galerkin_r30_dense`),
 conditioned on the pitching kinematics. Unseen conditions are fine-tuned on the case's 70 given frames, with a per-seed
@@ -43,6 +44,8 @@ replay of a training run for 4 and the model for 11.
 
 **Submission candidate:** `results/driver/Challenge2_2_test_LPVGalerkin.h5` (driver run v3, commit `20af276`; passes
 the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. The previous file is kept in `results/driver/v1_galerkin_r30/`.
+
+Since 17 Dec: five attempts to improve the slow `a28` cases (pooling, mixtures, delayed-angle inputs, attention, start-state noise) all failed their pre-registered rules, so the submission is unchanged. See `TECHNIQUES.md`.
 
 Weak spot: the blind `a28_f0p05` and `a28_f0p1` (unseen angle, under one pitching cycle in the given frames);
 expect errors around 0.3 there.
