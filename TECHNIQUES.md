@@ -30,9 +30,9 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
 | 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
-| 11 | Spectral loss | penalise wrong frequency content during training | queued |
-| 12 | Curriculum on horizon (Stage 11) | train on short forecasts first, lengthen more slowly | missed the bar, but 4% and 7% better on both seed sets (0.2537 / 0.2232); first idea to help on both |
-| 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | queued |
+| 11 | Spectral loss (Stage 14) | penalise wrong frequency content during training, ignoring phase | running (22 Dec) |
+| 12 | Curriculum on horizon (Stages 11, 13) | train on short forecasts first, lengthen more slowly | dropped: 4% and 7% better on the main test, but missed `f0p4` by 0.0001 and does not cure the seeds 2030-34 blow-up at f0p5 |
+| 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
 | 16 | Combine the winners | amalgamate whatever was confirmed above | queued |
@@ -51,3 +51,5 @@ conditions are **not** allowed without asking the organisers first.
 - **21 Dec 2026 (evening):** Stage 11 scored (no win by the rule, better on both sets). Stage 12 10-seed ensemble not adopted: on frequency extrapolation seeds 2030-34 blow up (mean 16.96) and the guard cannot fix it.
 
 - **21 Dec 2026, scheduled run (21:40 IST):** four Stage 13 jobs (`ugp2-c22-s13-f0p4`, `-interp`, `-extrap-a`, `-extrap-b`) are still running, none errored. Nothing to score. No new technique: today's slot is already used (Stage 11 launched, Stage 13 launched at 14:10). Next slot: 22 Dec, after Stage 13 is scored.
+
+- **22 Dec 2026:** Stage 13 scored (curriculum dropped). Launched #11 spectral loss (Stage 14) on both seed sets. #13 marked redundant.
