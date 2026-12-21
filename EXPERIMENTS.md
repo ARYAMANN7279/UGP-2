@@ -682,3 +682,16 @@ set and the frequency gap, not of the horizon schedule.
 Decision. If (1), (2) and (3) all hold, the curriculum is adopted for the final run: train `galerkin_r30_curric_dense` on all the data on Kaggle (about 7 h), validate the file
 as in Stage 5, and replace the submission only if it is no worse on the check against the training data and has no blow-up in the blind forecasts; the current file is
 kept under `results/driver/v3_5seed/`. If (3) fails but (1) and (2) hold, the curriculum is recorded as a possible small gain and nothing changes. If (1) or (2) fails, it is dropped.
+
+### Stage 13 outcome (2026-12-22): curriculum dropped
+
+`galerkin_r30_curric_dense`, guarded arm, 5 seeds, against the limits fixed beforehand:
+
+| Fold | Result | Limit | Verdict |
+| --- | --- | --- | --- |
+| `freq_f0p4` | 0.0075 (worst 0.0108) | 0.0074 | miss by 0.0001 |
+| `freq_interp` | 0.0085 (worst 0.0132) | 0.0086 | pass |
+| `freq_extrap_f0p5`, seeds 2025-29 | 0.0264 (worst 0.0343) | 0.038 | pass |
+| `freq_extrap_f0p5`, seeds 2030-34 | 14.80 (worst 36.41) | 0.038 | fail, same blow-up as before |
+
+Rule: "if (1) or (2) fails, drop it". (1) misses its limit by a hair and (3) fails clearly, so the curriculum is not trained on all data and the submission is unchanged. The seeds 2030-34 blow-up on `a30_f0p5` is not cured by the curriculum (plain 18.0, guarded 14.8): it is a property of that seed set at that held-out frequency, not of the training schedule. Kept for the paper as a seed-sensitivity warning.
