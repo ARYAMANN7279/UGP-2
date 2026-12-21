@@ -144,7 +144,7 @@ def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None
     return jax.vmap(one)(params, state, z0, phi, tgt, sample_w, hist)
 
 
-def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0):
+def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0, ramp=0.4):
     """Train one model per seed; returns a parameter pytree with a leading seed axis."""
     n, H = tgt.shape[0], tgt.shape[1]
     def init(s):
@@ -162,7 +162,7 @@ def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist
     z0, phi, tgt = jnp.asarray(z0), jnp.asarray(phi), jnp.asarray(tgt)
     n_batches = int(np.ceil(n / batch))
     for ep in range(epochs):
-        cur_h = min(H, max(10, int(10 + (H - 10) * (ep + 1) / max(1, int(0.4 * epochs)))))
+        cur_h = min(H, max(10, int(10 + (H - 10) * (ep + 1) / max(1, int(ramp * epochs)))))
         h_mask = jnp.asarray((np.arange(H) < cur_h).astype(np.float32))
         lr_ep = lr * 0.05 + (lr - lr * 0.05) * 0.5 * (1 + np.cos(np.pi * ep / epochs))
         # Pad the last batch by repetition; padded slots carry zero loss weight.

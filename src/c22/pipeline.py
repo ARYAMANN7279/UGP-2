@@ -33,6 +33,7 @@ CONFIGS = {
     "galerkin_r30_mem_dense": dict(r=30, quad=True, stride=4, epochs=300, memory=True),
     "galerkin_r30_att_dense": dict(r=30, quad=True, stride=4, epochs=300, att=True),
     "galerkin_r30_noise_dense": dict(r=30, quad=True, stride=4, epochs=300, noise=0.05),
+    "galerkin_r30_curric_dense": dict(r=30, quad=True, stride=4, epochs=300, ramp=0.8),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast
@@ -82,6 +83,7 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
         np.stack(z0), np.stack(phi), np.stack(tgt), r=cfg["r"], n_quad=6, quad=cfg["quad"],
         seeds=seeds, epochs=cfg["epochs"], lr=LR, dt=dt, hist=np.stack(hist) if att else None,
         noise=cfg.get("noise", 0.0),
+        ramp=cfg.get("ramp", 0.4),
     )
     return params, basis, scale
 

@@ -20,9 +20,9 @@ The last week before the 1 February deadline is kept for the submission itself.
 | - | Cheaper fine-tuning (Stage 4) | adapt only a few numbers per case | did not work |
 | - | Pooled ensemble (Stage 6) | average adapted and unadapted forecasts | did not work |
 | - | Mixture of experts (Stage 7) | combine different models with weights | did not work |
-| 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | did not work (no gain on slow cases on average, 2.5x worse at medium frequency) |
-| 2 | Attention memory (Stage 9) | let the model look back over all 70 frames and learn the delay | running |
-| 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | running |
+| 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | did not work overall, but a reproducible split: 35-40% better at f0p1, 60-77% worse at f0p05, 2.5x worse at medium frequency |
+| 2 | Attention memory (Stage 9) | let the model look back over all 70 frames and learn the delay | did not work (one seed set diverges; the other is 60% worse) |
+| 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | did not work for the noise part (45% worse on both seed sets) |
 | 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | queued |
 | 5 | Autoencoder coordinates | a small nonlinear compression instead of POD | queued |
 | 6 | Reservoir computing | a large fixed random memory with a linear readout; strong on small chaotic datasets | queued |
@@ -31,7 +31,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
 | 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
 | 11 | Spectral loss | penalise wrong frequency content during training | queued |
-| 12 | Curriculum on horizon | train on short forecasts first, lengthen more slowly | queued |
+| 12 | Curriculum on horizon | train on short forecasts first, lengthen more slowly | running |
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | queued |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
@@ -46,3 +46,4 @@ conditions are **not** allowed without asking the organisers first.
   Today's slot is used: the daily runner should only check results on 17 Dec and start #3 on 18 Dec.
 - **17 Dec 2026, scheduled check (21:40 IST):** nothing new to score. The four deciding jobs are still running (`ugp2-c22-s8-lowfreq`, `ugp2-c22-s8-seeds`,
   `ugp2-c22-s9-att`, `ugp2-c22-s9-att-seeds`), none errored; the Stage 8 `freq_interp` result was already recorded. No new technique today (slot used); #3 is next, on 18 Dec.
+- **21 Dec 2026:** weekend runs failed on the weekly usage limit (reset 21 Dec 11:30) and Antigravity's part 2 was not run. Scored Stages 8-10 (all no win, see EXPERIMENTS.md) and launched #12 (Stage 11) myself.

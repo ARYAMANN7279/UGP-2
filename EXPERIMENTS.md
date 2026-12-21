@@ -568,3 +568,41 @@ Prediction 1 (mean <= 0.238): **refuted**, so the two-seed win rule cannot be me
 Prediction 2 (larger gain at f0p05): **refuted**, the opposite happened: 38% better at f0p1 and 59% worse at f0p05, although the delay
 was measured at f0p05. The delay law describes the shedding envelope at f0p05, but that is not why or where these features help the model.
 The split is from one seed set and two runs, so it is a lead and not a finding.
+
+### Outcomes of Stages 8, 9 and 10 on `lowfreq_a30`, both seed sets (2026-12-21)
+
+Guarded arm, mean NMSE over the 8 windows (rule: win = beats 0.2644 and 0.2406 and two-set mean <= 0.227).
+
+| Stage | Seeds 2025-29 | Seeds 2030-34 | Two-set mean | Result |
+| --- | --- | --- | --- | --- |
+| current (`galerkin_r30_dense`) | 0.2644 | 0.2406 | 0.2525 | |
+| 8: fixed memory | 0.2704 | 0.2717 | 0.2711 | NO WIN |
+| 9: attention | 1.6904 | 0.3869 | 1.0386 | NO WIN |
+| 10: noise on start state | 0.3672 | 0.3579 | 0.3626 | NO WIN |
+
+Stages 8-10 predictions 1 and 2 are all refuted.
+
+- **Stage 8 reproducible split.** The fixed memory changes the two frequencies in opposite directions, and the pattern repeats on the second seed set:
+
+  | | f0p05 | f0p1 |
+  | --- | --- | --- |
+  | current, seeds 25-29 / 30-34 | 0.219 / 0.203 | 0.310 / 0.278 |
+  | memory, seeds 25-29 / 30-34 | 0.349 / 0.360 | 0.192 / 0.184 |
+
+  So f0p1 is 38% / 34% better and f0p05 is 59% / 77% worse, i.e. this is not seed luck. It still cannot go in the submission (it is 2.5x
+  worse on `freq_interp`, and only two runs sit behind each number), but it says that delayed-angle inputs carry real information at f0p1
+  that the model does not otherwise use. Prediction 2 of Stage 8 (gain at f0p05) was the wrong way round.
+- **Stage 9 attention is unstable.** Seeds 2025-29 contain at least one diverging seed (per-seed mean 8.99 +- 12.5, plain arm 2.21, worst window 14.8)
+  and the guard does not fix it, since the adapted and guarded arms match. Seeds 2030-34 do not diverge but are worse than current (0.387).
+  The learned `att_lag` weights were not inspected, since the rule failed.
+- **Stage 10 noise hurts** on both sets (about +45%), at every arm. At f0p05 the plain arm improves (0.267 / 0.241 vs 0.190 for current seeds 25-29) but fine-tuning then
+  worsens it, which is the opposite of the current model.
+
+## Stage 11: slower horizon curriculum (pre-registered 2026-12-21, before running)
+
+`galerkin_r30_curric_dense`: identical to `galerkin_r30_dense` except that the training horizon grows from 10 steps to full length
+over the first 80% of epochs instead of the first 40%. Fine-tuning and forecasting are unchanged.
+Test: `lowfreq_a30`, guarded, seeds 2025-29 (`ugp2-c22-s11-curric`) and 2030-34 (`ugp2-c22-s11-curric-seeds`).
+Predictions: (1) beats the current model at the same seeds in both sets (0.2644, 0.2406); (2) two-set mean <= 0.227.
+Win = both. A win changes the submission only after the confirmation tests in TECHNIQUES.md rule 4.
+My prior is low: three of the last three ideas failed, and a gentler curriculum mostly helps long-horizon stability, which this test only weakly probes.
