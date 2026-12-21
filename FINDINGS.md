@@ -69,6 +69,12 @@ a diverging seed in one of two seed sets. Open question for the paper: how the d
 | Attention over the 70 given frames (Stage 9) | 1.69 / 0.387, unstable |
 | Noise on the start state in training (Stage 10) | 0.367 / 0.358, about 45% worse |
 
+## 6. The guard cannot repair a model that diverges on its own
+
+Held out `a30_f0p5` and ask for a frequency above any in training (`freq_extrap_f0p5`): seeds 2025-29 give 0.0253, seeds 2030-34 give a mean of 16.96 with a worst
+window of 34.96. The adaptation guard fired on 2 of 5 seeds, but the unadapted forecasts it falls back to diverge as well. Which seeds survive depends on the seed set, so
+the same method can look fine or fail on identical data. For the paper: report results over several seed sets, and treat extrapolation in the pitching frequency as an open problem.
+
 ## Status
 
 - Submission candidate: `results/driver/Challenge2_2_test_LPVGalerkin.h5` (16 periodic, 4 replay, 11 model).

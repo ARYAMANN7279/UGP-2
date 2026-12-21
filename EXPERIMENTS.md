@@ -643,3 +643,21 @@ The current file stays the submission candidate until the Stage 12 rule above is
 f0p05 0.195 vs 0.203, f0p1 0.252 vs 0.278. Plain 0.314, adapted 0.242. Prediction 1 holds for this seed set.
 The win rule also needs seeds 2025-29 below 0.2644 and the two-set mean <= 0.227, i.e. seeds 2025-29 <= 0.2308 given this number.
 Seed noise alone moved the current model by 9% between sets, so 7% on one set is not evidence yet.
+
+### Outcomes of Stage 11 (slower curriculum) and Stage 12 (10-seed ensemble), 2026-12-21
+
+**Stage 11: NO WIN by the pre-registered rule, but the first idea to move the right way on both seed sets.**
+`lowfreq_a30`, guarded: seeds 2025-29 **0.2537** (current 0.2644, 4% better), seeds 2030-34 **0.2232** (current 0.2406, 7% better); two-set mean 0.2384 against the
+0.227 needed (the rule asked for a 10% gain, this is 5.6%). Worst windows 0.642 / 0.469 against 0.616 / 0.485. Plain arm 0.314 on seeds 2030-34, the adapted arm 0.242.
+Prediction 1 (beats current on both sets) holds, prediction 2 (mean <= 0.227) fails. Not adopted, and rule 4 confirmation tests are not triggered.
+The gain is smaller than the 9% seed-to-seed swing, so I cannot call it real from these two runs.
+
+**Stage 12: NOT ADOPTED, condition 3 fails clearly.**
+1. `lowfreq_a30` 10 seeds: 0.2413, worst window 0.534 (limits 0.2644 / 0.616). Holds.
+2. `freq_f0p4`: 5-seed 0.0074 (seeds 2025-29) and 0.0079 (2030-34); **10 seeds 0.0067** (limit 0.0074), worst window 0.0091. Holds.
+3. `freq_extrap_f0p5`, seeds 2030-34 alone: **mean 16.96, worst window 34.96** (limit 0.038). Fails. Seeds 2025-29 gave 0.0253 on this fold.
+   All values are finite, so the finite-check passes; the fault is different: on `a30_f0p5` the guard fired on seeds 0 and 2 of 5, but the plain forecasts it falls back to also diverge
+   (plain arm 17.0 across the ensemble; per-seed mean 78.7 +- 96.3). `a25_f0p5` is fine (0.03-0.08). So for some seed sets the model, not just the adaptation, blows up when the
+   pitching frequency is above anything seen in training, and the guard cannot repair that.
+The current submission is unchanged. Its blind `f0p6` forecasts come from a model whose training included f0p5, and the earlier size check on the actual forecasts
+(0.87-1.22 times the given frames for f >= 0.1) found no blow-up, but this result shows the check matters and that those three cases carry real risk.

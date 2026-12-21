@@ -31,7 +31,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
 | 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
 | 11 | Spectral loss | penalise wrong frequency content during training | queued |
-| 12 | Curriculum on horizon | train on short forecasts first, lengthen more slowly | running |
+| 12 | Curriculum on horizon (Stage 11) | train on short forecasts first, lengthen more slowly | missed the bar, but 4% and 7% better on both seed sets (0.2537 / 0.2232); first idea to help on both |
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | queued |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
@@ -47,3 +47,5 @@ conditions are **not** allowed without asking the organisers first.
 - **17 Dec 2026, scheduled check (21:40 IST):** nothing new to score. The four deciding jobs are still running (`ugp2-c22-s8-lowfreq`, `ugp2-c22-s8-seeds`,
   `ugp2-c22-s9-att`, `ugp2-c22-s9-att-seeds`), none errored; the Stage 8 `freq_interp` result was already recorded. No new technique today (slot used); #3 is next, on 18 Dec.
 - **21 Dec 2026:** weekend runs failed on the weekly usage limit (reset 21 Dec 11:30) and Antigravity's part 2 was not run. Scored Stages 8-10 (all no win, see EXPERIMENTS.md) and launched #12 (Stage 11) myself.
+
+- **21 Dec 2026 (evening):** Stage 11 scored (no win by the rule, better on both sets). Stage 12 10-seed ensemble not adopted: on frequency extrapolation seeds 2030-34 blow up (mean 16.96) and the guard cannot fix it.
