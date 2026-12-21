@@ -114,14 +114,31 @@ def rollout(p: dict, z0, phi, dt: float, hist=None):
     return jnp.swapaxes(preds, 0, 1)
 
 
-def loss_fn(p, z0, phi, tgt, sample_w, h_mask, dt, hist=None):
-    """MSE + 0.1 * energy match, over real samples and the first cur_H steps."""
+def spectral_loss(pred, tgt, w):
+    """Phase-free spectral match: per mode, compare the temporal amplitude spectra of forecast and truth.
+
+    A forecast whose shedding has the right frequency and strength but a drifted phase pays nothing here,
+    while MSE punishes it twice and so rewards damping. Normalised by the truth's spectral energy.
+    """
+    m = w[..., None]
+    fp = jnp.fft.rfft(pred * m, axis=1)
+    ft = jnp.fft.rfft(tgt * m, axis=1)
+    ap = jnp.sqrt(jnp.abs(fp) ** 2 + 1e-8)
+    at = jnp.sqrt(jnp.abs(ft) ** 2 + 1e-8)
+    return jnp.sum((ap - at) ** 2) / (jnp.sum(at**2) + 1e-8)
+
+
+def loss_fn(p, z0, phi, tgt, sample_w, h_mask, dt, hist=None, spec=0.0):
+    """MSE + 0.1 * energy match (+ spec * spectral match), over real samples and the first cur_H steps."""
     pred = rollout(p, z0, phi, dt, hist)
     w = sample_w[:, None] * h_mask[None, :]
     mse = jnp.sum(w[..., None] * (pred - tgt) ** 2) / (jnp.sum(w) * pred.shape[-1])
     pe = jnp.sqrt(jnp.sum(pred**2, axis=-1) + 1e-6)
     te = jnp.sqrt(jnp.sum(tgt**2, axis=-1) + 1e-6)
-    return mse + 0.1 * jnp.sum(w * (pe - te) ** 2) / jnp.sum(w)
+    out = mse + 0.1 * jnp.sum(w * (pe - te) ** 2) / jnp.sum(w)
+    if spec > 0:  # static: spec == 0 leaves the old loss bit-for-bit
+        out = out + spec * spectral_loss(pred, tgt, w)
+    return out
 
 
 def _optimiser():
@@ -131,12 +148,12 @@ def _optimiser():
     )
 
 
-@partial(jax.jit, static_argnames=("dt",))
-def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None):
+@partial(jax.jit, static_argnames=("dt", "spec"))
+def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None, spec=0.0):
     """One optimiser step for every seed; all batch arguments have a leading seed axis."""
 
     def one(p, s, a, b, c, d, h):
-        g = jax.grad(loss_fn)(p, a, b, c, d, h_mask, dt, h)
+        g = jax.grad(loss_fn)(p, a, b, c, d, h_mask, dt, h, spec)
         s[1].hyperparams["learning_rate"] = lr
         updates, s = _optimiser().update(g, s, p)
         return optax.apply_updates(p, updates), s
@@ -144,7 +161,7 @@ def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None
     return jax.vmap(one)(params, state, z0, phi, tgt, sample_w, hist)
 
 
-def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0, ramp=0.4):
+def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0, ramp=0.4, spec=0.0):
     """Train one model per seed; returns a parameter pytree with a leading seed axis."""
     n, H = tgt.shape[0], tgt.shape[1]
     def init(s):
@@ -176,7 +193,7 @@ def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist
                 eps = np.stack([g.standard_normal(zb.shape[1:]) for g in nrngs]).astype(np.float32)
                 zb = zb + (noise / np.sqrt(r)) * jnp.asarray(eps)
             params, state = _train_step(params, state, zb, phi[idx], tgt[idx], sw, h_mask, lr_ep, dt=dt,
-                                        hist=None if hist is None else hist[idx])
+                                        hist=None if hist is None else hist[idx], spec=spec)
     return params
 
 

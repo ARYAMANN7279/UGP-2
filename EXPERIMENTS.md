@@ -695,3 +695,20 @@ kept under `results/driver/v3_5seed/`. If (3) fails but (1) and (2) hold, the cu
 | `freq_extrap_f0p5`, seeds 2030-34 | 14.80 (worst 36.41) | 0.038 | fail, same blow-up as before |
 
 Rule: "if (1) or (2) fails, drop it". (1) misses its limit by a hair and (3) fails clearly, so the curriculum is not trained on all data and the submission is unchanged. The seeds 2030-34 blow-up on `a30_f0p5` is not cured by the curriculum (plain 18.0, guarded 14.8): it is a property of that seed set at that held-out frequency, not of the training schedule. Kept for the paper as a seed-sensitivity warning.
+
+## Stage 14: phase-free spectral loss (technique #11; pre-registered 2026-12-22, before running)
+
+Why. MSE punishes a forecast whose shedding is at the right frequency and strength but slightly out of phase about twice as
+hard as one that is simply damped (toy check: phase shift of 1 rad on a unit oscillation, MSE 0.460; half amplitude, MSE 0.125).
+So MSE training rewards damping, which is what the baselines and our low-frequency failures look like. The new term compares,
+per POD mode, the temporal amplitude spectra |FFT_t| of forecast and truth over the trained horizon, normalised by the truth's
+spectral energy. It ignores phase and punishes wrong frequency or amplitude (same toy: 0.021 for the shifted forecast, 0.250 for the damped one).
+
+Change. `galerkin_r30_spec_dense` = `galerkin_r30_dense` + `spec=0.1` (loss = MSE + 0.1 energy match + 0.1 spectral match).
+`spec=0` is static and skips the term: a tiny fit reproduces the old code bit-for-bit (checksum 17.931488 before and after).
+
+Jobs. `ugp2-c22-s14-spec` (seeds 2025-29) and `ugp2-c22-s14-spec-seeds` (seeds 2030-34), `lowfreq_a30`, guarded arm.
+
+Prediction. Win rule as in TECHNIQUES.md: A < 0.2644 and B < 0.2406 and (A+B)/2 <= 0.227. My prior for a win is about one in five;
+three of the last four ideas failed and the energy-match term already does part of this job.
+If it wins, it must also pass `freq_interp` <= 0.0086 and `freq_f0p4` <= 0.0074 before it can touch the submission.
