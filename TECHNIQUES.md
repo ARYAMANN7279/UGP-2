@@ -49,3 +49,5 @@ conditions are **not** allowed without asking the organisers first.
 - **21 Dec 2026:** weekend runs failed on the weekly usage limit (reset 21 Dec 11:30) and Antigravity's part 2 was not run. Scored Stages 8-10 (all no win, see EXPERIMENTS.md) and launched #12 (Stage 11) myself.
 
 - **21 Dec 2026 (evening):** Stage 11 scored (no win by the rule, better on both sets). Stage 12 10-seed ensemble not adopted: on frequency extrapolation seeds 2030-34 blow up (mean 16.96) and the guard cannot fix it.
+
+- **21 Dec 2026, scheduled run (21:40 IST):** four Stage 13 jobs (`ugp2-c22-s13-f0p4`, `-interp`, `-extrap-a`, `-extrap-b`) are still running, none errored. Nothing to score. No new technique: today's slot is already used (Stage 11 launched, Stage 13 launched at 14:10). Next slot: 22 Dec, after Stage 13 is scored.
