@@ -1,0 +1,519 @@
+{
+ "recipe": {
+  "config": "galerkin_r30_dense",
+  "arm_seen": "plain",
+  "arm_unseen": "guarded",
+  "arm_unseen_low": "guarded",
+  "low_f_below": 0.15,
+  "periodic_tol": 0.01,
+  "analog_cases": [
+   "a25_f0p05",
+   "a25_f0p1",
+   "a25_f0p2",
+   "a25_f0p25",
+   "a25_f0p3",
+   "a25_f0p35",
+   "a25_f0p4",
+   "a25_f0p5",
+   "a30_f0p2",
+   "a30_f0p25",
+   "a30_f0p3",
+   "a30_f0p4",
+   "a30_f0p5"
+  ],
+  "analog_max_hindcast_nmse": 0.005
+ },
+ "sources": {
+  "a25_f0p05": {
+   "source": "analog",
+   "hindcast_nmse": 9.68327821165024e-10,
+   "start": 600,
+   "model_vs_source_nmse": 0.003422644235796534
+  },
+  "a25_f0p1": {
+   "source": "analog",
+   "hindcast_nmse": 8.023645596306069e-10,
+   "start": 600,
+   "model_vs_source_nmse": 0.00293421303580452
+  },
+  "a25_f0p15": {
+   "source": "periodic",
+   "check_nmse": 0.00037973094003781197,
+   "k": 7,
+   "model_vs_source_nmse": 0.00519957440646485
+  },
+  "a25_f0p2": {
+   "source": "periodic",
+   "check_nmse": 1.606317163801604e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0010196135126243205
+  },
+  "a25_f0p23": {
+   "source": "periodic",
+   "check_nmse": 1.970616483169839e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0008901892368694748
+  },
+  "a25_f0p25": {
+   "source": "periodic",
+   "check_nmse": 3.1802272746926575e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0008498233611363529
+  },
+  "a25_f0p27": {
+   "source": "periodic",
+   "check_nmse": 2.1274879085445813e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.000850860944306082
+  },
+  "a25_f0p3": {
+   "source": "periodic",
+   "check_nmse": 3.1790461700053663e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0011442100639436931
+  },
+  "a25_f0p35": {
+   "source": "periodic",
+   "check_nmse": 1.0651338876292477e-05,
+   "k": 8,
+   "model_vs_source_nmse": 0.002938266322542782
+  },
+  "a25_f0p4": {
+   "source": "periodic",
+   "check_nmse": 9.20318581259326e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.004012084438397634
+  },
+  "a25_f0p5": {
+   "source": "periodic",
+   "check_nmse": 0.001534732697540821,
+   "k": 8,
+   "model_vs_source_nmse": 0.007373816295632587
+  },
+  "a25_f0p6": {
+   "source": "periodic",
+   "check_nmse": 2.795877765426441e-05,
+   "k": 8,
+   "model_vs_source_nmse": 0.023843090596011845
+  },
+  "a28_f0p05": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a28_f0p1": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a28_f0p15": {
+   "source": "periodic",
+   "check_nmse": 0.0002622424647999186,
+   "k": 5,
+   "model_vs_source_nmse": 0.0033855768034
+  },
+  "a28_f0p25": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a28_f0p35": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a28_f0p45": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a28_f0p6": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a30_f0p05": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "plain",
+   "adapted": false
+  },
+  "a30_f0p1": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "plain",
+   "adapted": false
+  },
+  "a30_f0p15": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  },
+  "a30_f0p2": {
+   "source": "periodic",
+   "check_nmse": 2.8243944330547946e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0010146375189598257
+  },
+  "a30_f0p23": {
+   "source": "periodic",
+   "check_nmse": 2.6332583117581164e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0009377126043319937
+  },
+  "a30_f0p25": {
+   "source": "periodic",
+   "check_nmse": 2.0929318600067977e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0007833848751295642
+  },
+  "a30_f0p27": {
+   "source": "periodic",
+   "check_nmse": 1.2813639002947027e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.0014640772494414046
+  },
+  "a30_f0p3": {
+   "source": "periodic",
+   "check_nmse": 5.275678000717903e-06,
+   "k": 8,
+   "model_vs_source_nmse": 0.001427537464508866
+  },
+  "a30_f0p35": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "plain",
+   "adapted": false
+  },
+  "a30_f0p4": {
+   "source": "analog",
+   "hindcast_nmse": 0.0004404945900306331,
+   "start": 500,
+   "model_vs_source_nmse": 0.0029055783222152708
+  },
+  "a30_f0p5": {
+   "source": "analog",
+   "hindcast_nmse": 7.166454889111307e-08,
+   "start": 600,
+   "model_vs_source_nmse": 0.001848406655488465
+  },
+  "a30_f0p6": {
+   "source": "model",
+   "config": "galerkin_r30_dense",
+   "arm": "guarded",
+   "adapted": true
+  }
+ },
+ "seed_spread": {
+  "a25_f0p05": 0.024687031741078096,
+  "a25_f0p1": 0.026579661676141057,
+  "a25_f0p15": 0.045819827881758694,
+  "a25_f0p2": 0.014138031568088627,
+  "a25_f0p23": 0.012411802259038965,
+  "a25_f0p25": 0.01239649484675771,
+  "a25_f0p27": 0.012722813663261287,
+  "a25_f0p3": 0.012854076187669372,
+  "a25_f0p35": 0.033007222797904225,
+  "a25_f0p4": 0.02616934757672295,
+  "a25_f0p5": 0.02599865800058925,
+  "a25_f0p6": 0.0644067672787973,
+  "a28_f0p05": 0.08571222765734861,
+  "a28_f0p1": 0.062359102479283474,
+  "a28_f0p15": 0.03789151854530425,
+  "a28_f0p25": 0.19359175766719994,
+  "a28_f0p35": 0.026733408723481383,
+  "a28_f0p45": 0.052774006562321445,
+  "a28_f0p6": 0.07704199000592461,
+  "a30_f0p05": 0.032309285323561955,
+  "a30_f0p1": 0.03101005708009788,
+  "a30_f0p15": 0.046180120897864455,
+  "a30_f0p2": 0.012988466737569601,
+  "a30_f0p23": 0.01633511247010448,
+  "a30_f0p25": 0.013026969401363022,
+  "a30_f0p27": 0.02226838043326423,
+  "a30_f0p3": 0.014660428617060335,
+  "a30_f0p35": 0.037679480671420254,
+  "a30_f0p4": 0.029158832255422217,
+  "a30_f0p5": 0.020250580298178385,
+  "a30_f0p6": 0.15489812509373782
+ },
+ "guard_log": [
+  [
+   "a25_f0p15",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p23",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p27",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p05",
+   0,
+   [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p1",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p15",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p25",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p35",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p45",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p15",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p23",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p27",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ]
+ ]
+}

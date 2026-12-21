@@ -606,3 +606,24 @@ Test: `lowfreq_a30`, guarded, seeds 2025-29 (`ugp2-c22-s11-curric`) and 2030-34 
 Predictions: (1) beats the current model at the same seeds in both sets (0.2644, 0.2406); (2) two-set mean <= 0.227.
 Win = both. A win changes the submission only after the confirmation tests in TECHNIQUES.md rule 4.
 My prior is low: three of the last three ideas failed, and a gentler curriculum mostly helps long-horizon stability, which this test only weakly probes.
+
+## Stage 12: a 10-seed ensemble (pre-registered 2026-12-21, before the confirmation runs)
+
+Idea. The submission averages 5 trained models (seeds 2025-29). Averaging 10 (adding seeds 2030-34, already trained on all the data in
+`results/driver_seeds/model.pkl`) reduces the variance from random initialisation. The challenge error is convex in the forecast, so the
+10-model error cannot exceed the average of the two 5-model errors. This is a variance fix, not a new model: expect a few percent, not a step.
+
+Exploratory result, seen before this rule was written (`scripts/ensemble10_check.py`, `lowfreq_a30`, guarded; reproduces 0.2644 and 0.2406 exactly):
+5 seeds 2025-29 0.2644 (worst window 0.616); 5 seeds 2030-34 0.2406 (0.485); **10 seeds 0.2413 (worst 0.534)**. Because it was seen first,
+this does not count as confirmation; it is the reason to test on folds it has not touched.
+
+Confirmation runs (galerkin_r30_dense, guarded, forecasts saved): `freq_f0p4` with seeds 2025-29 and with seeds 2030-34
+(`ugp2-c22-s12-f0p4-a`, `-b`), and `freq_extrap_f0p5` with seeds 2030-34 (`ugp2-c22-s12-extrap-b`). `freq_f0p4` is the fold held out
+by no earlier stage; `freq_extrap_f0p5` is where one seed blew up before the guard.
+
+Adopt the 10-seed ensemble for every model-sourced blind case if all hold:
+1. `lowfreq_a30`: 10-seed <= 0.2644 and worst window <= 0.616 (held in the exploratory result above).
+2. `freq_f0p4`: the 10-seed ensemble (average of the saved forecasts of `-a` and `-b`) <= 0.0074, the 5-seed number.
+3. `freq_extrap_f0p5`, seeds 2030-34 alone: every value finite and mean <= 1.5 x 0.0253 = 0.038 (no new uncaught blow-up).
+Applying it: concatenate the two parameter sets along the seed axis, rerun the driver's forecasting step from the saved weights,
+validate the file, and keep the current file in `results/driver/v3_5seed/`. If any item fails, nothing changes.
