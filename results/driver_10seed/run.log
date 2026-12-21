@@ -1,0 +1,22 @@
+(1) 16 training cases, 31 test cases, dt = 0.1
+(2) loaded galerkin_r30_dense from results/driver_10seed/model.pkl
+    a25_f0p05: NMSE 0.0032
+    a25_f0p1: NMSE 0.0031
+    a25_f0p2: NMSE 0.0010
+    a25_f0p25: NMSE 0.0008
+    a25_f0p3: NMSE 0.0011
+    a25_f0p35: NMSE 0.0029
+    a25_f0p4: NMSE 0.0040
+    a25_f0p5: NMSE 0.0068
+    a30_f0p05: NMSE 0.0039
+    a30_f0p1: NMSE 0.0027
+    a30_f0p2: NMSE 0.0010
+    a30_f0p25: NMSE 0.0008
+    a30_f0p3: NMSE 0.0014
+    a30_f0p35: NMSE 0.0026
+    a30_f0p4: NMSE 0.0025
+    a30_f0p5: NMSE 0.0018
+(3) in-sample check: mean NMSE 0.0025, std 0.0015
+(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}
+(5) wrote results/driver_10seed/Challenge2_2_test_LPVGalerkin.h5; total 256 s
+.venv/bin/python challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py         669.01s user 68.51s system 285% cpu 4:18.58 total

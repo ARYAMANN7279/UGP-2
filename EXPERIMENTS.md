@@ -627,3 +627,12 @@ Adopt the 10-seed ensemble for every model-sourced blind case if all hold:
 3. `freq_extrap_f0p5`, seeds 2030-34 alone: every value finite and mean <= 1.5 x 0.0253 = 0.038 (no new uncaught blow-up).
 Applying it: concatenate the two parameter sets along the seed axis, rerun the driver's forecasting step from the saved weights,
 validate the file, and keep the current file in `results/driver/v3_5seed/`. If any item fails, nothing changes.
+
+### Stage 12: 10-seed candidate built (2026-12-21, not adopted; waits for the confirmation runs)
+
+`results/driver_10seed/`: the two saved 5-seed parameter sets (identical POD basis, checked to 0.0) concatenated into one 10-seed model, run through the
+driver with `--load-model` on the laptop (256 s). Format check passes; no non-finite values; in-sample check 0.0025 +- 0.0015.
+Against the current file (`results/driver/`): the 8 replay series are bit-identical, the 32 periodic series differ by at most 7.6e-14 (rounding), and the 22 model
+series differ by 1-6.5% of the fluctuation energy (largest: `a30_f0p6` 6.5%, `a28_f0p25` 5.2%).
+Guard: fired on `a28_f0p05` 9 of 10 seeds (4 of 5 before), `a25_f0p6` 1, `a30_f0p6` 1; no seed non-finite after the guard.
+The current file stays the submission candidate until the Stage 12 rule above is checked against `s12-f0p4-a`, `-b` and `s12-extrap-b`.
