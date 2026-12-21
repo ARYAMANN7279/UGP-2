@@ -636,3 +636,10 @@ Against the current file (`results/driver/`): the 8 replay series are bit-identi
 series differ by 1-6.5% of the fluctuation energy (largest: `a30_f0p6` 6.5%, `a28_f0p25` 5.2%).
 Guard: fired on `a28_f0p05` 9 of 10 seeds (4 of 5 before), `a25_f0p6` 1, `a30_f0p6` 1; no seed non-finite after the guard.
 The current file stays the submission candidate until the Stage 12 rule above is checked against `s12-f0p4-a`, `-b` and `s12-extrap-b`.
+
+### Stage 11, seeds 2030-34 only (2026-12-21; seeds 2025-29 still running, so no verdict yet)
+
+`galerkin_r30_curric_dense`, `lowfreq_a30`, guarded: **0.2232** against 0.2406 for the current model at the same seeds (7% better); worst window 0.469 vs 0.485;
+f0p05 0.195 vs 0.203, f0p1 0.252 vs 0.278. Plain 0.314, adapted 0.242. Prediction 1 holds for this seed set.
+The win rule also needs seeds 2025-29 below 0.2644 and the two-set mean <= 0.227, i.e. seeds 2025-29 <= 0.2308 given this number.
+Seed noise alone moved the current model by 9% between sets, so 7% on one set is not evidence yet.
