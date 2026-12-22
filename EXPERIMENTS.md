@@ -737,3 +737,37 @@ If (1) and (2) hold, the spectral loss is confirmed: train it on all data on Kag
 Stage 5 (format check, in-sample check, no blow-up on the blind forecasts), and only then replace the submission, keeping the
 current file under `results/driver/v3_5seed/`. If (1) or (2) fails, record it and change nothing.
 Prior: about even. The term is phase-free, so where the current model is already near-exact (f0p4, interp) it may add noise.
+
+### Stage 15 outcome (2026-12-22): spectral loss not confirmed for general use; it does cure the blow-up
+
+`galerkin_r30_spec_dense`, guarded arm:
+
+| Fold | Spectral loss | Current | Limit | Verdict |
+| --- | --- | --- | --- | --- |
+| `freq_f0p4` | 0.0080 (worst 0.0158) | 0.0074 | 0.0074 | fail (+8%) |
+| `freq_interp` | 0.0108 (worst 0.0173) | 0.0086 | 0.0086 | fail (+26%) |
+| `freq_extrap_f0p5`, seeds 2025-29 | **0.0187** (worst 0.0299) | 0.0253 | 0.038 | pass, 26% better |
+| `freq_extrap_f0p5`, seeds 2030-34 | **0.0224** (worst 0.0382) | 16.96 | not blocking | **no blow-up** |
+
+By the rule, (1) fails, so the spectral loss does not replace the main model. Two findings for the paper:
+- The phase-free term trades accuracy where the current model is already near-exact (medium frequencies, error < 0.01) for
+  accuracy where it is not (low frequency, error ~0.25).
+- It removes the seeds 2030-34 divergence at f0p5 that the guard, the curriculum and the 10-seed average could not
+  (16.96 / 14.80 / 16.96 -> 0.0224). Penalising excess spectral amplitude appears to keep the ODE on the right attractor.
+
+## Stage 16: spectral loss for unseen low-frequency cases only, on a fresh fold (pre-registered 2026-12-22, before running)
+
+Why. The driver already supports a second model for unseen cases with f < 0.15 (`config_low` in recipe.json). In the blind test
+that path is used by exactly two cases, a28_f0p05 and a28_f0p1, the two cases we have been trying to improve. Using the spectral
+model only there sidesteps the medium-frequency cost in Stage 15. But its low-frequency evidence comes from `lowfreq_a30`, the test
+every idea was screened on, so it needs a fold that no stage has used for selection.
+
+Fresh fold `lowfreq_a25`: hold out a25_f0p05 and a25_f0p1, windows 100/130/170/230 (same as `lowfreq_a30`), guarded arm.
+Jobs: `ugp2-c22-s16-base`, `-base-seeds` (current `galerkin_r30_dense`, seeds 2025-29 / 2030-34) and `-spec`, `-spec-seeds`
+(`galerkin_r30_spec_dense`). The current model has no score on this fold yet, so it is run alongside at the same seeds.
+
+Rule. Confirmed if the spectral model's guarded mean is below the current model's on `lowfreq_a25` at **both** seed sets.
+Then: train `galerkin_r30_spec_dense` on all data as `config_low` (driver, new recipe; main model and every other case unchanged),
+validate (format check, in-sample check, a28_f0p05 / a28_f0p1 forecast size vs given frames), and only then replace the
+submission, keeping the current file under `results/driver/v3_5seed/`. Otherwise record it and change nothing.
+Prior: a little better than even. a25 sits below the 28-degree bifurcation and a30 above it, so a25 is a real test of transfer.

@@ -30,7 +30,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
 | 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
-| 11 | Spectral loss (Stages 14-15) | penalise wrong frequency content during training, ignoring phase | **won the main test** (0.1879 / 0.2343, mean 0.2111); confirmation running |
+| 11 | Spectral loss (Stages 14-16) | penalise wrong frequency content during training, ignoring phase | won the main test (mean 0.2111) but 8-26% worse at medium frequency; cures the f0p5 blow-up. Testing low-frequency-only use on a fresh fold |
 | 12 | Curriculum on horizon (Stages 11, 13) | train on short forecasts first, lengthen more slowly | dropped: 4% and 7% better on the main test, but missed `f0p4` by 0.0001 and does not cure the seeds 2030-34 blow-up at f0p5 |
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
@@ -54,3 +54,4 @@ conditions are **not** allowed without asking the organisers first.
 
 - **22 Dec 2026:** Stage 13 scored (curriculum dropped). Launched #11 spectral loss (Stage 14) on both seed sets. #13 marked redundant.
 - **22 Dec 2026 (morning):** Stage 14 spectral loss wins the main test, the first win. Confirmation (Stage 15) launched on four folds.
+- **22 Dec 2026 (afternoon):** Stage 15: spectral loss fails the medium-frequency checks but removes the seeds 2030-34 blow-up. Stage 16 launched: low-frequency-only use, fresh fold `lowfreq_a25`.

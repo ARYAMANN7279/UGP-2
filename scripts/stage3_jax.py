@@ -153,6 +153,8 @@ def main() -> None:
     ]
     low = [("a30", "f0p05"), ("a30", "f0p1")]
     splits.append(("lowfreq_a30", [k for k in keys if k not in low], low, None, LOWFREQ_WINDOWS))
+    low25 = [("a25", "f0p05"), ("a25", "f0p1")]  # Stage 16 fresh fold: held out by no earlier stage
+    splits.append(("lowfreq_a25", [k for k in keys if k not in low25], low25, None, LOWFREQ_WINDOWS))
     f04 = [("a25", "f0p4"), ("a30", "f0p4")]  # Stage 5 fresh fold: held out by no earlier stage
     splits.append(("freq_f0p4", [k for k in keys if k not in f04], f04, None, LRO_WINDOWS))
 
@@ -168,7 +170,7 @@ def main() -> None:
     if final:
         for path in sorted((ROOT / "results" / "stage3").glob("stage3_results_*.json")):
             results.update(json.loads(path.read_text()))
-        missing = [n for n, *_ in splits if n not in results and n not in ("lowfreq_a30", "freq_f0p4")]
+        missing = [n for n, *_ in splits if n not in results and n not in ("lowfreq_a30", "lowfreq_a25", "freq_f0p4")]
         if missing:
             raise SystemExit(f"missing shard results for {missing}")
     chosen = only.split(",") if only else None
