@@ -84,6 +84,13 @@ def main() -> None:
         params, basis, scale = saved["main"]
         low_model = saved["low"]
         print(f"(2) loaded {recipe['config']} from {args.load_model}", flush=True)
+        if two and (low_model is None or saved["recipe"].get("config_low") != recipe["config_low"]):
+            # The saved file has the main model only: train the low-frequency model, keep both.
+            low_model = train_config(CONFIGS[recipe["config_low"]], train_list, None, pod, dt)
+            print(f"    trained {recipe['config_low']} for unseen f < {recipe['low_f_below']}", flush=True)
+            host = lambda m: None if m is None else (jax.tree_util.tree_map(np.asarray, m[0]), m[1], m[2])
+            (args.out_dir / "model.pkl").write_bytes(pickle.dumps(
+                {"recipe": recipe, "main": host((params, basis, scale)), "low": host(low_model)}))
     else:
         params, basis, scale = train_config(CONFIGS[recipe["config"]], train_list, None, pod, dt)
         print(f"(2) trained {recipe['config']} in {time.time() - t0:.0f} s", flush=True)

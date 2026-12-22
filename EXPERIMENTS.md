@@ -771,3 +771,27 @@ Then: train `galerkin_r30_spec_dense` on all data as `config_low` (driver, new r
 validate (format check, in-sample check, a28_f0p05 / a28_f0p1 forecast size vs given frames), and only then replace the
 submission, keeping the current file under `results/driver/v3_5seed/`. Otherwise record it and change nothing.
 Prior: a little better than even. a25 sits below the 28-degree bifurcation and a30 above it, so a25 is a real test of transfer.
+
+### Stage 16 outcome (2026-12-23): confirmed on the fresh fold
+
+`lowfreq_a25`, guarded arm:
+
+| Seeds | Current `galerkin_r30_dense` | Spectral `galerkin_r30_spec_dense` |
+| --- | --- | --- |
+| 2025-29 | 0.1001 (worst 0.147) | **0.0892** (worst 0.152), -11% |
+| 2030-34 | 0.1006 (worst 0.153) | **0.0792** (worst 0.105), -21% |
+
+The rule (spectral below current at both seed sets) holds. With `lowfreq_a30` (-29% / -3%) the spectral model is now better at
+low frequency on two folds, either side of the 28-degree bifurcation, at both seed sets. Confirmed for use on unseen f < 0.15 only.
+
+## Stage 17: submission v4, spectral model for the two unseen low-frequency blind cases (pre-registered 2026-12-23, before running)
+
+Recipe `challenge_2_2/LPVGalerkin/recipe_v4.json` = `recipe.json` + `"config_low": "galerkin_r30_spec_dense"`.
+In the blind test this changes only a28_f0p05 and a28_f0p1; every other case keeps its v3 source and forecast.
+Run: Kaggle job `ugp2-c22-driver-v4`, driver with `--recipe recipe_v4.json --load-model results/driver/model.pkl` (the v3 main
+model is reused; the driver now trains the missing low-frequency model on all data and saves both).
+
+Adopt v4 only if all hold: (a) the format check passes and every value is finite; (b) the in-sample check is unchanged from v3
+(mean 0.0025, std 0.0016), since the main model is the same; (c) the 29 other blind forecasts are identical to v3;
+(d) for a28_f0p05 and a28_f0p1 the forecast fluctuation size is 0.8-1.25 times that of the 70 given frames.
+If they hold, v3 moves to `results/driver/v3_5seed/` and v4 becomes `results/driver/`. Nothing is sent to the organisers.
