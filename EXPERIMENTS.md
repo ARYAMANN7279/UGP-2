@@ -795,3 +795,11 @@ Adopt v4 only if all hold: (a) the format check passes and every value is finite
 (mean 0.0025, std 0.0016), since the main model is the same; (c) the 29 other blind forecasts are identical to v3;
 (d) for a28_f0p05 and a28_f0p1 the forecast fluctuation size is 0.8-1.25 times that of the 70 given frames.
 If they hold, v3 moves to `results/driver/v3_5seed/` and v4 becomes `results/driver/`. Nothing is sent to the organisers.
+
+Note on check (d), added 2026-12-23 05:40 by the scheduled run, before any v4 result was seen (rule unchanged; decision for Aryamann):
+v3's own forecasts already fall outside 0.8-1.25 at f0p05. Fluctuation size against the 70 given frames (rms of each series minus its time mean),
+measured on the current `results/driver/` file: a28_f0p05 **1.57**, a28_f0p1 1.14, a30_f0p05 1.65, a25_f0p05 1.38 (the Stage 5 measure gave 2.2 for a28_f0p05).
+At f0p05 the 70 frames cover a third of a pitching cycle, so a correct forecast swings more than they do. As written, (d) would likely reject a28_f0p05
+for any sound model. A version that keeps the "no blow-up, no collapse" intent: 0.8-1.25 times v3's own value for the same case.
+Also checked: rerunning the driver on the laptop from `results/driver/model.pkl` reproduces v3 (periodic and replay series identical, model series within
+3e-5 of their fluctuation energy, largest a28_f0p6; in-sample 0.0025, std 0.0016).

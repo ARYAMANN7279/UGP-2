@@ -56,3 +56,6 @@ conditions are **not** allowed without asking the organisers first.
 - **22 Dec 2026 (morning):** Stage 14 spectral loss wins the main test, the first win. Confirmation (Stage 15) launched on four folds.
 - **22 Dec 2026 (afternoon):** Stage 15: spectral loss fails the medium-frequency checks but removes the seeds 2030-34 blow-up. Stage 16 launched: low-frequency-only use, fresh fold `lowfreq_a25`.
 - **23 Dec 2026:** Stage 16 confirms the spectral model for unseen low frequency (fresh fold `lowfreq_a25`, both seed sets). Building submission v4 (Stage 17).
+- **22 Dec 2026, scheduled run (ran into 23 Dec 05:40 because the Mac slept):** Stage 16 had already been scored and Stage 17 (`ugp2-c22-driver-v4`) launched by the interactive session,
+  so nothing was launched here. Checked: v3 still reproduces from `results/driver/model.pkl`; flagged in EXPERIMENTS.md that Stage 17 check (d) fails v3 itself at a28_f0p05.
+  No new technique: the 22 Dec slot was used by #11.
