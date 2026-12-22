@@ -30,7 +30,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
 | 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
-| 11 | Spectral loss (Stage 14) | penalise wrong frequency content during training, ignoring phase | running (22 Dec) |
+| 11 | Spectral loss (Stages 14-15) | penalise wrong frequency content during training, ignoring phase | **won the main test** (0.1879 / 0.2343, mean 0.2111); confirmation running |
 | 12 | Curriculum on horizon (Stages 11, 13) | train on short forecasts first, lengthen more slowly | dropped: 4% and 7% better on the main test, but missed `f0p4` by 0.0001 and does not cure the seeds 2030-34 blow-up at f0p5 |
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
@@ -53,3 +53,4 @@ conditions are **not** allowed without asking the organisers first.
 - **21 Dec 2026, scheduled run (21:40 IST):** four Stage 13 jobs (`ugp2-c22-s13-f0p4`, `-interp`, `-extrap-a`, `-extrap-b`) are still running, none errored. Nothing to score. No new technique: today's slot is already used (Stage 11 launched, Stage 13 launched at 14:10). Next slot: 22 Dec, after Stage 13 is scored.
 
 - **22 Dec 2026:** Stage 13 scored (curriculum dropped). Launched #11 spectral loss (Stage 14) on both seed sets. #13 marked redundant.
+- **22 Dec 2026 (morning):** Stage 14 spectral loss wins the main test, the first win. Confirmation (Stage 15) launched on four folds.

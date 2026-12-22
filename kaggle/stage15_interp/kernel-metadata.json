@@ -1,0 +1,18 @@
+{
+  "id": "aryamannsrivastava/ugp2-c22-s15-interp",
+  "title": "ugp2-c22-s15-interp",
+  "code_file": "run.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [],
+  "dataset_sources": [
+    "aryamannsrivastava/ugp2-c22-data"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

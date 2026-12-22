@@ -712,3 +712,28 @@ Jobs. `ugp2-c22-s14-spec` (seeds 2025-29) and `ugp2-c22-s14-spec-seeds` (seeds 2
 Prediction. Win rule as in TECHNIQUES.md: A < 0.2644 and B < 0.2406 and (A+B)/2 <= 0.227. My prior for a win is about one in five;
 three of the last four ideas failed and the energy-match term already does part of this job.
 If it wins, it must also pass `freq_interp` <= 0.0086 and `freq_f0p4` <= 0.0074 before it can touch the submission.
+
+### Stage 14 outcome (2026-12-22): passes the main test, the first idea to do so
+
+`galerkin_r30_spec_dense`, `lowfreq_a30`, guarded arm:
+
+| Seeds | Current | Spectral loss | Windows better |
+| --- | --- | --- | --- |
+| 2025-29 | 0.2644 | **0.1879** (-29%) | 8 / 8 |
+| 2030-34 | 0.2406 | **0.2343** (-3%) | 5 / 8 (f0p1 4/4; f0p05 1/4, a30_f0p05@170 0.118 -> 0.378) |
+| two-set mean | 0.2525 | **0.2111** | |
+
+Win rule (A < 0.2644, B < 0.2406, mean <= 0.227) holds. Caveat: the gain is large on one seed set and small on the other, and
+at f0p05 the second set is worse in 3 of 4 windows; the gain is concentrated at f0p1. Not yet confirmed (rule 4).
+
+## Stage 15: confirm the spectral loss on the other held-out folds (pre-registered 2026-12-22, before running)
+
+Jobs (copies of Stage 13 with the config swapped): `ugp2-c22-s15-f0p4`, `-interp`, `-extrap-a` (seeds 2025-29), `-extrap-b` (seeds 2030-34).
+
+Rule, unchanged from TECHNIQUES.md and Stage 14: (1) `freq_f0p4` <= 0.0074 and `freq_interp` <= 0.0086, guarded arm;
+(2) `extrap-a` finite and mean <= 0.038. (3) `extrap-b` is reported but cannot block adoption, because every model tried so
+far blows up there (current 16.96, curriculum 14.80); it only blocks if it is worse than 16.96.
+If (1) and (2) hold, the spectral loss is confirmed: train it on all data on Kaggle (driver pattern, new recipe), validate as in
+Stage 5 (format check, in-sample check, no blow-up on the blind forecasts), and only then replace the submission, keeping the
+current file under `results/driver/v3_5seed/`. If (1) or (2) fails, record it and change nothing.
+Prior: about even. The term is phase-free, so where the current model is already near-exact (f0p4, interp) it may add noise.
