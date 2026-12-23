@@ -39,7 +39,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
-| 16 | Combine the winners | amalgamate whatever was confirmed above | **running (Stage 18):** spectral loss + slow curriculum, main test and `lowfreq_a25` confirmation launched 23 Dec |
+| 16 | Combine the winners | amalgamate whatever was confirmed above | Stage 18, spectral loss + slow curriculum: **did not win**. Main test 0.1912 / 0.2127 vs v4's 0.1879 / 0.2343 (mean -4%, bar -10%); also -5% / -5% on `lowfreq_a25`. A small gain on 3 of 4 runs, not enough to change the submission |
 
 New ideas from papers can be inserted anywhere. Techniques that need outside data or our own simulations of the test
 conditions are **not** allowed without asking the organisers first.
@@ -67,3 +67,5 @@ conditions are **not** allowed without asking the organisers first.
 - **23 Dec 2026, scheduled run (21:35 IST):** nothing was running, so nothing to score. v4 rebuilds from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016, file equal to the saved one).
   Today's slot: #16, first combination, spectral loss + slow curriculum (Stage 18). Four CPU jobs launched at 21:41 IST (`ugp2-c22-s18-sc`, `-seeds`, `-a25`, `-a25-seeds`), about 6.5 h each,
   so results are due about 04:30 IST on 24 Dec. Main-test reference updated to the v4 spectral model (0.1879 / 0.2343, bar 0.190) before any result.
+- **24 Dec 2026 (04:30 IST, on Aryamann's "continue"):** Stage 18 scored: no win (seeds 2025-29 0.1912 vs 0.1879, mean 0.2020 vs bar 0.190), though better on 3 of 4 runs by 5-9%.
+  Submission v4 unchanged. No new technique launched in this session; the 24 Dec slot is still free for the 21:30 scheduled run.

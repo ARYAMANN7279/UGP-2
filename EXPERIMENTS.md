@@ -880,3 +880,32 @@ would miss the bar. Per-frequency numbers will be reported either way.
 Rule 6 check before launch: rerunning the driver on the Mac (default v4 recipe, `--load-model results/driver/model.pkl`) gives in-sample
 0.0025 ± 0.0016 and a file equal to `results/driver/` (largest difference 4.3e-5 of the fluctuation energy at a28_f0p6, as in Stage 17;
 a28_f0p05 and a28_f0p1 below 1e-11). The new config line does not touch any existing path.
+
+### Stage 18 outcome (2026-12-24): no win; a small gain on 3 of 4 runs, short of the bar
+
+`galerkin_r30_speccurric_dense`, guarded arm, against the spectral model (v4 low path) at the same fold and seeds. All four jobs ran commit 236db36.
+
+| Fold, seeds | Spectral (v4) | Spectral + curriculum | Change | Windows better |
+| --- | --- | --- | --- | --- |
+| `lowfreq_a30`, 2025-29 (main) | 0.1879 (worst 0.354) | 0.1912 (worst 0.389) | +2% | 3 / 8 |
+| `lowfreq_a30`, 2030-34 (main) | 0.2343 (worst 0.378) | **0.2127** (worst 0.358) | -9% | 8 / 8 |
+| main-test two-set mean | 0.2111 | 0.2020 | -4% | bar 0.190 |
+| `lowfreq_a25`, 2025-29 (confirmation) | 0.0892 | 0.0851 | -5% | 7 / 8 |
+| `lowfreq_a25`, 2030-34 (confirmation) | 0.0792 | 0.0756 | -5% | 5 / 8 |
+
+Rule (1) fails twice: seeds 2025-29 are not below 0.1879, and the two-set mean 0.2020 is above 0.190. The confirmation results
+cannot rescue it (pre-registered), so nothing changes; submission v4 stays.
+Predictions: P1 (beats spectral on both main-test sets) refuted, narrowly; P2 refuted. The central guess (mean near 0.20, about 5%
+better) was right.
+
+Per frequency on `lowfreq_a30` (guarded, seeds 2025-29 / 2030-34): f0p05 0.182 / 0.251 (spectral 0.175 / 0.270, curriculum alone
+0.205 / 0.195); f0p1 0.201 / 0.174 (spectral 0.201 / 0.199). So the hypothesis is only half right: the combination keeps and slightly
+extends the spectral f0p1 gain, but it does **not** inherit the curriculum's stability at f0p05 on seeds 2030-34 (0.251, not ~0.20).
+Seed spread of the guarded arm fell on three of four runs (0.043 -> 0.026, 0.104 -> 0.091, 0.031 -> 0.023; 0.011 -> 0.013 on the fourth).
+
+Reading. Across the four runs the combination is better on 23 of 32 windows, with an average change of about -4%, which is smaller
+than the 9% seed-to-seed swing seen before. It is probably a small real improvement, not a step; under the rules it does not
+change the submission. Kept as a candidate if a later technique is stacked on top of the spectral model: the base for that should
+be this combination only if it is pre-registered as such.
+Guard (main test, seeds fired of 5): seeds 2025-29 a30_f0p05 @170 4, @230 1; seeds 2030-34 a30_f0p05 @230 1. About as often as the spectral model
+(3+1 and 1); no non-finite seed anywhere.
