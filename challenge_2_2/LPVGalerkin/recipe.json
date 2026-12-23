@@ -20,5 +20,6 @@
   "a30_f0p4",
   "a30_f0p5"
  ],
- "analog_max_hindcast_nmse": 0.005
+ "analog_max_hindcast_nmse": 0.005,
+ "config_low": "galerkin_r30_spec_dense"
 }

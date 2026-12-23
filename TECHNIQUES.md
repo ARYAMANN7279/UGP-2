@@ -30,7 +30,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
 | 10 | Stuart-Landau with moving parameter | explicit delayed-Hopf equation for the shedding mode | queued |
-| 11 | Spectral loss (Stages 14-16) | penalise wrong frequency content during training, ignoring phase | won the main test (mean 0.2111) but 8-26% worse at medium frequency; cures the f0p5 blow-up. Confirmed for low frequency only on a fresh fold (Stage 16: -11% / -21%); submission v4 being built |
+| 11 | Spectral loss (Stages 14-16) | penalise wrong frequency content during training, ignoring phase | won the main test (mean 0.2111) but 8-26% worse at medium frequency; cures the f0p5 blow-up. Confirmed for low frequency only on a fresh fold (Stage 16: -11% / -21%); **in submission v4** for a28_f0p05 and a28_f0p1 |
 | 12 | Curriculum on horizon (Stages 11, 13) | train on short forecasts first, lengthen more slowly | dropped: 4% and 7% better on the main test, but missed `f0p4` by 0.0001 and does not cure the seeds 2030-34 blow-up at f0p5 |
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
@@ -59,3 +59,4 @@ conditions are **not** allowed without asking the organisers first.
 - **22 Dec 2026, scheduled run (ran into 23 Dec 05:40 because the Mac slept):** Stage 16 had already been scored and Stage 17 (`ugp2-c22-driver-v4`) launched by the interactive session,
   so nothing was launched here. Checked: v3 still reproduces from `results/driver/model.pkl`; flagged in EXPERIMENTS.md that Stage 17 check (d) fails v3 itself at a28_f0p05.
   No new technique: the 22 Dec slot was used by #11.
+- **23 Dec 2026:** submission v4 adopted (user's decision after check (d) proved mis-specified for slow pitching; see Stage 17). v3 kept in `results/driver/v3_5seed/`.

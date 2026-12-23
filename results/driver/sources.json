@@ -21,7 +21,8 @@
    "a30_f0p4",
    "a30_f0p5"
   ],
-  "analog_max_hindcast_nmse": 0.005
+  "analog_max_hindcast_nmse": 0.005,
+  "config_low": "galerkin_r30_spec_dense"
  },
  "sources": {
   "a25_f0p05": {
@@ -98,13 +99,13 @@
   },
   "a28_f0p05": {
    "source": "model",
-   "config": "galerkin_r30_dense",
+   "config": "galerkin_r30_spec_dense",
    "arm": "guarded",
    "adapted": true
   },
   "a28_f0p1": {
    "source": "model",
-   "config": "galerkin_r30_dense",
+   "config": "galerkin_r30_spec_dense",
    "arm": "guarded",
    "adapted": true
   },
@@ -224,8 +225,8 @@
   "a25_f0p4": 0.026386451504376525,
   "a25_f0p5": 0.027728425058692996,
   "a25_f0p6": 0.06383163197159382,
-  "a28_f0p05": 0.08502916316624756,
-  "a28_f0p1": 0.048424346974511784,
+  "a28_f0p05": 0.08160852297923989,
+  "a28_f0p1": 0.051562265077635235,
   "a28_f0p15": 0.03702842702054563,
   "a28_f0p25": 0.1348382839367507,
   "a28_f0p35": 0.02442699331902512,
@@ -324,7 +325,7 @@
     true,
     true,
     true,
-    false,
+    true,
     true
    ],
    [

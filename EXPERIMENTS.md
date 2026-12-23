@@ -826,3 +826,9 @@ The rule as written still fails, so v4 is **not** swapped in automatically; the 
 
 Size of the change: v4 differs from v3 on these two cases by 0.008 and 0.003 of each forecast's own fluctuation energy (the guard
 fell back to unadapted forecasts on 5/5 seeds at a28_f0p05 in v4, 4/5 in v3). Expected effect on the 31-case mean is small.
+
+Decision (2026-12-23): the user chose to adopt v4. `results/driver/` now holds v4; v3 is in `results/driver/v3_5seed/`.
+The driver's default `recipe.json` is now the v4 recipe (`recipe_v3.json` keeps the old one), so the open-source driver reproduces v4.
+Reproduction check: rerunning the driver on a Mac with the default (v4) recipe and `--load-model results/driver/model.pkl`
+gives in-sample 0.0025 ± 0.0016 and a results file equal to the Kaggle one to floating-point precision (largest relative
+difference 4.3e-5 at a28_f0p6, where adaptation amplifies rounding; every other case below 1e-11). Rule 6 holds.
