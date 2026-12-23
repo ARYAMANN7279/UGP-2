@@ -805,3 +805,24 @@ At f0p05 the 70 frames cover a third of a pitching cycle, so a correct forecast 
 for any sound model. A version that keeps the "no blow-up, no collapse" intent: 0.8-1.25 times v3's own value for the same case. Aryamann chose this version; (d) above is amended.
 Also checked: rerunning the driver on the laptop from `results/driver/model.pkl` reproduces v3 (periodic and replay series identical, model series within
 3e-5 of their fluctuation energy, largest a28_f0p6; in-sample 0.0025, std 0.0016).
+
+### Stage 17 outcome (2026-12-23): v4 built; check (d) fails as written, but the check was wrong for slow pitching
+
+Kaggle `ugp2-c22-driver-v4` (commit c628305; first launch crashed at the data mount, fixed and relaunched). The spectral
+low-frequency model trained on all data in 25,223 s. Outputs in `results/driver_v4/` (h5 gitignored).
+
+| Check | Result |
+| --- | --- |
+| (a) format check, all finite | pass (driver's `validate_submission_h5`; no non-finite value in any of 65 datasets) |
+| (b) in-sample check unchanged | pass (mean 0.0025, std 0.0016, identical to v3) |
+| (c) the 29 other blind forecasts identical to v3 | pass (bit-identical; only a28/f0p05 and a28/f0p1 ux, uy differ) |
+| (d) a28_f0p05 / a28_f0p1 forecast size 0.8-1.25x the given frames | **fail: 2.20 / 1.35** (v3: 2.21 / 1.34, also outside) |
+
+Why (d) fails. The range came from the f0p6 blow-up check, where 70 frames span several pitch cycles. At f = 0.05 they span a
+third of one cycle, so the next 130 frames swing much wider than the given ones even in the real flow. Measured on training
+data (true frames, same windows): a25_f0p05 2.13-2.14, a25_f0p1 1.36, a30_f0p05 0.99-1.89, a30_f0p1 0.98-1.22; f0p2 and f0p4 about 1.0-1.08.
+Our a28 forecasts (2.20 / 1.35) match the a25 truth, so there is no sign of blow-up, which is what (d) was meant to catch.
+The rule as written still fails, so v4 is **not** swapped in automatically; the decision is left to the user.
+
+Size of the change: v4 differs from v3 on these two cases by 0.008 and 0.003 of each forecast's own fluctuation energy (the guard
+fell back to unadapted forecasts on 5/5 seeds at a28_f0p05 in v4, 4/5 in v3). Expected effect on the 31-case mean is small.
