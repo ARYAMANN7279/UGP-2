@@ -7,9 +7,13 @@ The last week before the 1 February deadline is kept for the submission itself.
 
 1. Write the prediction and the pass rule in `EXPERIMENTS.md` and commit **before** the run.
 2. Main test: `lowfreq_a30`, guarded arm, **two seed sets** (2025-29 and 2030-34). Current model: 0.2644 and 0.2406, mean 0.2525.
+   *Since submission v4 (23 Dec), the cases this test stands for use the spectral model: 0.1879 and 0.2343, mean 0.2111. That is the reference from Stage 18 on.*
 3. **Win** = beats the current model at the same seeds in both sets, and two-set mean <= 0.227.
+   *From Stage 18 on (amended 23 Dec, before any Stage 18 result): beats the spectral model at both seed sets and two-set mean <= 0.190, the same 10% margin.*
 4. Trying many ideas on one test finds lucky ones. So a win is only **confirmed** if it is also no worse than the current
    model on two other held-out tests (`freq_interp` 0.0086, `freq_f0p4` 0.0074). Only a confirmed win may change the submission.
+   *A model meant only for the low-frequency path (unseen, f < 0.15) is never used on those two tests; it is confirmed instead on
+   `lowfreq_a25` at both seed sets (spectral model there: 0.0892 and 0.0792), as in Stage 16.*
 5. Record failures too. "Tried it, didn't work, here is why" goes in the paper.
 6. Every change must leave the existing submission reproducible from `results/driver/model.pkl`.
 
@@ -35,7 +39,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
-| 16 | Combine the winners | amalgamate whatever was confirmed above | queued |
+| 16 | Combine the winners | amalgamate whatever was confirmed above | **running (Stage 18):** spectral loss + slow curriculum, main test and `lowfreq_a25` confirmation launched 23 Dec |
 
 New ideas from papers can be inserted anywhere. Techniques that need outside data or our own simulations of the test
 conditions are **not** allowed without asking the organisers first.

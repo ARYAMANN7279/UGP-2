@@ -832,3 +832,51 @@ The driver's default `recipe.json` is now the v4 recipe (`recipe_v3.json` keeps 
 Reproduction check: rerunning the driver on a Mac with the default (v4) recipe and `--load-model results/driver/model.pkl`
 gives in-sample 0.0025 ± 0.0016 and a results file equal to the Kaggle one to floating-point precision (largest relative
 difference 4.3e-5 at a28_f0p6, where adaptation amplifies rounding; every other case below 1e-11). Rule 6 holds.
+
+## Stage 18: spectral loss + slow curriculum together (technique #16, first combination; pre-registered 2026-12-23, before running)
+
+Why. Only two ideas have beaten the current model on both main-test seed sets: the spectral loss (#11, Stages 14-16, now the
+low-frequency model of submission v4) and the slow horizon curriculum (#12, Stage 11, 4% / 7% better but short of the bar).
+Per frequency on `lowfreq_a30` (guarded, seeds 2025-29 / 2030-34) they fix different things:
+
+| | f0p05 | f0p1 |
+| --- | --- | --- |
+| plain MSE model (`galerkin_r30_dense`) | 0.219 / 0.203 | 0.310 / 0.278 |
+| spectral (`galerkin_r30_spec_dense`, v4 low path) | 0.175 / **0.270** | **0.201 / 0.199** |
+| slow curriculum (`galerkin_r30_curric_dense`) | **0.205 / 0.195** | 0.303 / 0.252 |
+
+The spectral loss fixes f0p1 on both seed sets but is unstable at f0p05 (much worse on seeds 2030-34); the curriculum is the most
+stable at f0p05. Hypothesis: training with both keeps the spectral f0p1 gain and the curriculum's f0p05 stability.
+Risk: the slower ramp reaches the full 55-step horizon at epoch 240 instead of 120, so the spectral term sees full-length windows
+for 60 epochs instead of 180, which may dilute it.
+
+Change. `galerkin_r30_speccurric_dense` = `galerkin_r30_dense` + `spec=0.1` + `ramp=0.8` (both flags already exist; one new line
+in `CONFIGS`, no other code change). Tiny local fit: runs, finite, and differs from each single-flag config.
+
+Reference. Since v4 (Stage 17) the blind cases this model could serve (unseen, f < 0.15) use the spectral model, so the
+comparison is against the spectral model, not the plain one. Same 10% margin as the old 0.227 bar (TECHNIQUES.md rule 3, amended today).
+
+Jobs (guarded arm, forecasts saved, CPU, about 6.5 h each, launched together):
+
+| Job | Fold | Seeds | Spectral model on the same fold and seeds |
+| --- | --- | --- | --- |
+| `ugp2-c22-s18-sc` | `lowfreq_a30` (main test) | 2025-29 | 0.1879 |
+| `ugp2-c22-s18-sc-seeds` | `lowfreq_a30` (main test) | 2030-34 | 0.2343 |
+| `ugp2-c22-s18-sc-a25` | `lowfreq_a25` (confirmation) | 2025-29 | 0.0892 |
+| `ugp2-c22-s18-sc-a25-seeds` | `lowfreq_a25` (confirmation) | 2030-34 | 0.0792 |
+
+Rule.
+1. Main test win: A < 0.1879 and B < 0.2343 and (A + B) / 2 <= 0.190.
+2. Confirmation, counted only if (1) holds: below 0.0892 and 0.0792 on `lowfreq_a25` at both seed sets. The confirmation jobs run
+   alongside the main test only to save a day; they cannot rescue a main-test miss. `freq_interp` and `freq_f0p4` (rule 4) are not run,
+   because the low-frequency model is never used there (it only serves unseen cases with f < 0.15), as in Stage 16.
+3. If (1) and (2) hold: build v5 = `recipe.json` with `config_low` = `galerkin_r30_speccurric_dense`, trained on all data on Kaggle
+   with the main model reused (Stage 17 pattern), checked with Stage 17's (a), (b), (c) and amended (d); v4 kept under
+   `results/driver/v4_spec_low/`. If (1) holds and (2) fails, or (1) fails, record it and change nothing.
+
+Predictions. (P1) beats the spectral model on both main-test seed sets: about one in three. (P2) also meets the 10% bar: about one
+in seven; my central guess is a two-set mean near 0.20 (f0p05 and f0p1 both near 0.20), about 5% better than spectral alone, which
+would miss the bar. Per-frequency numbers will be reported either way.
+Rule 6 check before launch: rerunning the driver on the Mac (default v4 recipe, `--load-model results/driver/model.pkl`) gives in-sample
+0.0025 ± 0.0016 and a file equal to `results/driver/` (largest difference 4.3e-5 of the fluctuation energy at a28_f0p6, as in Stage 17;
+a28_f0p05 and a28_f0p1 below 1e-11). The new config line does not touch any existing path.

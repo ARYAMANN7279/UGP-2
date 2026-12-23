@@ -35,6 +35,8 @@ CONFIGS = {
     "galerkin_r30_noise_dense": dict(r=30, quad=True, stride=4, epochs=300, noise=0.05),
     "galerkin_r30_curric_dense": dict(r=30, quad=True, stride=4, epochs=300, ramp=0.8),
     "galerkin_r30_spec_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1),
+    # Stage 18: the two ideas that beat the current model on both main-test seed sets, together.
+    "galerkin_r30_speccurric_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1, ramp=0.8),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast
