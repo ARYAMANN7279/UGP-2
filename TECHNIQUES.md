@@ -65,5 +65,5 @@ conditions are **not** allowed without asking the organisers first.
   No new technique: the 22 Dec slot was used by #11.
 - **23 Dec 2026:** submission v4 adopted (user's decision after check (d) proved mis-specified for slow pitching; see Stage 17). v3 kept in `results/driver/v3_5seed/`.
 - **23 Dec 2026, scheduled run (21:35 IST):** nothing was running, so nothing to score. v4 rebuilds from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016, file equal to the saved one).
-  Today's slot: #16, first combination, spectral loss + slow curriculum (Stage 18). Four CPU jobs launched about 22:20 IST (`ugp2-c22-s18-sc`, `-seeds`, `-a25`, `-a25-seeds`), about 6.5 h each,
-  so results are due about 05:00 IST on 24 Dec. Main-test reference updated to the v4 spectral model (0.1879 / 0.2343, bar 0.190) before any result.
+  Today's slot: #16, first combination, spectral loss + slow curriculum (Stage 18). Four CPU jobs launched at 21:41 IST (`ugp2-c22-s18-sc`, `-seeds`, `-a25`, `-a25-seeds`), about 6.5 h each,
+  so results are due about 04:30 IST on 24 Dec. Main-test reference updated to the v4 spectral model (0.1879 / 0.2343, bar 0.190) before any result.
