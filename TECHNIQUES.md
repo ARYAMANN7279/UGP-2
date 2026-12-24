@@ -29,7 +29,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | did not work for the noise part (45% worse on both seed sets) |
 | 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | queued |
 | 5 | Autoencoder coordinates | a small nonlinear compression instead of POD | queued |
-| 6 | Reservoir computing | a large fixed random memory with a linear readout; strong on small chaotic datasets | **running (Stage 19)**, launched 24 Dec morning; one job, both folds and seed sets |
+| 6 | Reservoir computing (Stage 19) | a large fixed random memory with a linear readout; strong on small chaotic datasets | did not work: main test 0.344 / 0.309 vs v4's 0.188 / 0.234, worse even than the plain model; loses amplitude and phase |
 | 7 | Delay embedding (Takens / HAVOK) | build the state from several past frames | queued |
 | 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |
@@ -69,3 +69,5 @@ conditions are **not** allowed without asking the organisers first.
   so results are due about 04:30 IST on 24 Dec. Main-test reference updated to the v4 spectral model (0.1879 / 0.2343, bar 0.190) before any result.
 - **24 Dec 2026 (04:30 IST, on Aryamann's "continue"):** Stage 18 scored: no win (seeds 2025-29 0.1912 vs 0.1879, mean 0.2020 vs bar 0.190), though better on 3 of 4 runs by 5-9%.
   Submission v4 unchanged. No new technique launched in this session; the 24 Dec slot is still free for the 21:30 scheduled run.
+- **24 Dec 2026 (morning, Aryamann asked to start the day's technique early):** #6 reservoir computing (Stage 19) launched 07:02, scored 07:56: no win, 32-83% worse than v4 on the main test.
+  The 24 Dec slot is used; the 21:30 scheduled run should only check, and start the next technique on 25 Dec.

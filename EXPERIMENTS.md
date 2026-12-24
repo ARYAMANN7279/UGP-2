@@ -948,3 +948,23 @@ f0p05 worse than f0p1. A result near the spectral model would still be worth a f
 (2018), which feeds the physics-shaped model's own prediction into the reservoir.
 Rule 6 check before launch: with the new code, the driver rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016;
 largest difference 4.3e-5 at a28_f0p6, identical to Stage 17). Guard unit test passes.
+
+### Stage 19 outcome (2026-12-24): reservoir computing does not work here; no win
+
+`esn_r30`, job `ugp2-c22-s19-esn` (commit 141a65a, about 12 min per seed set). All arms identical as designed; no seed blew up.
+
+| Fold, seeds | Spectral (v4) | Reservoir | Change | f0p05 / f0p1 |
+| --- | --- | --- | --- | --- |
+| `lowfreq_a30`, 2025-29 (main) | 0.1879 | 0.3440 (worst 0.463) | +83% | 0.337 / 0.351 |
+| `lowfreq_a30`, 2030-34 (main) | 0.2343 | 0.3092 (worst 0.478) | +32% | 0.267 / 0.351 |
+| `lowfreq_a25`, 2025-29 | 0.0892 | 0.1443 | +62% | 0.143 / 0.146 |
+| `lowfreq_a25`, 2030-34 | 0.0792 | 0.1813 | +129% | 0.144 / 0.219 |
+
+Rule (1) fails clearly (main-test mean 0.327 vs bar 0.190); nothing changes. The prediction (0.25-0.40, worse than spectral) held;
+"f0p05 worse than f0p1" was wrong (f0p1 is the worse one). It is also worse than the plain MSE model (0.2644 / 0.2406).
+Settings chosen on the inner cases: no teacher-forcing noise and the smallest ridge in all four fits, leak 0.2 in three, spectral
+radius 0.5-0.9; inner error 0.34-0.48. Forecasts lose amplitude (final amplitude ratio 0.77-0.79 on `lowfreq_a30`) and phase
+(final phase cosine 0.55-0.65 vs about 0.79 for spectral). The single-seed errors are large (0.43-0.55) with a large spread, so
+averaging the 5 reservoirs does most of the work. Reading: with only 14 training runs, a fixed random reservoir plus a linear
+read-out cannot learn the change of shedding with angle as well as the physics-shaped ODE fitted through long rollouts.
+The hybrid version (Pathak et al. 2018) is not worth trying on this evidence: the reservoir would need to add to a model that is already much better than it.
