@@ -13,7 +13,7 @@ import os
 import jax.numpy as jnp
 import numpy as np
 
-from . import jax_lpv
+from . import esn, jax_lpv
 from .analog import analog_forecast
 from .baselines import PODBasis, flatten_case_velocities, unflatten_case_velocities
 from .models.lpv_koopman import build_kinematic_features
@@ -37,6 +37,8 @@ CONFIGS = {
     "galerkin_r30_spec_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1),
     # Stage 18: the two ideas that beat the current model on both main-test seed sets, together.
     "galerkin_r30_speccurric_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1, ramp=0.8),
+    # Stage 19: reservoir computing on the same 30 POD modes (src/c22/esn.py); no gradient training, no adaptation.
+    "esn_r30": dict(r=30, esn=True),
 }
 LOWFREQ_BELOW = 0.15  # hindcast shorter than about one pitching cycle
 GUARD_LOG: list = []  # (case, start, per-seed fired flags) for each guarded forecast
@@ -70,6 +72,11 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
     basis = sub_basis(pod, cfg["r"])
     zs = [basis.encode(flatten_case_velocities(c, 0, t_end)) for c in train_list]
     scale = float(np.sqrt(np.mean(np.sum(np.vstack(zs) ** 2, axis=-1)))) + 1e-8
+    if cfg.get("esn"):
+        zs = [z / scale for z in zs]
+        params = esn.fit(zs, [phi_of(c, 0, len(z)) for c, z in zip(train_list, zs)], [c.freq for c in train_list],
+                         seeds=seeds, log=lambda m: print(m, flush=True))
+        return params, basis, scale
     z0, phi, tgt, hist = [], [], [], []
     att = cfg.get("att", False)
     for c, z in zip(train_list, zs):
@@ -99,6 +106,15 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
     "guarded" (Stage 5: all weights, with a per-seed fall-back to plain when the forecast outgrows the hindcast),
     or "mixed" (Stage 6: the plain seeds and the guarded seeds pooled into one ensemble)."""
     ny, nx = case.ux.shape[1:]
+    if "esn_W" in params:  # Stage 19: every arm is the same closed-loop reservoir forecast (nothing to adapt)
+        z_h = basis.encode(flatten_case_velocities(case, start, start + 70)) / scale
+        z = esn.predict(params, z_h, phi_of(case, start, start + 200))
+        ok = finite_seeds(z)
+        if adapt in ("guarded", "mixed"):
+            GUARD_LOG.append((f"{case.alpha_name}_{case.freq_name}", start, [False] * len(z), (~ok).tolist()))
+        if not ok.any():
+            raise ValueError(f"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}")
+        return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z[ok]]
     att = "att_Wv" in params
     mem = not att and params["mu_W"].shape[-1] > 2  # trained with delayed-angle features
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)

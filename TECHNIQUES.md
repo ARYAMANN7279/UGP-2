@@ -29,7 +29,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | did not work for the noise part (45% worse on both seed sets) |
 | 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | queued |
 | 5 | Autoencoder coordinates | a small nonlinear compression instead of POD | queued |
-| 6 | Reservoir computing | a large fixed random memory with a linear readout; strong on small chaotic datasets | queued |
+| 6 | Reservoir computing | a large fixed random memory with a linear readout; strong on small chaotic datasets | **running (Stage 19)**, launched 24 Dec morning; one job, both folds and seed sets |
 | 7 | Delay embedding (Takens / HAVOK) | build the state from several past frames | queued |
 | 8 | Gaussian process residual | learn the model's leftover error as a function of the kinematics | queued |
 | 9 | Phase-amplitude coordinates | forecast shedding phase and strength separately | queued |

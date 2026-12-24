@@ -909,3 +909,42 @@ change the submission. Kept as a candidate if a later technique is stacked on to
 be this combination only if it is pre-registered as such.
 Guard (main test, seeds fired of 5): seeds 2025-29 a30_f0p05 @170 4, @230 1; seeds 2030-34 a30_f0p05 @230 1. About as often as the spectral model
 (3+1 and 1); no non-finite seed anywhere.
+
+## Stage 19: reservoir computing (technique #6; pre-registered 2026-12-24, before running)
+
+Why. Every model so far is the same kind: a small learned ODE on 30 POD modes, trained by gradient descent through long rollouts
+(about 6.5 h per fold). Reservoir computing (an echo state network) is a different family that is known to be strong on small,
+chaotic datasets: a large fixed random recurrent network is driven by the inputs, and only a linear read-out is fitted, in
+closed form. Feeding the kinematics in as an extra input channel lets one reservoir follow a changing parameter, which is what
+our low-frequency cases need (published "parameter-aware" reservoirs track and extrapolate a slowly varying parameter).
+It also trains in minutes, so the answer comes the same day.
+
+Model (`src/c22/esn.py`, config `esn_r30`). Same 30 POD modes and scaling as the current model. Input each step: the POD state
+and the two kinematic features; 1000-node tanh reservoir with leak; read-out = ridge regression from [reservoir, input, 1] to
+the change of the POD state, fitted with small noise on the fed-back state (so the read-out learns to pull back toward the
+data). Forecast: read the 70-frame hindcast into the reservoir, then 130 steps in closed loop with the known future kinematics.
+No per-case fine-tuning, so the plain, adapted and guarded arms are the same forecast; a seed whose forecast is non-finite
+leaves the ensemble (logged). 5 seeds = 5 random reservoirs, averaged.
+
+Settings are chosen without touching any held-out case: inside each fold's training set the low-frequency training cases
+(f < 0.15; a25 for `lowfreq_a30`, a30 for `lowfreq_a25`) are set aside, the read-out is fitted on the other 12 cases, and the
+setting with the lowest seed-ensemble error on those cases' windows (100/130/170/230) wins, over
+spectral radius {0.5, 0.9, 1.1} x leak {0.2, 0.6, 1.0} x input scale {0.5, 1.5} x noise {0, 0.02} x ridge {1e-5, 1e-3, 1e-1}
+(108 settings; any blow-up disqualifies a setting). Then it is refitted on all 14 training cases.
+Local tiny check (5 medium-frequency cases, none in today's folds, 200-node reservoir): fits, forecasts finite, 0.4 s.
+
+Job `ugp2-c22-s19-esn`: both folds, both seed sets, in one CPU job (expected well under an hour).
+
+Rule (same as Stage 18; the reference is the v4 spectral model, guarded arm):
+1. Main test win: `lowfreq_a30` seeds 2025-29 < 0.1879 and seeds 2030-34 < 0.2343, and their mean <= 0.190.
+2. Confirmation, counted only if (1) holds: `lowfreq_a25` below 0.0892 and 0.0792.
+3. If both hold: a v5 candidate with `config_low` = `esn_r30`, built as in Stage 17 (main model reused) and checked with (a)-(d);
+   v4 kept under `results/driver/v4_spec_low/`. Otherwise record and change nothing.
+
+Prediction. A win is unlikely, about one in twelve: the current model has a physics-shaped structure (energy-conserving
+advection, bounded dissipation) and per-case fine-tuning, and reservoirs tend to drift or lose amplitude in long closed loops when
+the parameter leaves the training range. My central guess is 0.25-0.40 on the main test (worse than the spectral model), with
+f0p05 worse than f0p1. A result near the spectral model would still be worth a follow-up: the "hybrid" reservoir of Pathak et al.
+(2018), which feeds the physics-shaped model's own prediction into the reservoir.
+Rule 6 check before launch: with the new code, the driver rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016;
+largest difference 4.3e-5 at a28_f0p6, identical to Stage 17). Guard unit test passes.
