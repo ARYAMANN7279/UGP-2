@@ -968,3 +968,19 @@ radius 0.5-0.9; inner error 0.34-0.48. Forecasts lose amplitude (final amplitude
 averaging the 5 reservoirs does most of the work. Reading: with only 14 training runs, a fixed random reservoir plus a linear
 read-out cannot learn the change of shedding with angle as well as the physics-shaped ODE fitted through long rollouts.
 The hybrid version (Pathak et al. 2018) is not worth trying on this evidence: the reservoir would need to add to a model that is already much better than it.
+
+## Regime analysis: lock-in, period doubling and the torus fit (2026-12-24, exploratory, no submission change)
+
+Question. Where does the wake lock to the pitching, and does a model-free fit to the 70 given frames beat the trained model anywhere?
+
+1. Lock-in map (training data, frames 200-799, top 10 POD modes of each case, share of spectral energy at harmonics of f_P):
+   - a25: 100% at every f except f=0.5 (99.7%; the rest at f/2). No natural shedding below the bifurcation: the wake only follows the forcing.
+   - a30: 100% at f=0.05, 0.2, 0.25, 0.3; only 54% at f=0.1, 33% at 0.35, 17% at 0.4, 8% at 0.5. The non-harmonic energy sits at f_s ~0.23 (natural shedding) at 0.1/0.35/0.4, and at exactly f/2 = 0.25 at f=0.5 (period doubling, 1:2 lock-in).
+2. v4 held-out error on lowfreq_a30 (stage14 forecasts): 50-65% of error energy below f=0.18 (forced time scale), 25-35% in the shedding band 0.18-0.29. The free shedding mode is not the main error source.
+3. Torus fit (harmonics of f_P plus a scanned second frequency, ridge, top 12 POD modes of the hindcast; scripts/regime/torus_fit.py), 11 windows per case:
+   - a30_f0p5: 0.000 (fs = 0.250 = f/2) vs 0.96 for the f_P-only harmonic fit.
+   - a30_f0p35: 0.118, a30_f0p4: 0.102 (fs ~0.23); the trained model's held-out errors on comparable folds are ~0.01, so no win.
+   - a30_f0p1: 1.18 (fails; 0.7 pitch cycles in the hindcast).
+4. Blind hindcasts, self-check with period n/f_P, n=1..4 (scripts/regime/subharmonic_check.py): clean period doubling only at a30_f0p5 (already replayed exactly by the analog source). The model-sourced a28 cases (f0p25 0.20, f0p45 0.048 at 2/f, f0p6 0.78) and a30_f0p6 (0.72) are not periodic at any n, consistent with slow transients near the Hopf point at alpha0 ~28 deg.
+
+Verdict: no change to v4. Finding for the paper: a regime map (forced-only at 25 deg; 1:1, 1:2 and quasi-periodic regimes at 30 deg) that places each blind case, and shows that the cases left to the model are the ones with no exact periodic structure.

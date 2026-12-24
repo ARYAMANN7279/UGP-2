@@ -80,3 +80,8 @@ the same method can look fine or fail on identical data. For the paper: report r
 - Submission candidate: `results/driver/Challenge2_2_test_LPVGalerkin.h5`, v4 (16 periodic, 4 replay, 11 model; the two unseen slow cases use the spectral-loss model).
   It passes the format check and has not been sent; the code is in the organisers' driver + utilities layout.
 - Results due 1 February 2027; paper deadline 1 June 2027 (AIAA Journal virtual collection).
+
+
+## Regime map (24 Dec 2026)
+
+Below the bifurcation (alpha0 = 25 deg) the wake is fully locked to the pitching at every training frequency. At 30 deg a natural shedding mode at f_s ~0.23 appears: it locks 1:1 for f = 0.2-0.3, locks 1:2 (period doubling) at f = 0.5, and coexists quasi-periodically at f = 0.1, 0.35 and 0.4 (harmonic energy share 54%, 33%, 17%). A fit allowing period n/f_P forecasts the period-doubled case exactly from the 70 given frames, where the standard f_P harmonic fit fails (NMSE 0.000 vs 0.96). None of the blind cases left to the learned model shows such structure, which places them in the transient regime near the Hopf point. Details: EXPERIMENTS.md, 'Regime analysis'.
