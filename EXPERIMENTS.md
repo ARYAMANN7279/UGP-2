@@ -1020,3 +1020,6 @@ Caveat recorded now: no training data exist near 28 deg, so the self-check (30 s
 130-step guarded forecast; the frequency folds test only that the input does no harm.
 Prediction: about a one-in-four chance of passing both. The bifurcation is real, but with only two angles the model
 can learn any interpolation, not necessarily the right one.
+Rule 6 check (done after launch, on 24 Dec 22:10 IST, because it was not recorded before): with the Stage 20 code the driver
+rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at
+a28_f0p6, as in Stages 17-19; every other case below 1e-11). Old models take the old path (2 inputs = no memory, no alpha0).

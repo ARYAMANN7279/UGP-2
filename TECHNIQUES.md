@@ -39,6 +39,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 13 | Scheduled noise / pushforward | train the model on its own slightly wrong outputs | skipped: training already backpropagates through the full rollout, so the model already learns from its own outputs |
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
+| 17 | Mean angle as a bifurcation parameter (Stage 20) | tell the model the case's mean angle, so it can place 28 deg between the no-shedding 25 deg flow and the shedding 30 deg flow | running: 5 Kaggle jobs (`ugp2-c22-s20-low30`, `-low25`, `-interp`, `-f0p4`, `-full`), launched 24 Dec 20:25 IST, due about 03:00-04:00 IST on 25 Dec |
 | 16 | Combine the winners | amalgamate whatever was confirmed above | Stage 18, spectral loss + slow curriculum: **did not win**. Main test 0.1912 / 0.2127 vs v4's 0.1879 / 0.2343 (mean -4%, bar -10%); also -5% / -5% on `lowfreq_a25`. A small gain on 3 of 4 runs, not enough to change the submission |
 
 New ideas from papers can be inserted anywhere. Techniques that need outside data or our own simulations of the test
@@ -71,3 +72,8 @@ conditions are **not** allowed without asking the organisers first.
   Submission v4 unchanged. No new technique launched in this session; the 24 Dec slot is still free for the 21:30 scheduled run.
 - **24 Dec 2026 (morning, Aryamann asked to start the day's technique early):** #6 reservoir computing (Stage 19) launched 07:02, scored 07:56: no win, 32-83% worse than v4 on the main test.
   The 24 Dec slot is used; the 21:30 scheduled run should only check, and start the next technique on 25 Dec.
+- **24 Dec 2026, scheduled run (22:03 IST):** nothing finished. The five Stage 20 jobs (#17, mean angle as an input; launched 20:25 IST in an interactive session)
+  are all running, none errored; results due about 03:00-04:00 IST on 25 Dec. Rule 6 rechecked with the Stage 20 code (not recorded before that launch):
+  the driver rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at a28_f0p6,
+  below 1e-11 elsewhere). No new technique: the 24 Dec slot was used by #6 and #17. The 25 Dec run scores Stage 20 first; if it passes both safety
+  and benefit, its pre-registered seeds 2030-34 confirmation takes the 25 Dec slot.
