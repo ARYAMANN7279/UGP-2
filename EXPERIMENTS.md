@@ -984,3 +984,39 @@ Question. Where does the wake lock to the pitching, and does a model-free fit to
 4. Blind hindcasts, self-check with period n/f_P, n=1..4 (scripts/regime/subharmonic_check.py): clean period doubling only at a30_f0p5 (already replayed exactly by the analog source). The model-sourced a28 cases (f0p25 0.20, f0p45 0.048 at 2/f, f0p6 0.78) and a30_f0p6 (0.72) are not periodic at any n, consistent with slow transients near the Hopf point at alpha0 ~28 deg.
 
 Verdict: no change to v4. Finding for the paper: a regime map (forced-only at 25 deg; 1:1, 1:2 and quasi-periodic regimes at 30 deg) that places each blind case, and shows that the cases left to the model are the ones with no exact periodic structure.
+
+## Stage 20: the mean angle as a bifurcation parameter (pre-registered 2026-12-24, before running)
+
+Why. The regime analysis (above) shows a Hopf bifurcation between 25 deg (no natural shedding) and 30 deg (natural
+shedding at f_s ~0.23). The model sees only the instantaneous angle and rate, so it cannot tell a 25 deg flow from a
+30 deg flow at the same instantaneous angle, and must guess across the bifurcation at 28 deg. The six a28 blind cases
+are 6 of 31 test cases. A self-check on the blind inputs themselves (scripts/bifurcation_selfcheck.py: frames 0-39
+given, frames 40-69 forecast with the plain arm, NMSE vs the training mean) gives, for v4's main model,
+0.001-0.004 on seen conditions but 0.0275 mean over the seven a28 cases (a28_f0p25 0.108, a28_f0p6 0.040);
+v4's low-frequency model: a28 mean 0.0253. Saved in results/stage20/selfcheck_v4_*.json.
+
+Arm. `galerkin_r30_a0_dense` = galerkin_r30_dense plus one constant input (alpha0 - 27.5) / 2.5 (-1 at 25, +1 at 30,
++0.2 at 28). It enters the growth-rate term mu, the dissipation and the skew operator linearly, so the linear growth
+rate of each POD mode varies linearly with alpha0 and the cubic term saturates it: the Hopf normal form, with the
+crossing point learned. Seeds 2025-29 (default). Nothing else changes. Old models are unchanged (feature detected
+from the trained weights: 3 inputs = alpha0).
+
+Jobs (Kaggle, about 6-7 h each):
+1. s20-low30: lowfreq_a30, guarded. Reference galerkin_r30_dense, same seeds: 0.2644.
+2. s20-low25: lowfreq_a25, guarded. Reference: 0.1001.
+3. s20-interp: freq_interp, guarded. Reference (rule 4): 0.0086.
+4. s20-f0p4: freq_f0p4, guarded. Reference (rule 4): 0.0074.
+5. s20-full: train on all training data, run the self-check, save the model.
+
+Rule (all must hold to proceed):
+- Safety: job 1 <= 0.2644, job 2 <= 0.1001, job 3 <= 0.0086, job 4 <= 0.0074, all finite.
+- Benefit: job 5 a28 mean self-check <= 0.0248 (10% below 0.0275), and no single a28 case more than 25% above
+  its v4-main value.
+If both hold: confirm on seeds 2030-34 (full-data model, same self-check, same bar) before building v5, which would
+use the alpha0 model for the model-sourced a28 cases (f0p25, f0p35, f0p45, f0p6) only. The low-frequency a28 cases
+keep the spectral model unless a spectral+alpha0 model passes the same checks separately.
+If only safety holds: record, no change. If safety fails: drop.
+Caveat recorded now: no training data exist near 28 deg, so the self-check (30 steps, plain arm) is a proxy for the
+130-step guarded forecast; the frequency folds test only that the input does no harm.
+Prediction: about a one-in-four chance of passing both. The bifurcation is real, but with only two angles the model
+can learn any interpolation, not necessarily the right one.

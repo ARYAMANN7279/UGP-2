@@ -35,6 +35,7 @@ CONFIGS = {
     "galerkin_r30_noise_dense": dict(r=30, quad=True, stride=4, epochs=300, noise=0.05),
     "galerkin_r30_curric_dense": dict(r=30, quad=True, stride=4, epochs=300, ramp=0.8),
     "galerkin_r30_spec_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1),
+    "galerkin_r30_a0_dense": dict(r=30, quad=True, stride=4, epochs=300, alpha0=True),  # Stage 20
     # Stage 18: the two ideas that beat the current model on both main-test seed sets, together.
     "galerkin_r30_speccurric_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1, ramp=0.8),
     # Stage 19: reservoir computing on the same 30 POD modes (src/c22/esn.py); no gradient training, no adaptation.
@@ -56,11 +57,13 @@ def delayed_alpha(case, t0: int, t1: int, tau: float) -> np.ndarray:
     return a0 + x * np.cos(w * tau) - xd / w * np.sin(w * tau)
 
 
-def phi_of(case, t0: int, t1: int, memory: bool = False) -> np.ndarray:
+def phi_of(case, t0: int, t1: int, memory: bool = False, alpha0: bool = False) -> np.ndarray:
     phi = build_kinematic_features(case.alpha[t0:t1], case.alphadot[t0:t1], include_quadratic=False)
     if memory:  # Stage 8: add the delayed angle, on the same normalisation as alpha
         lagged = [(delayed_alpha(case, t0, t1, tau) - 27.5) / 5.0 for tau in MEMORY_LAGS]
         phi = np.column_stack([phi, *lagged])
+    if alpha0:  # Stage 20: the mean angle as a bifurcation parameter (-1 at 25 deg, +1 at 30 deg)
+        phi = np.column_stack([phi, np.full(len(phi), (case.alpha0 - 27.5) / 2.5)])
     return phi.astype(np.float32)
 
 
@@ -81,7 +84,7 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
     att = cfg.get("att", False)
     for c, z in zip(train_list, zs):
         z = (z / scale).astype(np.float32)
-        ph = phi_of(c, 0, len(z), cfg.get("memory", False))
+        ph = phi_of(c, 0, len(z), cfg.get("memory", False), cfg.get("alpha0", False))
         for s in range(jax_lpv.HIST_LEN - 1 if att else 0, len(z) - HORIZON, cfg["stride"]):
             if att:
                 h = slice(s - jax_lpv.HIST_LEN + 1, s + 1)
@@ -116,15 +119,17 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
             raise ValueError(f"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}")
         return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z[ok]]
     att = "att_Wv" in params
-    mem = not att and params["mu_W"].shape[-1] > 2  # trained with delayed-angle features
+    n_phi = params["mu_W"].shape[-1]
+    mem = not att and n_phi == 2 + len(MEMORY_LAGS)  # trained with delayed-angle features
+    a0 = not att and n_phi == 3  # Stage 20: trained with the mean angle as an input
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)
-    phi = phi_of(case, start + 69, start + 200, mem)[None]
+    phi = phi_of(case, start + 69, start + 200, mem, a0)[None]
     hist = None
     if att:
         hist = jnp.asarray(np.column_stack([z_h, phi_of(case, start, start + 70), np.ones(70)])[None].astype(np.float32))
     if adapt in ("guarded", "mixed"):
         roll = lambda p: np.asarray(jax_lpv.predict(p, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt, hist=hist))[:, 0]
-        z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem), dt=dt))
+        z_ad = roll(jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem, a0), dt=dt))
         z, fired = guarded(z_h, roll(params), z_ad)
         ok = finite_seeds(z)
         GUARD_LOG.append((f"{case.alpha_name}_{case.freq_name}", start, fired.tolist(), (~ok).tolist()))
@@ -137,9 +142,9 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
             z = np.concatenate([z_p[finite_seeds(z_p)], z])
         return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
     if adapt in jax_lpv.SUBSET_ARMS:
-        params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70, mem), adapt, dt=dt)
+        params = jax_lpv.adapt_subset(params, z_h, phi_of(case, start, start + 70, mem, a0), adapt, dt=dt)
     elif adapt:
-        params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem), dt=dt)
+        params = jax_lpv.adapt(params, z_h, phi_of(case, start, start + 70, mem, a0), dt=dt)
     z = np.asarray(jax_lpv.predict(params, jnp.asarray(z_h[-1:]), jnp.asarray(phi), dt=dt, hist=hist))[:, 0]
     return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z]
 
