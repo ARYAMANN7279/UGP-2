@@ -177,7 +177,9 @@ def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, 
             if got is not None and got[2] > recipe["analog_max_hindcast_nmse"]:
                 got = None
         arm = arm_for(k, case.freq, train, recipe)
-        low = low_model is not None and k not in train and case.freq < recipe["low_f_below"]
+        # The second model also serves unseen frequencies above the training range when the recipe says so (v5).
+        low = low_model is not None and k not in train and (
+            case.freq < recipe["low_f_below"] or case.freq > recipe.get("high_f_above", float("inf")))
         model_args = low_model if low else (params, basis, scale)
         per_seed = forecast(*model_args, case, 0, dt, adapt=_adapt_flag(arm))
         model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))

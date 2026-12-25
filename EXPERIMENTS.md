@@ -1039,3 +1039,29 @@ and a30_f0p6 blew up (13.4 vs 0.033). Reading: with an explicit alpha0 input and
 learns separate dynamics per angle instead of sharing one across angles; the angle-blind model's sharing is what
 lets it interpolate in frequency and across the bifurcation. Finding for the paper: an explicit bifurcation
 parameter fitted on two sides of a Hopf point generalises worse than angle-blind shared dynamics. v4 unchanged.
+
+## Stage 21: spectral model for unseen frequencies above the training range (registered 2026-12-25, before building v5)
+
+Honest status: this rule is chosen after seeing its evidence, so it is weaker than a pre-registered win.
+Evidence, from two independent sources:
+1. Stage 15 (pre-registered there as the extrapolation fold, f0p5 held out): spectral 0.0187 vs 0.0253 on
+   seeds 2025-29, and 0.0224 vs 16.96 (blow-up cured) on seeds 2030-34.
+2. The 28-deg self-check on the blind inputs (Stage 20 screen): a28_f0p6 0.0345 vs 0.0403 (-14%),
+   a30_f0p6 0.0258 vs 0.0329 (-22%). Same screen: seeds 2030-34 main model blows up at a30_f0p6 (18.6),
+   so adding seeds there is ruled out.
+Change: recipe_v5.json = recipe_v4.json + "high_f_above": 0.5, i.e. the spectral model (already trained, in
+results/driver/model.pkl "low") also forecasts unseen cases with f > 0.5 that the recipe leaves to the model:
+a28_f0p6 and a30_f0p6. Arm unchanged (guarded). Everything else must stay bit-identical.
+Checks for v5 (as for v4): format check passes, no non-finite values, in-sample check unchanged, only the two
+f0p6 model cases differ from v4, and their size ratio (forecast vs given frames) within 0.8-1.25
+(fast pitching, several cycles in the hindcast, so this check applies here). Adoption is the user's call.
+Pool screen recorded for completeness (a28 self-check mean): v4 main 0.0275, spectral 0.0253, seeds 2030-34
+0.0297, main+seeds 0.0277, main+spectral 0.0257, all 15 seeds 0.0263; none reaches the 10% bar.
+
+### Stage 21 outcome (2026-12-25): v5 built locally, all checks pass; adoption left to the user
+
+Built on the Mac from results/driver/model.pkl with recipe_v5.json (173 s). Format check passed, no non-finite
+values, in-sample check 0.0025 +- 0.0016 (unchanged). Against the local v4 rebuild, only a28/f0p6 and a30/f0p6
+ux/uy differ; everything else bit-identical. Size ratios 0.974 (a28_f0p6) and 1.000 (a30_f0p6), inside 0.8-1.25.
+The change is small: 0.2% and 0.4% of each forecast's fluctuation energy (the guard and per-case adaptation damp
+the difference that the 30-step plain self-check shows). Files: results/driver_v5/.
