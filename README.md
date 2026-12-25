@@ -42,10 +42,11 @@ Where the response repeats with the pitching, continuing the given frames at the
 (`src/c22/periodic.py`, no training) is far more accurate (about 3e-6). The blind forecasts use it for 16 cases,
 replay of a training run for 4 and the model for 11.
 
-**Submission candidate:** `results/driver/Challenge2_2_test_LPVGalerkin.h5` (driver run v4, Kaggle `ugp2-c22-driver-v4`, adopted 23 Dec;
-passes the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. v4 differs from v3 only in `a28_f0p05` and `a28_f0p1`,
-which now use a second model trained with a phase-free spectral loss (Stages 14-17 in `EXPERIMENTS.md`). Earlier files are kept in
-`results/driver/v3_5seed/` and `results/driver/v1_galerkin_r30/`.
+**Submission candidate:** `results/driver/Challenge2_2_test_LPVGalerkin.h5` (driver run v5, built from the saved v4 models with
+`recipe_v5.json`, adopted 25 Dec; passes the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. v5 differs from v4 only
+in `a28_f0p6` and `a30_f0p6` (unseen frequencies above the training range), which now also use the spectral-loss model (Stage 21 in
+`EXPERIMENTS.md`); v4 differs from v3 only in `a28_f0p05` and `a28_f0p1` (Stages 14-17). Earlier files are kept in
+`results/driver/v4_spec_low/`, `results/driver/v3_5seed/` and `results/driver/v1_galerkin_r30/`.
 
 Since 17 Dec, ten techniques were tried on the slow `a28` cases (see `TECHNIQUES.md`). Only the spectral loss passed its pre-registered
 rules, and only for unseen slow pitching (f < 0.15): it is 8-26% worse at medium frequencies, so the main model is unchanged.
@@ -59,7 +60,7 @@ The challenge requires the code in a "driver + utilities" layout like the organi
 
 - [`challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py`](challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py) runs their five steps: read data, train, in-sample check, forecast, write and check the results file.
 - [`utils/`](challenge_2_2/LPVGalerkin/utils/__init__.py) exposes the method's code from `src/c22`.
-- [`recipe.json`](challenge_2_2/LPVGalerkin/recipe.json) holds the per-case choices fixed by the validation rules in `EXPERIMENTS.md` (v4; `recipe_v3.json` reproduces v3).
+- [`recipe.json`](challenge_2_2/LPVGalerkin/recipe.json) holds the per-case choices fixed by the validation rules in `EXPERIMENTS.md` (v5; `recipe_v4.json` and `recipe_v3.json` reproduce the earlier files).
 
 ```bash
 cd challenge_2_2/LPVGalerkin && python Challenge2_2_LPVGalerkin.py --data-dir ../data --test-input ../data_fixed/Challenge2_2_test_input.h5

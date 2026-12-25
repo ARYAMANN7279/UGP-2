@@ -1065,3 +1065,5 @@ values, in-sample check 0.0025 +- 0.0016 (unchanged). Against the local v4 rebui
 ux/uy differ; everything else bit-identical. Size ratios 0.974 (a28_f0p6) and 1.000 (a30_f0p6), inside 0.8-1.25.
 The change is small: 0.2% and 0.4% of each forecast's fluctuation energy (the guard and per-case adaptation damp
 the difference that the 30-step plain self-check shows). Files: results/driver_v5/.
+
+Decision (2026-12-25): the user asked for the overall best file; v5 adopted. v4 kept in results/driver/v4_spec_low/; recipe.json is now recipe_v5.json.
