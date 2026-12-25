@@ -1023,3 +1023,19 @@ can learn any interpolation, not necessarily the right one.
 Rule 6 check (done after launch, on 24 Dec 22:10 IST, because it was not recorded before): with the Stage 20 code the driver
 rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at
 a28_f0p6, as in Stages 17-19; every other case below 1e-11). Old models take the old path (2 inputs = no memory, no alpha0).
+
+### Stage 20 outcome (2026-12-25): no win, dropped
+
+| Check | galerkin_r30_a0_dense | Reference | Verdict |
+| --- | --- | --- | --- |
+| lowfreq_a30 (guarded) | 0.6934 | 0.2644 | fail |
+| lowfreq_a25 (guarded) | 0.6765 | 0.1001 | fail |
+| freq_interp | 0.0088 | 0.0086 | fail |
+| freq_f0p4 | 0.0117 | 0.0074 | fail |
+| a28 self-check mean | 0.0582 | 0.0275 (bar 0.0248) | fail; all 7 a28 cases >25% worse |
+
+Seen conditions in the self-check are unchanged (e.g. a30_f0p25 0.0008 both), but every unseen condition got worse,
+and a30_f0p6 blew up (13.4 vs 0.033). Reading: with an explicit alpha0 input and only two anchor angles, the model
+learns separate dynamics per angle instead of sharing one across angles; the angle-blind model's sharing is what
+lets it interpolate in frequency and across the bifurcation. Finding for the paper: an explicit bifurcation
+parameter fitted on two sides of a Hopf point generalises worse than angle-blind shared dynamics. v4 unchanged.
