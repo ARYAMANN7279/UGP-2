@@ -77,7 +77,7 @@ the same method can look fine or fail on identical data. For the paper: report r
 
 ## Status
 
-- Submission candidate: `results/driver/Challenge2_2_test_LPVGalerkin.h5`, v4 (16 periodic, 4 replay, 11 model; the two unseen slow cases use the spectral-loss model).
+- Submission candidate: `results/submission/Challenge2_2_test_LPVGalerkin.h5`, v4 (16 periodic, 4 replay, 11 model; the two unseen slow cases use the spectral-loss model).
   It passes the format check and has not been sent; the code is in the organisers' driver + utilities layout.
 - Results due 1 February 2027; paper deadline 1 June 2027 (AIAA Journal virtual collection).
 

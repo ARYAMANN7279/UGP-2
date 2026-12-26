@@ -15,7 +15,7 @@ The last week before the 1 February deadline is kept for the submission itself.
    *A model meant only for the low-frequency path (unseen, f < 0.15) is never used on those two tests; it is confirmed instead on
    `lowfreq_a25` at both seed sets (spectral model there: 0.0892 and 0.0792), as in Stage 16.*
 5. Record failures too. "Tried it, didn't work, here is why" goes in the paper.
-6. Every change must leave the existing submission reproducible from `results/driver/model.pkl`.
+6. Every change must leave the existing submission reproducible from `results/submission/model.pkl`.
 
 ## Board
 
@@ -62,10 +62,10 @@ conditions are **not** allowed without asking the organisers first.
 - **22 Dec 2026 (afternoon):** Stage 15: spectral loss fails the medium-frequency checks but removes the seeds 2030-34 blow-up. Stage 16 launched: low-frequency-only use, fresh fold `lowfreq_a25`.
 - **23 Dec 2026:** Stage 16 confirms the spectral model for unseen low frequency (fresh fold `lowfreq_a25`, both seed sets). Building submission v4 (Stage 17).
 - **22 Dec 2026, scheduled run (ran into 23 Dec 05:40 because the Mac slept):** Stage 16 had already been scored and Stage 17 (`ugp2-c22-driver-v4`) launched by the interactive session,
-  so nothing was launched here. Checked: v3 still reproduces from `results/driver/model.pkl`; flagged in EXPERIMENTS.md that Stage 17 check (d) fails v3 itself at a28_f0p05.
+  so nothing was launched here. Checked: v3 still reproduces from `results/submission/model.pkl`; flagged in EXPERIMENTS.md that Stage 17 check (d) fails v3 itself at a28_f0p05.
   No new technique: the 22 Dec slot was used by #11.
-- **23 Dec 2026:** submission v4 adopted (user's decision after check (d) proved mis-specified for slow pitching; see Stage 17). v3 kept in `results/driver/v3_5seed/`.
-- **23 Dec 2026, scheduled run (21:35 IST):** nothing was running, so nothing to score. v4 rebuilds from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016, file equal to the saved one).
+- **23 Dec 2026:** submission v4 adopted (user's decision after check (d) proved mis-specified for slow pitching; see Stage 17). v3 kept in `results/submission/previous/v3_5seed/`.
+- **23 Dec 2026, scheduled run (21:35 IST):** nothing was running, so nothing to score. v4 rebuilds from `results/submission/model.pkl` (in-sample 0.0025 ± 0.0016, file equal to the saved one).
   Today's slot: #16, first combination, spectral loss + slow curriculum (Stage 18). Four CPU jobs launched at 21:41 IST (`ugp2-c22-s18-sc`, `-seeds`, `-a25`, `-a25-seeds`), about 6.5 h each,
   so results are due about 04:30 IST on 24 Dec. Main-test reference updated to the v4 spectral model (0.1879 / 0.2343, bar 0.190) before any result.
 - **24 Dec 2026 (04:30 IST, on Aryamann's "continue"):** Stage 18 scored: no win (seeds 2025-29 0.1912 vs 0.1879, mean 0.2020 vs bar 0.190), though better on 3 of 4 runs by 5-9%.
@@ -74,6 +74,6 @@ conditions are **not** allowed without asking the organisers first.
   The 24 Dec slot is used; the 21:30 scheduled run should only check, and start the next technique on 25 Dec.
 - **24 Dec 2026, scheduled run (22:03 IST):** nothing finished. The five Stage 20 jobs (#17, mean angle as an input; launched 20:25 IST in an interactive session)
   are all running, none errored; results due about 03:00-04:00 IST on 25 Dec. Rule 6 rechecked with the Stage 20 code (not recorded before that launch):
-  the driver rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at a28_f0p6,
+  the driver rebuilds v4 from `results/submission/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at a28_f0p6,
   below 1e-11 elsewhere). No new technique: the 24 Dec slot was used by #6 and #17. The 25 Dec run scores Stage 20 first; if it passes both safety
   and benefit, its pre-registered seeds 2030-34 confirmation takes the 25 Dec slot.

@@ -11,7 +11,7 @@ Start with `git pull origin c22-stage3`.
 
 - Never email anyone, never submit anything to the challenge.
 - Never touch branch `main`. Never force-push.
-- Never edit anything in `results/driver/` or `results/driver_v5/`, or any `recipe*.json` in `challenge_2_2/LPVGalerkin/`: they are our submission.
+- Never edit anything in `results/submission/` or `results/submission/`, or any `recipe*.json` in `challenge_2_2/LPVGalerkin/`: they are our submission.
 - Never touch Kaggle jobs whose name starts with `ae646`. Never cancel any running job. Never use another Kaggle account.
 - Never install or upgrade anything (ignore the "outdated kaggle version" warning).
 - Never edit a file this handoff does not name.
@@ -61,10 +61,10 @@ cfg=dict(P.CONFIGS['galerkin_r30_speclong_dense'],epochs=2,stride=40)
 p,b,s=P.train_config(cfg,cases,300,pod,0.1,seeds=[0,1])
 out=P.forecast(p,b,s,cases[0],0,0.1,adapt='guarded')
 print('NEW MODEL OK' if np.isfinite(out[0][0]).all() else 'NEW MODEL BROKEN')
-m=pickle.load(open('results/driver/model.pkl','rb'))
-te=load_cases_h5('challenge_2_2/data_fixed/Challenge2_2_test_input.h5')
+m=pickle.load(open('results/submission/model.pkl','rb'))
+te=load_cases_h5('challenge_2_2/data/Challenge2_2_test_input.h5')
 ps=P.forecast(*m['low'],te[('a28','f0p05')],0,0.1,adapt='guarded')
-ux=np.mean([q[0] for q in ps],0); sub=h5py.File('results/driver/Challenge2_2_test_LPVGalerkin.h5')['a28/f0p05/ux'][()]
+ux=np.mean([q[0] for q in ps],0); sub=h5py.File('results/submission/Challenge2_2_test_LPVGalerkin.h5')['a28/f0p05/ux'][()]
 print('SUBMISSION UNCHANGED' if np.abs(ux-sub).max()/np.abs(sub).max()<1e-5 else 'SUBMISSION BROKEN')
 EOF
 ```
@@ -132,7 +132,7 @@ Predictions. (P1) beats the spectral model on both main-test seed sets: about on
 in six. Central guess: two-set mean about 0.20, any gain coming mostly at f0p05. Risks recorded now: stride 5 means about 25% fewer
 optimiser steps; gradients through 100-step rollouts of a shedding flow are noisier; seeds 2030-34 at f0p05 were the spectral
 model's unstable spot (0.270).
-Rule 6 check before launch: a 2-epoch fit of the new config is finite, and the v5 low-frequency model in results/driver/model.pkl
+Rule 6 check before launch: a 2-epoch fit of the new config is finite, and the v5 low-frequency model in results/submission/model.pkl
 still reproduces the submitted a28_f0p05 forecast (relative difference below 1e-5).
 ```
 

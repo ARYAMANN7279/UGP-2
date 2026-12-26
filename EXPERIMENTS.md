@@ -1,6 +1,6 @@
 # UGP-2 Experiment Log & Pre-Registered Hypotheses (Challenge 2.2)
 
-Following UGP-1 protocol rules (`UGP1_CONTEXT.md` §4): predictions are written and committed **before** running each Kaggle stage; all results use regime-disjoint splits, decoupled amplitude/phase diagnostics alongside Challenge 2.2 NMSE, and $\ge 3$ seeds for stochastic models.
+Following UGP-1 protocol rules (`docs/UGP1_CONTEXT.md` §4): predictions are written and committed **before** running each Kaggle stage; all results use regime-disjoint splits, decoupled amplitude/phase diagnostics alongside Challenge 2.2 NMSE, and $\ge 3$ seeds for stochastic models.
 
 ---
 
@@ -199,7 +199,7 @@ The real finding: with `a30` at `f <= 0.1` held out, the model is poor either wa
 
 ### Corrected test input (2026-12-15)
 
-The organisers fixed `alphadot` for `f0p23` and `f0p27` at `a25` and `a30` in `Challenge2_2_test_input.h5` (our copy had the old file). Compared on Kaggle (`results/stage3/test_input_fix_report.json`) against the corrected file from their Drive folder (kept locally in `challenge_2_2/data_fixed/`, gitignored; also the private Kaggle dataset `ugp2-c22-test-input-fixed`): only `alphadot` of exactly those four cases differs. Hindcast frames, angle and plate coordinates are identical in all 31 cases, and in the corrected file the pitch rate matches the derivative of the angle to 2.6 % or better.
+The organisers fixed `alphadot` for `f0p23` and `f0p27` at `a25` and `a30` in `Challenge2_2_test_input.h5` (our copy had the old file). Compared on Kaggle (`results/stage3/test_input_fix_report.json`) against the corrected file from their Drive folder (kept locally in `challenge_2_2/data/`, gitignored; also the private Kaggle dataset `ugp2-c22-test-input-fixed`): only `alphadot` of exactly those four cases differs. Hindcast frames, angle and plate coordinates are identical in all 31 cases, and in the corrected file the pitch rate matches the derivative of the angle to 2.6 % or better.
 
 Effect on our submission: none. The four affected forecasts come from the periodic baseline, which uses neither angle nor pitch rate, and no submitted forecast reads those four cases' pitch rate. Only the unsubmitted model forecasts for them, used for the disagreement and seed-spread diagnostics in `stage3_submission.json`, saw the faulty rate. The earlier note that the official DMD files differed from ours by NMSE 4.3-7.5 on these four cases is explained by the faulty input, not by DMD blowing up at resonance.
 
@@ -283,7 +283,7 @@ Compared with `results/stage3/Challenge2_2_test_LPVGalerkin.h5`, field by field:
 - 8 unseen model cases (`a28` except `f0p15`, `a30_f0p15`, `a30_f0p6`): relative difference <= 1.0e-6.
 - 3 seen model cases now use plain, as the seen-conditions rule says: `a30_f0p05` 1.2e-1, `a30_f0p1` 1.4e-1, `a30_f0p35` 5.9e-2 (uy).
 
-The check passed. The driver's file (`results/driver/`) is the current submission candidate.
+The check passed. The driver's file (`results/submission/`) is the current submission candidate.
 
 ## Stage 5: blow-up guard on adaptation (pre-registered 2026-12-16, before running)
 
@@ -359,8 +359,8 @@ Commit `20af276`, `galerkin_r30_dense` trained in 22,620 s; in-sample check mean
   and 1.9 (`a30_f0p05`) at f = 0.05, where the 70 given frames cover about a third of a pitching cycle and so understate the swing.
   The seen case `a30_f0p05` is unadapted and scored 0.0042 in the in-sample check, so a ratio near 2 is expected there; no sign of blow-up.
 
-Outputs: `results/driver/` (results file gitignored; `model.pkl` with the trained weights, `sources.json` with the guard log, run log).
-The v1 outputs are kept in `results/driver/v1_galerkin_r30/`.
+Outputs: `results/submission/` (results file gitignored; `model.pkl` with the trained weights, `sources.json` with the guard log, run log).
+The v1 outputs are kept in `results/submission/previous/v1_galerkin_r30/`.
 
 ## Stage 6: the a28 low-frequency cases (pre-registered 2026-12-17, before running)
 
@@ -389,7 +389,7 @@ Predictions:
 2. `mixed`'s worst window is no worse than `guarded`'s worst window.
 
 Adoption rule: if both hold, the blind unseen cases below f = 0.15 (`a28_f0p05`, `a28_f0p1`) switch to `mixed`
-(`arm_unseen_low`), applied with the saved weights (`--load-model results/driver/model.pkl`, no retraining). Otherwise
+(`arm_unseen_low`), applied with the saved weights (`--load-model results/submission/model.pkl`, no retraining). Otherwise
 nothing changes. Either way the per-window ensemble forecasts are saved (`*.preds.npz`) for later analysis.
 My prior: a small gain at best, since even the oracle rescaling recovers only about 10%.
 
@@ -439,7 +439,7 @@ passes. Applying W or anything with G' or L to the blind cases needs those model
 - **On the blind a28 cases' own given frames**, replay from the a25 run fits frames 35-69 at 0.072 (`f0p05`) and 0.104 (`f0p1`),
   replay from the a30 run at 0.513 and 1.119. At low frequency the alpha0 = 28 flow looks like the alpha0 = 25 one, i.e. on
   the a25 side of the bifurcation. Exploratory and outside the calibrated range, so it changes no rule; it is a finding to report.
-- The laptop now has JAX and reproduces two submitted forecasts from `results/driver/model.pkl` to 1.4e-7 relative, in seconds.
+- The laptop now has JAX and reproduces two submitted forecasts from `results/submission/model.pkl` to 1.4e-7 relative, in seconds.
 - Launched ahead of the Stage 7 result so a winning mixture can be applied without waiting: full-data training of
   `galerkin_r30_dense` with seeds 2030-2034 (`ugp2-c22-driver-seeds`) and of `linear_r30_dense` (`ugp2-c22-driver-linear`).
   Their only use is `model.pkl` for the mixture; they change no rule. The scorer (`scripts/stage7_score.py`) reproduces the
@@ -610,7 +610,7 @@ My prior is low: three of the last three ideas failed, and a gentler curriculum 
 ## Stage 12: a 10-seed ensemble (pre-registered 2026-12-21, before the confirmation runs)
 
 Idea. The submission averages 5 trained models (seeds 2025-29). Averaging 10 (adding seeds 2030-34, already trained on all the data in
-`results/driver_seeds/model.pkl`) reduces the variance from random initialisation. The challenge error is convex in the forecast, so the
+`results/submission/extra_models/seeds_2030-34/model.pkl`) reduces the variance from random initialisation. The challenge error is convex in the forecast, so the
 10-model error cannot exceed the average of the two 5-model errors. This is a variance fix, not a new model: expect a few percent, not a step.
 
 Exploratory result, seen before this rule was written (`scripts/ensemble10_check.py`, `lowfreq_a30`, guarded; reproduces 0.2644 and 0.2406 exactly):
@@ -626,13 +626,13 @@ Adopt the 10-seed ensemble for every model-sourced blind case if all hold:
 2. `freq_f0p4`: the 10-seed ensemble (average of the saved forecasts of `-a` and `-b`) <= 0.0074, the 5-seed number.
 3. `freq_extrap_f0p5`, seeds 2030-34 alone: every value finite and mean <= 1.5 x 0.0253 = 0.038 (no new uncaught blow-up).
 Applying it: concatenate the two parameter sets along the seed axis, rerun the driver's forecasting step from the saved weights,
-validate the file, and keep the current file in `results/driver/v3_5seed/`. If any item fails, nothing changes.
+validate the file, and keep the current file in `results/submission/previous/v3_5seed/`. If any item fails, nothing changes.
 
 ### Stage 12: 10-seed candidate built (2026-12-21, not adopted; waits for the confirmation runs)
 
-`results/driver_10seed/`: the two saved 5-seed parameter sets (identical POD basis, checked to 0.0) concatenated into one 10-seed model, run through the
+`results/driver_10seed/ (removed in the 26 Dec cleanup)`: the two saved 5-seed parameter sets (identical POD basis, checked to 0.0) concatenated into one 10-seed model, run through the
 driver with `--load-model` on the laptop (256 s). Format check passes; no non-finite values; in-sample check 0.0025 +- 0.0015.
-Against the current file (`results/driver/`): the 8 replay series are bit-identical, the 32 periodic series differ by at most 7.6e-14 (rounding), and the 22 model
+Against the current file (`results/submission/`): the 8 replay series are bit-identical, the 32 periodic series differ by at most 7.6e-14 (rounding), and the 22 model
 series differ by 1-6.5% of the fluctuation energy (largest: `a30_f0p6` 6.5%, `a28_f0p25` 5.2%).
 Guard: fired on `a28_f0p05` 9 of 10 seeds (4 of 5 before), `a25_f0p6` 1, `a30_f0p6` 1; no seed non-finite after the guard.
 The current file stays the submission candidate until the Stage 12 rule above is checked against `s12-f0p4-a`, `-b` and `s12-extrap-b`.
@@ -681,7 +681,7 @@ set and the frequency gap, not of the horizon schedule.
 
 Decision. If (1), (2) and (3) all hold, the curriculum is adopted for the final run: train `galerkin_r30_curric_dense` on all the data on Kaggle (about 7 h), validate the file
 as in Stage 5, and replace the submission only if it is no worse on the check against the training data and has no blow-up in the blind forecasts; the current file is
-kept under `results/driver/v3_5seed/`. If (3) fails but (1) and (2) hold, the curriculum is recorded as a possible small gain and nothing changes. If (1) or (2) fails, it is dropped.
+kept under `results/submission/previous/v3_5seed/`. If (3) fails but (1) and (2) hold, the curriculum is recorded as a possible small gain and nothing changes. If (1) or (2) fails, it is dropped.
 
 ### Stage 13 outcome (2026-12-22): curriculum dropped
 
@@ -735,7 +735,7 @@ Rule, unchanged from TECHNIQUES.md and Stage 14: (1) `freq_f0p4` <= 0.0074 and `
 far blows up there (current 16.96, curriculum 14.80); it only blocks if it is worse than 16.96.
 If (1) and (2) hold, the spectral loss is confirmed: train it on all data on Kaggle (driver pattern, new recipe), validate as in
 Stage 5 (format check, in-sample check, no blow-up on the blind forecasts), and only then replace the submission, keeping the
-current file under `results/driver/v3_5seed/`. If (1) or (2) fails, record it and change nothing.
+current file under `results/submission/previous/v3_5seed/`. If (1) or (2) fails, record it and change nothing.
 Prior: about even. The term is phase-free, so where the current model is already near-exact (f0p4, interp) it may add noise.
 
 ### Stage 15 outcome (2026-12-22): spectral loss not confirmed for general use; it does cure the blow-up
@@ -769,7 +769,7 @@ Jobs: `ugp2-c22-s16-base`, `-base-seeds` (current `galerkin_r30_dense`, seeds 20
 Rule. Confirmed if the spectral model's guarded mean is below the current model's on `lowfreq_a25` at **both** seed sets.
 Then: train `galerkin_r30_spec_dense` on all data as `config_low` (driver, new recipe; main model and every other case unchanged),
 validate (format check, in-sample check, a28_f0p05 / a28_f0p1 forecast size vs given frames), and only then replace the
-submission, keeping the current file under `results/driver/v3_5seed/`. Otherwise record it and change nothing.
+submission, keeping the current file under `results/submission/previous/v3_5seed/`. Otherwise record it and change nothing.
 Prior: a little better than even. a25 sits below the 28-degree bifurcation and a30 above it, so a25 is a real test of transfer.
 
 ### Stage 16 outcome (2026-12-23): confirmed on the fresh fold
@@ -788,7 +788,7 @@ low frequency on two folds, either side of the 28-degree bifurcation, at both se
 
 Recipe `challenge_2_2/LPVGalerkin/recipe_v4.json` = `recipe.json` + `"config_low": "galerkin_r30_spec_dense"`.
 In the blind test this changes only a28_f0p05 and a28_f0p1; every other case keeps its v3 source and forecast.
-Run: Kaggle job `ugp2-c22-driver-v4`, driver with `--recipe recipe_v4.json --load-model results/driver/model.pkl` (the v3 main
+Run: Kaggle job `ugp2-c22-driver-v4`, driver with `--recipe recipe_v4.json --load-model results/submission/model.pkl` (the v3 main
 model is reused; the driver now trains the missing low-frequency model on all data and saves both).
 
 Adopt v4 only if all hold: (a) the format check passes and every value is finite; (b) the in-sample check is unchanged from v3
@@ -796,20 +796,20 @@ Adopt v4 only if all hold: (a) the format check passes and every value is finite
 (d) for a28_f0p05 and a28_f0p1 the forecast fluctuation size against the 70 given frames is 0.8-1.25 times v3's own value for the same case
 (v3: 1.57 and 1.14, so the limits are 1.26-1.96 and 0.91-1.43; measured with `scripts/check_low_swap.py`, size columns). *Amended 2026-12-23 05:50 by Aryamann, while the v4 job was still running and before
 any v4 result was seen; the original wording, 0.8-1.25 times the given frames, would have rejected v3 itself at a28_f0p05 (see the note below).*
-If they hold, v3 moves to `results/driver/v3_5seed/` and v4 becomes `results/driver/`. Nothing is sent to the organisers.
+If they hold, v3 moves to `results/submission/previous/v3_5seed/` and v4 becomes `results/submission/`. Nothing is sent to the organisers.
 
 Note on check (d), added 2026-12-23 05:40 by the scheduled run, before any v4 result was seen (rule unchanged; decision for Aryamann):
 v3's own forecasts already fall outside 0.8-1.25 at f0p05. Fluctuation size against the 70 given frames (rms of each series minus its time mean),
-measured on the current `results/driver/` file: a28_f0p05 **1.57**, a28_f0p1 1.14, a30_f0p05 1.65, a25_f0p05 1.38 (the Stage 5 measure gave 2.2 for a28_f0p05).
+measured on the current `results/submission/` file: a28_f0p05 **1.57**, a28_f0p1 1.14, a30_f0p05 1.65, a25_f0p05 1.38 (the Stage 5 measure gave 2.2 for a28_f0p05).
 At f0p05 the 70 frames cover a third of a pitching cycle, so a correct forecast swings more than they do. As written, (d) would likely reject a28_f0p05
 for any sound model. A version that keeps the "no blow-up, no collapse" intent: 0.8-1.25 times v3's own value for the same case. Aryamann chose this version; (d) above is amended.
-Also checked: rerunning the driver on the laptop from `results/driver/model.pkl` reproduces v3 (periodic and replay series identical, model series within
+Also checked: rerunning the driver on the laptop from `results/submission/model.pkl` reproduces v3 (periodic and replay series identical, model series within
 3e-5 of their fluctuation energy, largest a28_f0p6; in-sample 0.0025, std 0.0016).
 
 ### Stage 17 outcome (2026-12-23): v4 built; check (d) fails as written, but the check was wrong for slow pitching
 
 Kaggle `ugp2-c22-driver-v4` (commit c628305; first launch crashed at the data mount, fixed and relaunched). The spectral
-low-frequency model trained on all data in 25,223 s. Outputs in `results/driver_v4/` (h5 gitignored).
+low-frequency model trained on all data in 25,223 s. Outputs in `results/submission/previous/v4_spec_low/` (h5 gitignored).
 
 | Check | Result |
 | --- | --- |
@@ -827,9 +827,9 @@ The rule as written still fails, so v4 is **not** swapped in automatically; the 
 Size of the change: v4 differs from v3 on these two cases by 0.008 and 0.003 of each forecast's own fluctuation energy (the guard
 fell back to unadapted forecasts on 5/5 seeds at a28_f0p05 in v4, 4/5 in v3). Expected effect on the 31-case mean is small.
 
-Decision (2026-12-23): the user chose to adopt v4. `results/driver/` now holds v4; v3 is in `results/driver/v3_5seed/`.
+Decision (2026-12-23): the user chose to adopt v4. `results/submission/` now holds v4; v3 is in `results/submission/previous/v3_5seed/`.
 The driver's default `recipe.json` is now the v4 recipe (`recipe_v3.json` keeps the old one), so the open-source driver reproduces v4.
-Reproduction check: rerunning the driver on a Mac with the default (v4) recipe and `--load-model results/driver/model.pkl`
+Reproduction check: rerunning the driver on a Mac with the default (v4) recipe and `--load-model results/submission/model.pkl`
 gives in-sample 0.0025 ± 0.0016 and a results file equal to the Kaggle one to floating-point precision (largest relative
 difference 4.3e-5 at a28_f0p6, where adaptation amplifies rounding; every other case below 1e-11). Rule 6 holds.
 
@@ -872,13 +872,13 @@ Rule.
    because the low-frequency model is never used there (it only serves unseen cases with f < 0.15), as in Stage 16.
 3. If (1) and (2) hold: build v5 = `recipe.json` with `config_low` = `galerkin_r30_speccurric_dense`, trained on all data on Kaggle
    with the main model reused (Stage 17 pattern), checked with Stage 17's (a), (b), (c) and amended (d); v4 kept under
-   `results/driver/v4_spec_low/`. If (1) holds and (2) fails, or (1) fails, record it and change nothing.
+   `results/submission/previous/v4_spec_low/`. If (1) holds and (2) fails, or (1) fails, record it and change nothing.
 
 Predictions. (P1) beats the spectral model on both main-test seed sets: about one in three. (P2) also meets the 10% bar: about one
 in seven; my central guess is a two-set mean near 0.20 (f0p05 and f0p1 both near 0.20), about 5% better than spectral alone, which
 would miss the bar. Per-frequency numbers will be reported either way.
-Rule 6 check before launch: rerunning the driver on the Mac (default v4 recipe, `--load-model results/driver/model.pkl`) gives in-sample
-0.0025 ± 0.0016 and a file equal to `results/driver/` (largest difference 4.3e-5 of the fluctuation energy at a28_f0p6, as in Stage 17;
+Rule 6 check before launch: rerunning the driver on the Mac (default v4 recipe, `--load-model results/submission/model.pkl`) gives in-sample
+0.0025 ± 0.0016 and a file equal to `results/submission/` (largest difference 4.3e-5 of the fluctuation energy at a28_f0p6, as in Stage 17;
 a28_f0p05 and a28_f0p1 below 1e-11). The new config line does not touch any existing path.
 
 ### Stage 18 outcome (2026-12-24): no win; a small gain on 3 of 4 runs, short of the bar
@@ -939,14 +939,14 @@ Rule (same as Stage 18; the reference is the v4 spectral model, guarded arm):
 1. Main test win: `lowfreq_a30` seeds 2025-29 < 0.1879 and seeds 2030-34 < 0.2343, and their mean <= 0.190.
 2. Confirmation, counted only if (1) holds: `lowfreq_a25` below 0.0892 and 0.0792.
 3. If both hold: a v5 candidate with `config_low` = `esn_r30`, built as in Stage 17 (main model reused) and checked with (a)-(d);
-   v4 kept under `results/driver/v4_spec_low/`. Otherwise record and change nothing.
+   v4 kept under `results/submission/previous/v4_spec_low/`. Otherwise record and change nothing.
 
 Prediction. A win is unlikely, about one in twelve: the current model has a physics-shaped structure (energy-conserving
 advection, bounded dissipation) and per-case fine-tuning, and reservoirs tend to drift or lose amplitude in long closed loops when
 the parameter leaves the training range. My central guess is 0.25-0.40 on the main test (worse than the spectral model), with
 f0p05 worse than f0p1. A result near the spectral model would still be worth a follow-up: the "hybrid" reservoir of Pathak et al.
 (2018), which feeds the physics-shaped model's own prediction into the reservoir.
-Rule 6 check before launch: with the new code, the driver rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016;
+Rule 6 check before launch: with the new code, the driver rebuilds v4 from `results/submission/model.pkl` (in-sample 0.0025 ± 0.0016;
 largest difference 4.3e-5 at a28_f0p6, identical to Stage 17). Guard unit test passes.
 
 ### Stage 19 outcome (2026-12-24): reservoir computing does not work here; no win
@@ -1021,7 +1021,7 @@ Caveat recorded now: no training data exist near 28 deg, so the self-check (30 s
 Prediction: about a one-in-four chance of passing both. The bifurcation is real, but with only two angles the model
 can learn any interpolation, not necessarily the right one.
 Rule 6 check (done after launch, on 24 Dec 22:10 IST, because it was not recorded before): with the Stage 20 code the driver
-rebuilds v4 from `results/driver/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at
+rebuilds v4 from `results/submission/model.pkl` (in-sample 0.0025 ± 0.0016; largest difference 3.3e-5 of the fluctuation energy at
 a28_f0p6, as in Stages 17-19; every other case below 1e-11). Old models take the old path (2 inputs = no memory, no alpha0).
 
 ### Stage 20 outcome (2026-12-25): no win, dropped
@@ -1050,7 +1050,7 @@ Evidence, from two independent sources:
    a30_f0p6 0.0258 vs 0.0329 (-22%). Same screen: seeds 2030-34 main model blows up at a30_f0p6 (18.6),
    so adding seeds there is ruled out.
 Change: recipe_v5.json = recipe_v4.json + "high_f_above": 0.5, i.e. the spectral model (already trained, in
-results/driver/model.pkl "low") also forecasts unseen cases with f > 0.5 that the recipe leaves to the model:
+results/submission/model.pkl "low") also forecasts unseen cases with f > 0.5 that the recipe leaves to the model:
 a28_f0p6 and a30_f0p6. Arm unchanged (guarded). Everything else must stay bit-identical.
 Checks for v5 (as for v4): format check passes, no non-finite values, in-sample check unchanged, only the two
 f0p6 model cases differ from v4, and their size ratio (forecast vs given frames) within 0.8-1.25
@@ -1060,10 +1060,10 @@ Pool screen recorded for completeness (a28 self-check mean): v4 main 0.0275, spe
 
 ### Stage 21 outcome (2026-12-25): v5 built locally, all checks pass; adoption left to the user
 
-Built on the Mac from results/driver/model.pkl with recipe_v5.json (173 s). Format check passed, no non-finite
+Built on the Mac from results/submission/model.pkl with recipe_v5.json (173 s). Format check passed, no non-finite
 values, in-sample check 0.0025 +- 0.0016 (unchanged). Against the local v4 rebuild, only a28/f0p6 and a30/f0p6
 ux/uy differ; everything else bit-identical. Size ratios 0.974 (a28_f0p6) and 1.000 (a30_f0p6), inside 0.8-1.25.
 The change is small: 0.2% and 0.4% of each forecast's fluctuation energy (the guard and per-case adaptation damp
-the difference that the 30-step plain self-check shows). Files: results/driver_v5/.
+the difference that the 30-step plain self-check shows). Files: results/submission/.
 
-Decision (2026-12-25): the user asked for the overall best file; v5 adopted. v4 kept in results/driver/v4_spec_low/; recipe.json is now recipe_v5.json.
+Decision (2026-12-25): the user asked for the overall best file; v5 adopted. v4 kept in results/submission/previous/v4_spec_low/; recipe.json is now recipe_v5.json.

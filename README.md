@@ -2,13 +2,29 @@
 
 Workspace for **UGP-2** (AE, IIT Kanpur — Prof. Rajesh Ranjan & Prashant Kumar), targeting **Challenge 2.2: Forecasting of pitching airfoils with parametric variations** from *"Data-Driven Reduced-Complexity Modeling of Fluid Flows: A Community Challenge"* (*AIAA Journal*, `10.2514/1.J066928` / `arXiv:2601.06183`).
 
-## Repository Map
+## Folder layout
 
-- [`UGP1_CONTEXT.md`](./UGP1_CONTEXT.md) — Condensed takeaways, architecture notes, E1–E11 findings, and experimental protocol carried over from UGP-1 (RealPDE Track 1 & Aurora-JAX).
-- [`FINDINGS.md`](./FINDINGS.md) — The main findings with their evidence, including what did not work (draft for the paper).
-- [`TECHNIQUES.md`](./TECHNIQUES.md) — The queue of ideas tried one at a time, with rules and outcomes.
-- [`AIAA_CHALLENGE_CONTEXT.md`](./AIAA_CHALLENGE_CONTEXT.md) — Reference breakdown of the AIAA Community Challenge (all 3 tracks, 6 sub-challenges, baselines, deadlines, and mathematically grounded research directions).
-- `challenge_2_2/` — Official Challenge 2.2 baseline code (`DMD/`, `LSTM/`, `Challenge2_2_evaluate.m`, `utils/`) and HDF5 datasets (`data/`, gitignored).
+```
+README.md          this file: status and how to run
+EXPERIMENTS.md     lab notebook: every stage, pre-registered before running, with outcomes
+FINDINGS.md        main findings with evidence (draft for the paper)
+TECHNIQUES.md      queue of ideas tried one a day, rules and daily log
+HANDOFF.md         current task list for Google Antigravity (Fridays)
+docs/              background: UGP-1 summary, AIAA challenge overview
+challenge_2_2/
+  data/            challenge HDF5 files (gitignored): train, grid, parameters, corrected test input
+  LPVGalerkin/     our submission code in the organisers' driver + utilities layout, recipe*.json
+  DMD/ LSTM/       organisers' baseline code; Challenge2_2_evaluate.m their scorer
+src/c22/           the method (POD, LPV Galerkin ODE in JAX, periodic and replay forecasts, metrics)
+scripts/           experiment runners and analyses (stage3_jax.py runs one validation split)
+tests/             unit tests
+kaggle/            one folder per Kaggle job (notebook + metadata), named by stage
+results/
+  submission/      the current results file (gitignored), its model.pkl, sources.json and logs
+    previous/      earlier submissions (v4, v3, v1) for comparison
+    extra_models/  other trained models (seeds 2030-34)
+  stageN/          scores (JSON) and logs of each validation stage; forecasts (*.npz, gitignored) kept only for stages 14-16 and 20
+```
 
 ## Downloading Datasets (`*.h5` are gitignored)
 
@@ -22,7 +38,7 @@ gdown --folder "https://drive.google.com/drive/folders/1o-LJC5NSKtCndNWiqAhOCP_Z
 
 > The Drive files started requiring sign-in (seen 2026-12-14), so `gdown` may fail; download them in a browser from the portal instead.
 
-## Current status (2026-12-21, branch `c22-stage3`)
+## Current status (2026-12-26, branch `c22-stage3`)
 
 Model: a parameter-varying port-Hamiltonian Galerkin ODE on 30 POD modes trained on dense windows (`galerkin_r30_dense`),
 conditioned on the pitching kinematics. Unseen conditions are fine-tuned on the case's 70 given frames, with a per-seed
@@ -42,17 +58,17 @@ Where the response repeats with the pitching, continuing the given frames at the
 (`src/c22/periodic.py`, no training) is far more accurate (about 3e-6). The blind forecasts use it for 16 cases,
 replay of a training run for 4 and the model for 11.
 
-**Submission candidate:** `results/driver/Challenge2_2_test_LPVGalerkin.h5` (driver run v5, built from the saved v4 models with
+**Submission candidate:** `results/submission/Challenge2_2_test_LPVGalerkin.h5` (driver run v5, built from the saved v4 models with
 `recipe_v5.json`, adopted 25 Dec; passes the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. v5 differs from v4 only
 in `a28_f0p6` and `a30_f0p6` (unseen frequencies above the training range), which now also use the spectral-loss model (Stage 21 in
 `EXPERIMENTS.md`); v4 differs from v3 only in `a28_f0p05` and `a28_f0p1` (Stages 14-17). Earlier files are kept in
-`results/driver/v4_spec_low/`, `results/driver/v3_5seed/` and `results/driver/v1_galerkin_r30/`.
+`results/submission/previous/v4_spec_low/`, `results/submission/previous/v3_5seed/` and `results/submission/previous/v1_galerkin_r30/`.
 
-Since 17 Dec, ten techniques were tried on the slow `a28` cases (see `TECHNIQUES.md`). Only the spectral loss passed its pre-registered
-rules, and only for unseen slow pitching (f < 0.15): it is 8-26% worse at medium frequencies, so the main model is unchanged.
+Since 17 Dec, 13 techniques were tried (see `TECHNIQUES.md`). Only the spectral loss passed its rules, and only for unseen
+slow pitching and unseen frequencies above the training range; it is 8-26% worse at medium frequencies, so the main model is unchanged.
 
-Weak spot: the blind `a28_f0p05` and `a28_f0p1` (unseen angle, under one pitching cycle in the given frames);
-expect errors around 0.3 there.
+Weak spot: the blind `a28` cases, at the Hopf bifurcation between 25 deg (no natural shedding) and 30 deg; a short self-check on
+their given frames (`scripts/bifurcation_selfcheck.py`) shows errors 3-30 times those of conditions in the training data.
 
 ## Submission driver (driver + utilities layout)
 
@@ -63,12 +79,12 @@ The challenge requires the code in a "driver + utilities" layout like the organi
 - [`recipe.json`](challenge_2_2/LPVGalerkin/recipe.json) holds the per-case choices fixed by the validation rules in `EXPERIMENTS.md` (v5; `recipe_v4.json` and `recipe_v3.json` reproduce the earlier files).
 
 ```bash
-cd challenge_2_2/LPVGalerkin && python Challenge2_2_LPVGalerkin.py --data-dir ../data --test-input ../data_fixed/Challenge2_2_test_input.h5
+cd challenge_2_2/LPVGalerkin && python Challenge2_2_LPVGalerkin.py --data-dir ../data --test-input ../data/Challenge2_2_test_input.h5
 ```
 
 It takes about 13 h on a 4-core CPU (training the main and the low-frequency model) and writes `results/Challenge2_2_test_LPVGalerkin.h5`
 and the trained weights `results/model.pkl`. Pass `--load-model results/model.pkl` to skip training; the weights used
-for the submission candidate are in `results/driver/model.pkl`.
+for the submission candidate are in `results/submission/model.pkl`.
 
 ## Local scoreboard (subscores)
 
