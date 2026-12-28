@@ -41,26 +41,32 @@ class PODBasis:
     mean_vec: np.ndarray    # (D,)
     modes: np.ndarray       # (D, r)
     singular_values: np.ndarray
+    weight: np.ndarray | None = None  # (D,) spatial weight of the POD inner product (Stage 23); None = plain POD
 
     def encode(self, vecs: np.ndarray) -> np.ndarray:
         """Project (T, D) snapshots onto (T, r) POD coordinates."""
-        return (vecs - self.mean_vec[None, :]) @ self.modes
+        d = vecs - self.mean_vec[None, :]
+        return (d if self.weight is None else d * self.weight[None, :]) @ self.modes
 
     def decode(self, coeffs: np.ndarray) -> np.ndarray:
         """Reconstruct (T, D) snapshots from (T, r) POD coordinates."""
-        return coeffs @ self.modes.T + self.mean_vec[None, :]
+        rec = coeffs @ self.modes.T
+        return (rec if self.weight is None else rec / self.weight[None, :]) + self.mean_vec[None, :]
 
 
 def fit_pod_basis(
     train_cases: Iterable[CaseTrajectory],
     n_modes: int = 20,
     max_time_per_case: int | None = None,
+    weight: np.ndarray | None = None,
 ) -> PODBasis:
     """Compute top-r POD basis via exact spatial covariance eigendecomposition (uses GPU if available)."""
     mats = [flatten_case_velocities(c, 0, max_time_per_case) for c in train_cases]
     all_vecs = np.vstack(mats)  # (N, D)
     mean_vec = all_vecs.mean(axis=0)
     centered = all_vecs - mean_vec[None, :]
+    if weight is not None:
+        centered = centered * weight[None, :]
     denom = max(centered.shape[0] - 1, 1)
     if torch.cuda.is_available():
         c_t = torch.from_numpy(centered).to(device="cuda", dtype=torch.float64)
@@ -79,7 +85,7 @@ def fit_pod_basis(
         if modes[np.argmax(np.abs(modes[:, j])), j] < 0:
             modes[:, j] *= -1.0
     svals = np.sqrt(eigvals * denom)
-    return PODBasis(mean_vec=mean_vec, modes=modes, singular_values=svals)
+    return PODBasis(mean_vec=mean_vec, modes=modes, singular_values=svals, weight=weight)
 
 
 class DMDcBaseline:
@@ -251,3 +257,21 @@ class PODLSTMBaseline:
         z_pred = np.stack(preds) * sig_z + mu_z
         vecs_pred = self.pod.decode(z_pred)
         return unflatten_case_velocities(vecs_pred, ny, nx)
+
+
+def vorticity_weight(train_cases, dx: float, dy: float, c: float) -> np.ndarray | None:
+    """Stage 23 (technique #4): spatial weight 1 + c * (RMS fluctuation vorticity / its maximum), laid out like flatten_case_velocities.
+    c <= 0 gives None (plain POD). The same weight multiplies ux and uy."""
+    if c <= 0:
+        return None
+    from .metrics import compute_2d_divergence_and_vorticity
+    acc, n = None, 0
+    for cs in train_cases:
+        ux, uy = cs.ux[::10], cs.uy[::10]
+        _, w = compute_2d_divergence_and_vorticity(ux - ux.mean(0), uy - uy.mean(0), dx, dy)
+        acc = (w ** 2).sum(0) if acc is None else acc + (w ** 2).sum(0)
+        n += w.shape[0]
+    rms = np.sqrt(acc / n)
+    w2d = 1.0 + c * rms / rms.max()  # (ny, nx)
+    col = w2d.T.reshape(-1)          # matches flatten_case_velocities column order [y + ny*x]
+    return np.concatenate([col, col])

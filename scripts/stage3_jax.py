@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from c22 import jax_lpv
 from c22.analog import analog_forecast
-from c22.baselines import fit_pod_basis
+from c22.baselines import fit_pod_basis, vorticity_weight
 from c22.data import get_lro_validation_folds, load_cases_h5, load_grid_and_params
 from c22.metrics import (
     compute_rollout_metrics,
@@ -181,7 +181,8 @@ def main() -> None:
         took = {}
         train_list = [train[k] for k in tr_keys]
         mean = compute_train_velocity_mean({k: train[k] for k in tr_keys}, t_end=t_end)
-        pod = fit_pod_basis(train_list, n_modes=60, max_time_per_case=t_end)
+        pod = fit_pod_basis(train_list, n_modes=60, max_time_per_case=t_end,
+                            weight=vorticity_weight(train_list, grid['dx'], grid['dy'], float(os.environ.get('C22_POD_VORT_C', '0'))))
         torch.cuda.empty_cache()
         results[split] = {}
 

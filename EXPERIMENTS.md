@@ -1118,3 +1118,33 @@ Spectral model trained on 100-step windows (`galerkin_r30_speclong_dense`), scor
 Two-set mean 0.2928 against 0.2111. Verdict: NO WIN. Longer windows were worse on all four sets (49%, 30%, 20%, 13% higher error), not just noisy. The guess
 that a longer window would let the spectral term resolve the slow band was wrong, or the extra rollout noise outweighs it. The submission (v5) is unchanged.
 
+## Stage 23: a batch of the remaining techniques (pre-registered 29 Dec 2026, before running)
+
+User asked (29 Dec) to try all remaining techniques and combine what works. Three pieces, one already finished.
+
+**23a. Post-hoc calibration, technique #15-lite / #8-lite (finished, no training).** If the shedding phase is unpredictable, the MSE-optimal forecast
+is a damped one, so I shrank the forecast fluctuation toward the mean of the 70 given frames, `pred' = m + exp(-h/tau)(pred - m)`, on the saved
+guarded forecasts of the spectral model (`scripts/stage23_shrink.py`, four held-out sets: a30 and a25, two seed sets each). Result: **every damping makes it
+worse, monotonically** (a30 seeds 2025-29: 0.1985 undamped, 0.2251 at tau=400, 0.8506 at tau=30; the other three sets behave the same). A constant
+gain of 0.9 or 1.1 is also worse than 1.0 on three of four sets, and blending the forecast mean toward the given-frames mean is much worse (0.30 vs 0.20).
+So the ensemble forecasts are already calibrated in amplitude and mean: the remaining error is not a bias that a post-hoc correction, a Gaussian-process
+residual of mean or gain type (#8) or averaging over sampled futures (#15; the 5-seed average already does this) can remove. Closed.
+
+**23b. Vorticity-aware POD basis, technique #4 combined with the spectral loss (#16).** The POD inner product is weighted by
+`1 + c * (RMS fluctuation vorticity / its maximum)` with c = 2 (weights 1 to 3), so modes favour where the vortices live; code in
+`baselines.vorticity_weight`, default off, enabled by `C22_POD_VORT_C`. Same config as the spectral model (`galerkin_r30_spec_dense`), seeds 2025-29 and 2030-34.
+Cost to the metric, measured first on held-out a30 cases: reconstruction NMSE at r=30 rises from 0.00445 to 0.00577 (plain POD is optimal in the plain norm).
+Prediction: about 1 in 15 that it wins; my expectation is no change within seed noise, because the truncation error is 40 times smaller than the forecast error.
+
+**23c. Stronger spectral weight, technique #16 (tuning the winner).** `galerkin_r30_spec3_dense`: identical to the spectral model except `spec=0.3` instead of 0.1
+(checked in code: the only differing key). Seeds 2025-29 and 2030-34. Prediction: about 1 in 6 that it wins; the spectral term is what cured the blow-up, and its
+weight was never tuned. Risk: a weight too high lets the loss ignore phase so much that a30 f0p05 gets worse (it was the unstable case).
+
+**Rule (same as Stages 18 and 22, written before any result).** Main test `lowfreq_a30`, guarded arm. Win = beats the spectral model at both seed sets
+(A < 0.1879 and B < 0.2343) and two-set mean <= 0.190. Scored by `scripts/stage22_score.py <dir> stage23_vort` and `... stage23_spec3`. A win is then
+confirmed on `lowfreq_a25` at both seed sets (spectral: 0.0892 and 0.0792) before a v6 is built; the submission v5 changes only after that and only with the
+user's approval. Rule 6 check before launch: the four tests pass, the default (weight off) leaves `PODBasis` unchanged (weight is None), and a 2-epoch fit with
+the weighted basis trains and forecasts finite values.
+
+Jobs: `ugp2-c22-s23-vort`, `-vort-seeds`, `-spec3`, `-spec3-seeds` (about 8-9 h each).
+

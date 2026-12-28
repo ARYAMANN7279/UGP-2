@@ -40,6 +40,7 @@ CONFIGS = {
     "galerkin_r30_speccurric_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1, ramp=0.8),
     # Stage 22: the spectral model trained on 100-step windows instead of 55 (finer frequency bins for the spectral term).
     "galerkin_r30_speclong_dense": dict(r=30, quad=True, stride=5, epochs=300, spec=0.1, horizon=100),
+    "galerkin_r30_spec3_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.3),  # Stage 23: three times the spectral weight
     # Stage 19: reservoir computing on the same 30 POD modes (src/c22/esn.py); no gradient training, no adaptation.
     "esn_r30": dict(r=30, esn=True),
 }
@@ -70,7 +71,7 @@ def phi_of(case, t0: int, t1: int, memory: bool = False, alpha0: bool = False) -
 
 
 def sub_basis(pod: PODBasis, r: int) -> PODBasis:
-    return PODBasis(mean_vec=pod.mean_vec, modes=pod.modes[:, :r], singular_values=pod.singular_values)
+    return PODBasis(mean_vec=pod.mean_vec, modes=pod.modes[:, :r], singular_values=pod.singular_values, weight=pod.weight)
 
 
 def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
