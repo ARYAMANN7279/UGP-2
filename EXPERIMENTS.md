@@ -1067,3 +1067,39 @@ The change is small: 0.2% and 0.4% of each forecast's fluctuation energy (the gu
 the difference that the 30-step plain self-check shows). Files: results/submission/.
 
 Decision (2026-12-25): the user asked for the overall best file; v5 adopted. v4 kept in results/submission/previous/v4_spec_low/; recipe.json is now recipe_v5.json.
+
+## Stage 22: the spectral model trained on 100-step windows (technique #18; pre-registered 28 Dec 2026, before running; designed by Claude on 25 Dec, launched by Claude)
+
+Why. The spectral loss (#11) is the only idea that has won the main test, and the regime analysis puts 50-65% of v4's held-out
+error energy below f = 0.18, at the forced (pitching) time scale. But training uses 55-step windows (5.5 time units), so the spectral
+term's frequency bins are 1/5.5 = 0.18 wide: the whole forced band of the low-frequency cases (f = 0.05, 0.1) falls in the first bin
+with the mean, and the loss cannot see whether that response is right. A 55-step window also covers only 0.28 (f0p05) and 0.55 (f0p1)
+of a pitching cycle, while the forecast is 130 steps. 100-step windows halve the bin width (0.10) and show 0.5-1 cycle of the forcing.
+
+Change. `galerkin_r30_speclong_dense` = `galerkin_r30_spec_dense` (the v4/v5 low-frequency model) with 100-step training windows
+instead of 55, and window stride 5 instead of 4 to stay under Kaggle's 12 h. One new config option, `horizon` (default 55, so every
+existing config and the submission are unchanged). The horizon curriculum still ramps from 10 steps to the full window over the first
+40% of epochs. Fine-tuning on the 70-frame hindcast and the 130-step forecast are unchanged.
+
+Jobs (guarded arm, forecasts saved, CPU, about 8-9 h each, launched together):
+
+| Job | Fold | Seeds | Spectral model on the same fold and seeds |
+| --- | --- | --- | --- |
+| `ugp2-c22-s22-sl` | `lowfreq_a30` (main test) | 2025-29 | 0.1879 |
+| `ugp2-c22-s22-sl-seeds` | `lowfreq_a30` (main test) | 2030-34 | 0.2343 |
+| `ugp2-c22-s22-sl-a25` | `lowfreq_a25` (confirmation) | 2025-29 | 0.0892 |
+| `ugp2-c22-s22-sl-a25-seeds` | `lowfreq_a25` (confirmation) | 2030-34 | 0.0792 |
+
+Rule (same as Stage 18; applied by scripts/stage22_score.py). A, B = main test at seeds 2025-29, 2030-34; C, D = confirmation.
+1. Main test win: A < 0.1879 and B < 0.2343 and (A + B) / 2 <= 0.190.
+2. Confirmation, counted only if (1) holds: C < 0.0892 and D < 0.0792. The confirmation jobs run alongside only to save a day;
+   they cannot rescue a main-test miss.
+3. If (1) and (2) hold: Claude builds a v6 candidate with `config_low` = `galerkin_r30_speclong_dense` (Stage 17 pattern, main
+   model reused, checks (a)-(d)), v5 kept. Otherwise record and change nothing.
+
+Predictions. (P1) beats the spectral model on both main-test seed sets: about one in three. (P2) also meets the 10% bar: about one
+in six. Central guess: two-set mean about 0.20, any gain coming mostly at f0p05. Risks recorded now: stride 5 means about 25% fewer
+optimiser steps; gradients through 100-step rollouts of a shedding flow are noisier; seeds 2030-34 at f0p05 were the spectral
+model's unstable spot (0.270).
+Rule 6 check before launch: a 2-epoch fit of the new config is finite, and the v5 low-frequency model in results/submission/model.pkl
+still reproduces the submitted a28_f0p05 forecast (relative difference below 1e-5).

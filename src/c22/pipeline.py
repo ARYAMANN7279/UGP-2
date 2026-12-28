@@ -38,6 +38,8 @@ CONFIGS = {
     "galerkin_r30_a0_dense": dict(r=30, quad=True, stride=4, epochs=300, alpha0=True),  # Stage 20
     # Stage 18: the two ideas that beat the current model on both main-test seed sets, together.
     "galerkin_r30_speccurric_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.1, ramp=0.8),
+    # Stage 22: the spectral model trained on 100-step windows instead of 55 (finer frequency bins for the spectral term).
+    "galerkin_r30_speclong_dense": dict(r=30, quad=True, stride=5, epochs=300, spec=0.1, horizon=100),
     # Stage 19: reservoir computing on the same 30 POD modes (src/c22/esn.py); no gradient training, no adaptation.
     "esn_r30": dict(r=30, esn=True),
 }
@@ -82,16 +84,17 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
         return params, basis, scale
     z0, phi, tgt, hist = [], [], [], []
     att = cfg.get("att", False)
+    hz = cfg.get("horizon", HORIZON)  # Stage 22: training window length
     for c, z in zip(train_list, zs):
         z = (z / scale).astype(np.float32)
         ph = phi_of(c, 0, len(z), cfg.get("memory", False), cfg.get("alpha0", False))
-        for s in range(jax_lpv.HIST_LEN - 1 if att else 0, len(z) - HORIZON, cfg["stride"]):
+        for s in range(jax_lpv.HIST_LEN - 1 if att else 0, len(z) - hz, cfg["stride"]):
             if att:
                 h = slice(s - jax_lpv.HIST_LEN + 1, s + 1)
                 hist.append(np.column_stack([z[h], ph[h], np.ones(jax_lpv.HIST_LEN)]).astype(np.float32))
             z0.append(z[s])
-            phi.append(ph[s : s + HORIZON + 1])
-            tgt.append(z[s + 1 : s + HORIZON + 1])
+            phi.append(ph[s : s + hz + 1])
+            tgt.append(z[s + 1 : s + hz + 1])
     params = jax_lpv.fit(
         np.stack(z0), np.stack(phi), np.stack(tgt), r=cfg["r"], n_quad=6, quad=cfg["quad"],
         seeds=seeds, epochs=cfg["epochs"], lr=LR, dt=dt, hist=np.stack(hist) if att else None,
