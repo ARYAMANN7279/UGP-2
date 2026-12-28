@@ -1103,3 +1103,18 @@ optimiser steps; gradients through 100-step rollouts of a shedding flow are nois
 model's unstable spot (0.270).
 Rule 6 check before launch: a 2-epoch fit of the new config is finite, and the v5 low-frequency model in results/submission/model.pkl
 still reproduces the submitted a28_f0p05 forecast (relative difference below 1e-5).
+
+### Stage 22 outcome (28 Dec 2026): no win, dropped
+
+Spectral model trained on 100-step windows (`galerkin_r30_speclong_dense`), scored by `scripts/stage22_score.py` against the rule fixed above.
+
+| Test | Stage 22 | Spectral (55-step) | Rule needs |
+| --- | --- | --- | --- |
+| A: lowfreq_a30, seeds 2025-29 | 0.2799 | 0.1879 | below 0.1879 |
+| B: lowfreq_a30, seeds 2030-34 | 0.3057 | 0.2343 | below 0.2343 |
+| C: lowfreq_a25, seeds 2025-29 | 0.1067 | 0.0892 | below 0.0892 |
+| D: lowfreq_a25, seeds 2030-34 | 0.0898 | 0.0792 | below 0.0792 |
+
+Two-set mean 0.2928 against 0.2111. Verdict: NO WIN. Longer windows were worse on all four sets (49%, 30%, 20%, 13% higher error), not just noisy. The guess
+that a longer window would let the spectral term resolve the slow band was wrong, or the extra rollout noise outweighs it. The submission (v5) is unchanged.
+

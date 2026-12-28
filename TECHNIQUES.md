@@ -40,7 +40,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 14 | Small Fourier neural operator residual | a spatial network corrects what the 30 modes miss | queued |
 | 15 | Diffusion over phase | sample many possible futures and average them | queued |
 | 17 | Mean angle as a bifurcation parameter (Stage 20) | tell the model the case's mean angle, so it can place 28 deg between the no-shedding 25 deg flow and the shedding 30 deg flow | did not work: every check failed (main test 0.693 vs 0.264, a28 self-check 0.058 vs 0.028) |
-| 18 | Long training windows (Stage 22) | train the spectral model on 100-step windows instead of 55, so its spectral term can resolve the slow pitching | running: 4 Kaggle jobs (`ugp2-c22-s22-sl`, `-seeds`, `-a25`, `-a25-seeds`), launched 28 Dec |
+| 18 | Long training windows (Stage 22) | train the spectral model on 100-step windows instead of 55, so its spectral term can resolve the slow pitching | did not work: slow-pitching error rose 49% and 30% against the 55-step spectral model (0.2799 / 0.3057 vs 0.1879 / 0.2343); also worse on the 25° confirmation (0.1067 / 0.0898). Longer windows hurt |
 | 16 | Combine the winners | amalgamate whatever was confirmed above | Stage 18, spectral loss + slow curriculum: **did not win**. Main test 0.1912 / 0.2127 vs v4's 0.1879 / 0.2343 (mean -4%, bar -10%); also -5% / -5% on `lowfreq_a25`. A small gain on 3 of 4 runs, not enough to change the submission |
 
 New ideas from papers can be inserted anywhere. Techniques that need outside data or our own simulations of the test
@@ -79,3 +79,4 @@ conditions are **not** allowed without asking the organisers first.
   below 1e-11 elsewhere). No new technique: the 24 Dec slot was used by #6 and #17. The 25 Dec run scores Stage 20 first; if it passes both safety
   and benefit, its pre-registered seeds 2030-34 confirmation takes the 25 Dec slot.
 - **28 Dec 2026 (launched by Claude from the 25 Dec handoff):** #18 long training windows (Stage 22) launched, 4 Kaggle jobs, about 8-9 h each. The scheduled runs of 26 and 27 Dec made no commits. Submission v5 (adopted 25 Dec) unchanged. Other queued techniques (#4, #5, #7, #8, #9, #14, #15) each need new model code; #10 overlaps Stage 20, which failed.
+- **28 Dec 2026 (evening):** #18 scored, no win; recorded and nothing changed. Submission v5 unchanged. Queue left: #4, #5, #7, #8, #9, #14, #15, #16.
