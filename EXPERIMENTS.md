@@ -1213,3 +1213,6 @@ Checks, all of which must pass for v6 to replace v5 (v5 is kept as backup either
 (`scripts/bifurcation_selfcheck.py`, a28 mean) is at most 0.0278 (10% above the v4 low model's 0.0253).
 Prediction: passes; the forecasts change by a few tenths of a percent of the fluctuation energy, as v5's did, since the safety guard absorbs most of a model change.
 
+
+### Submission v6: outcome (30 Dec 2026)
+All four checks passed. (a) format and finite values; (b) in-sample NMSE 0.0025 ± 0.0016, unchanged; (c) the 27 other cases differ from v5 by at most 1e-12 of fluctuation energy; (d) the four changed cases differ by 0.37% (a28_f0p05), 0.36% (a28_f0p1), 0.17% (a28_f0p6) and 0.85% (a30_f0p6), forecast size moves by at most 0.01 of the given-frame size; self-check a28 mean 0.0244 against the 0.0278 limit. v6 adopted; v5 kept in `results/submission/previous/v5_spec01_low/`. The prediction (changes of a few tenths of a percent) held.

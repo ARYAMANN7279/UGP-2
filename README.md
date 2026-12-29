@@ -58,11 +58,12 @@ Where the response repeats with the pitching, continuing the given frames at the
 (`src/c22/periodic.py`, no training) is far more accurate (about 3e-6). The blind forecasts use it for 16 cases,
 replay of a training run for 4 and the model for 11.
 
-**Submission candidate:** `results/submission/Challenge2_2_test_LPVGalerkin.h5` (driver run v5, built from the saved v4 models with
-`recipe_v5.json`, adopted 25 Dec; passes the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. v5 differs from v4 only
-in `a28_f0p6` and `a30_f0p6` (unseen frequencies above the training range), which now also use the spectral-loss model (Stage 21 in
-`EXPERIMENTS.md`); v4 differs from v3 only in `a28_f0p05` and `a28_f0p1` (Stages 14-17). Earlier files are kept in
-`results/submission/previous/v4_spec_low/`, `results/submission/previous/v3_5seed/` and `results/submission/previous/v1_galerkin_r30/`.
+**Submission candidate:** `results/submission/Challenge2_2_test_LPVGalerkin.h5` (driver run v6, built from the saved main model with
+`recipe_v6.json`, adopted 30 Dec; passes the format check; in-sample check NMSE 0.0025 ± 0.0016). Not yet sent. v6 differs from v5 only
+in the four cases that use the low model (`a28_f0p05`, `a28_f0p1`, `a28_f0p6`, `a30_f0p6`), which now use a spectral-loss weight of 0.3
+instead of 0.1 (Stages 23-24, `EXPERIMENTS.md`); the change is at most 0.9% of a case's fluctuation energy. This was adopted by the
+user's decision: the weight-0.3 model beat weight 0.1 on all four held-out sets but missed the pre-registered 10% bar. Earlier files are
+kept in `results/submission/previous/v5_spec01_low/`, `v4_spec_low/`, `v3_5seed/` and `v1_galerkin_r30/`.
 
 Since 17 Dec, 13 techniques were tried (see `TECHNIQUES.md`). Only the spectral loss passed its rules, and only for unseen
 slow pitching and unseen frequencies above the training range; it is 8-26% worse at medium frequencies, so the main model is unchanged.
@@ -76,7 +77,7 @@ The challenge requires the code in a "driver + utilities" layout like the organi
 
 - [`challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py`](challenge_2_2/LPVGalerkin/Challenge2_2_LPVGalerkin.py) runs their five steps: read data, train, in-sample check, forecast, write and check the results file.
 - [`utils/`](challenge_2_2/LPVGalerkin/utils/__init__.py) exposes the method's code from `src/c22`.
-- [`recipe.json`](challenge_2_2/LPVGalerkin/recipe.json) holds the per-case choices fixed by the validation rules in `EXPERIMENTS.md` (v5; `recipe_v4.json` and `recipe_v3.json` reproduce the earlier files).
+- [`recipe.json`](challenge_2_2/LPVGalerkin/recipe.json) holds the per-case choices fixed by the validation rules in `EXPERIMENTS.md` (v6; `recipe_v5.json`, `recipe_v4.json` and `recipe_v3.json` reproduce the earlier files).
 
 ```bash
 cd challenge_2_2/LPVGalerkin && python Challenge2_2_LPVGalerkin.py --data-dir ../data --test-input ../data/Challenge2_2_test_input.h5
