@@ -1198,3 +1198,18 @@ Conclusion. The rule, written before the runs, says none of these is a win and v
 under-tuned at 0.1, and 0.3-0.6 is better on average. Spectral weight 0.3 would be a v6 candidate for the four low-frequency/high-frequency cases that use the low model
 (a28 f0p05, f0p1, f0p6 and a30 f0p6), but that is a decision for the user because it relaxes the pre-registered bar. Not adopted.
 
+## Submission v6 candidate: spectral weight 0.3 for the low model (pre-registered 29 Dec 2026, before the job runs)
+
+Decision. The user chose to build it after Stage 24 (weight 0.3 beat the weight-0.1 model on all four held-out sets: 3%, 11%, 2%, 5%; mean 7.5% on the main test,
+short of the pre-registered 10% bar). This is a deliberate, recorded relaxation of the bar by the user, not a pre-registered win.
+Recipe `recipe_v6.json` = v5 with `config_low = galerkin_r30_spec3_dense`. The main model is reused from `results/submission/model.pkl`; only the low model is retrained on all 31 training
+cases (the driver does this when the saved low model's config differs). Cases that use the low model: a28_f0p05, a28_f0p1, a28_f0p6, a30_f0p6. Job: `ugp2-c22-driver-v6`.
+
+Checks, all of which must pass for v6 to replace v5 (v5 is kept as backup either way):
+(a) the driver's format check passes, with no non-finite value;
+(b) in-sample check 0.0025 +- 0.0016 unchanged (it uses the main model only);
+(c) the other 27 cases are identical to v5 (largest difference at most 1e-4 of the fluctuation energy, i.e. Mac-versus-Kaggle rounding; only the four low-model cases may differ);
+(d) for the four changed cases the forecast size (fluctuation amplitude relative to the given frames) stays within 10% of v5's, and the 28-degree self-check of the new low model
+(`scripts/bifurcation_selfcheck.py`, a28 mean) is at most 0.0278 (10% above the v4 low model's 0.0253).
+Prediction: passes; the forecasts change by a few tenths of a percent of the fluctuation energy, as v5's did, since the safety guard absorbs most of a model change.
+
