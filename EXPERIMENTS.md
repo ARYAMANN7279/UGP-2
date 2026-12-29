@@ -1148,3 +1148,13 @@ the weighted basis trains and forecasts finite values.
 
 Jobs: `ugp2-c22-s23-vort`, `-vort-seeds`, `-spec3`, `-spec3-seeds` (about 8-9 h each).
 
+### Stage 23b outcome (29 Dec 2026): vorticity-weighted POD, no win, dropped
+
+| Seeds | Weighted POD + spectral | Spectral (plain POD) | Rule needs |
+| --- | --- | --- | --- |
+| 2025-29 (A) | 0.2596 | 0.1879 | below 0.1879 |
+| 2030-34 (B) | 0.2295 | 0.2343 | below 0.2343 |
+
+Two-set mean 0.2445 against 0.2111. Verdict: NO WIN. A is 38% worse and B only 2% better, within seed noise. As predicted, the basis is not the limiting factor.
+The 25° confirmation was not run, as the main test failed.
+

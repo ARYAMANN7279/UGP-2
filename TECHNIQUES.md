@@ -27,7 +27,7 @@ The last week before the 1 February deadline is kept for the submission itself.
 | 1 | Fixed bifurcation memory (Stage 8) | tell the model the angle 7 time units ago | did not work overall, but a reproducible split: 35-40% better at f0p1, 60-77% worse at f0p05, 2.5x worse at medium frequency |
 | 2 | Attention memory (Stage 9) | let the model look back over all 70 frames and learn the delay | did not work (one seed set diverges; the other is 60% worse) |
 | 3 | Data augmentation by time shift | many more 70-frame starting points, noise on the start state | did not work for the noise part (45% worse on both seed sets) |
-| 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | running: Stage 23b, vorticity-weighted POD with the spectral loss (4 jobs launched 29 Dec; plain POD reconstructs held-out cases better, so expect no gain) |
+| 4 | Vortex-aware basis | replace POD with a basis fitted to vorticity, where the vortices live | did not work: Stage 23b, weighted POD + spectral loss, 0.2596 / 0.2295 vs plain POD 0.1879 / 0.2343 (38% worse, 2% better) |
 | 5 | Autoencoder coordinates | a small nonlinear compression instead of POD | queued |
 | 6 | Reservoir computing (Stage 19) | a large fixed random memory with a linear readout; strong on small chaotic datasets | did not work: main test 0.344 / 0.309 vs v4's 0.188 / 0.234, worse even than the plain model; loses amplitude and phase |
 | 7 | Delay embedding (Takens / HAVOK) | build the state from several past frames | queued |
