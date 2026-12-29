@@ -81,3 +81,5 @@ conditions are **not** allowed without asking the organisers first.
 - **28 Dec 2026 (launched by Claude from the 25 Dec handoff):** #18 long training windows (Stage 22) launched, 4 Kaggle jobs, about 8-9 h each. The scheduled runs of 26 and 27 Dec made no commits. Submission v5 (adopted 25 Dec) unchanged. Other queued techniques (#4, #5, #7, #8, #9, #14, #15) each need new model code; #10 overlaps Stage 20, which failed.
 - **28 Dec 2026 (evening):** #18 scored, no win; recorded and nothing changed. Submission v5 unchanged. Queue left: #4, #5, #7, #8, #9, #14, #15, #16.
 - **29 Dec 2026:** user asked for all remaining techniques. #8 and #15 closed by the post-hoc calibration test (23a); #4 (vorticity-weighted POD) and a spectral-weight-0.3 variant of #11 (tuning the winner, part of #16) launched as Stage 23, 4 Kaggle jobs. #5, #7, #9, #14 still need new model code.
+- **29 Dec 2026 (midday):** Stage 23 scored. #4 weighted POD: no win. Spectral weight 0.3: better on both sets (3% and 11%) but mean 0.1953 vs bar 0.190, so no win. Stage 24 launched: weight 0.6 and the 25-degree check of weight 0.3 (4 jobs).
+

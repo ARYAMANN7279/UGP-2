@@ -1158,3 +1158,23 @@ Jobs: `ugp2-c22-s23-vort`, `-vort-seeds`, `-spec3`, `-spec3-seeds` (about 8-9 h 
 Two-set mean 0.2445 against 0.2111. Verdict: NO WIN. A is 38% worse and B only 2% better, within seed noise. As predicted, the basis is not the limiting factor.
 The 25° confirmation was not run, as the main test failed.
 
+### Stage 23c outcome (29 Dec 2026): spectral weight 0.3, better on both seed sets, but short of the bar
+
+| Seeds | Weight 0.3 | Weight 0.1 (spectral) | Change |
+| --- | --- | --- | --- |
+| 2025-29 (A) | 0.1818 | 0.1879 | 3% better |
+| 2030-34 (B) | 0.2088 | 0.2343 | 11% better |
+
+Two-set mean 0.1953 against 0.2111 (7.5% better); the rule needed 0.190, so by the rule: NO WIN. It is the first stronger-spectral variant that beats the spectral model on
+both seed sets, and the gain is larger on the set where the spectral model was unstable (a30 f0p05 on B: 0.211, was 0.270-0.378 in earlier runs). The bar is not moved.
+
+## Stage 24: follow the trend, and check the 25° fold (pre-registered 29 Dec 2026, before running)
+
+24a. `galerkin_r30_spec6_dense`: spectral weight 0.6, otherwise identical to the spectral model (checked in code: only `spec` differs). Seeds 2025-29 and 2030-34.
+Prediction: about 1 in 4 that it passes the rule, since 0.1 to 0.3 helped and nothing says the trend stops at 0.3; but weights this high may start to
+suppress the amplitude (watch the amplitude ratio).
+24b. Weight 0.3 on `lowfreq_a25`, both seed sets. This is information only, for deciding if 0.3 is worth keeping if 0.6 fails. Reference: spectral 0.0892 and 0.0792.
+
+Rule for 24a, unchanged from Stage 22: A < 0.1879 and B < 0.2343 and two-set mean <= 0.190. If it passes, confirm on `lowfreq_a25` before any v6, and ask the user before the submission changes.
+For 24b: better than 0.0892 and 0.0792 means the 0.3 gain holds off the main test; worse means it does not. Jobs: `ugp2-c22-s24-spec6`, `-spec6-seeds`, `-spec3-a25`, `-spec3-a25-seeds`.
+
