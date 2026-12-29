@@ -1178,3 +1178,23 @@ suppress the amplitude (watch the amplitude ratio).
 Rule for 24a, unchanged from Stage 22: A < 0.1879 and B < 0.2343 and two-set mean <= 0.190. If it passes, confirm on `lowfreq_a25` before any v6, and ask the user before the submission changes.
 For 24b: better than 0.0892 and 0.0792 means the 0.3 gain holds off the main test; worse means it does not. Jobs: `ugp2-c22-s24-spec6`, `-spec6-seeds`, `-spec3-a25`, `-spec3-a25-seeds`.
 
+### Stage 24 outcome (29 Dec 2026): no win by the rule; both stronger weights beat the current model on average
+
+**24a, weight 0.6 on the main test.**
+
+| Seeds | Weight 0.6 | Weight 0.3 | Weight 0.1 (current) |
+| --- | --- | --- | --- |
+| 2025-29 (A) | 0.1949 | 0.1818 | 0.1879 |
+| 2030-34 (B) | 0.1775 | 0.2088 | 0.2343 |
+| two-set mean | 0.1862 | 0.1953 | 0.2111 |
+
+Weight 0.6 misses the rule on A (0.1949 is 3.7% worse than 0.1879, and the rule needs both sets better), though its mean (0.1862, 12% better) passes the 0.190 bar. Verdict by the rule: NO WIN.
+On B it is the best result of any stage (24% better, and a30 f0p05 is 0.166, no longer the unstable case).
+
+**24b, weight 0.3 on the 25° fold.** 0.0877 (spectral 0.0892) and 0.0756 (0.0792): 1.7% and 4.5% better. So weight 0.3 is better than the current spectral model on all four
+held-out sets it was run on (two main, two 25°), by 3%, 11%, 2% and 5%. The gains are small, they are consistent in sign, and the mean fell 2.5 points short of the 10% bar.
+
+Conclusion. The rule, written before the runs, says none of these is a win and v5 stays as submitted. The pattern is nonetheless clear: the spectral weight was
+under-tuned at 0.1, and 0.3-0.6 is better on average. Spectral weight 0.3 would be a v6 candidate for the four low-frequency/high-frequency cases that use the low model
+(a28 f0p05, f0p1, f0p6 and a30 f0p6), but that is a decision for the user because it relaxes the pre-registered bar. Not adopted.
+

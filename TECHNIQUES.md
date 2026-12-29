@@ -82,4 +82,5 @@ conditions are **not** allowed without asking the organisers first.
 - **28 Dec 2026 (evening):** #18 scored, no win; recorded and nothing changed. Submission v5 unchanged. Queue left: #4, #5, #7, #8, #9, #14, #15, #16.
 - **29 Dec 2026:** user asked for all remaining techniques. #8 and #15 closed by the post-hoc calibration test (23a); #4 (vorticity-weighted POD) and a spectral-weight-0.3 variant of #11 (tuning the winner, part of #16) launched as Stage 23, 4 Kaggle jobs. #5, #7, #9, #14 still need new model code.
 - **29 Dec 2026 (midday):** Stage 23 scored. #4 weighted POD: no win. Spectral weight 0.3: better on both sets (3% and 11%) but mean 0.1953 vs bar 0.190, so no win. Stage 24 launched: weight 0.6 and the 25-degree check of weight 0.3 (4 jobs).
+- **29 Dec 2026 (evening):** Stage 24 scored. Spectral weight 0.6: main test 0.1949 / 0.1775 (mean 0.1862), fails the both-sets rule on A. Weight 0.3 on the 25 deg fold: 0.0877 / 0.0756, better than the current model. Both stronger weights beat the current spectral model on average, but no variant clears the pre-registered rule; v5 unchanged. Remaining queue needs new model code: #5, #7, #9, #14, #15.
 
