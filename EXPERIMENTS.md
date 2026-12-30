@@ -1216,3 +1216,7 @@ Prediction: passes; the forecasts change by a few tenths of a percent of the flu
 
 ### Submission v6: outcome (30 Dec 2026)
 All four checks passed. (a) format and finite values; (b) in-sample NMSE 0.0025 ± 0.0016, unchanged; (c) the 27 other cases differ from v5 by at most 1e-12 of fluctuation energy; (d) the four changed cases differ by 0.37% (a28_f0p05), 0.36% (a28_f0p1), 0.17% (a28_f0p6) and 0.85% (a30_f0p6), forecast size moves by at most 0.01 of the given-frame size; self-check a28 mean 0.0244 against the 0.0278 limit. v6 adopted; v5 kept in `results/submission/previous/v5_spec01_low/`. The prediction (changes of a few tenths of a percent) held.
+
+## Stage 25a: pooling the spectral-weight models (31 Dec 2026, post-hoc, no training)
+Idea: the models trained with spectral weight 0.1, 0.3 and 0.6 make different errors, so their 5-seed ensemble forecasts averaged together (a 15-model ensemble) may beat each alone. Uses saved guarded forecasts on `lowfreq_a30` (both seed sets; weight 0.1 from Stage 14, 0.3 from Stage 23, 0.6 from Stage 24) and on `lowfreq_a25` (weights 0.1 and 0.3 only).
+Prediction: the pooled forecast beats the best single weight on both seed sets, by about 3-8%. Pass rule: pooled error is below the weight-0.3 error (0.1818 / 0.2088) on both sets and the two-set mean is at most 0.1862 (the weight-0.6 mean). If it passes, it is only a candidate: it must also pass the 25 degree fold and the four v6 checks before it can replace v6.
