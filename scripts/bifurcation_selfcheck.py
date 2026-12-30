@@ -55,7 +55,8 @@ def main():
     test = load_cases_h5(a.test_input)
     mux, muy = compute_train_velocity_mean(train)
     if a.model:
-        params, basis, scale = pickle.loads(a.model.read_bytes())[a.part]
+        got = pickle.loads(a.model.read_bytes())[a.part]
+        models = got if a.part == "low_pool" else [got]  # a pool is averaged member by member (v7)
         label = f"{a.model}:{a.part}"
     else:
         t0 = time.time()
@@ -63,6 +64,7 @@ def main():
         pod = fit_pod_basis(train_list, n_modes=60)
         params, basis, scale = train_config(CONFIGS[a.train], train_list, None, pod, dt)
         print(f"trained {a.train} in {time.time() - t0:.0f} s", flush=True)
+        models = [(params, basis, scale)]
         if a.save:
             a.save.write_bytes(pickle.dumps({"config": a.train,
                                              "main": (jax.tree_util.tree_map(np.asarray, params), basis, scale)}))
@@ -70,9 +72,9 @@ def main():
     res = {}
     for k in sorted(test):
         c = test[k]
-        preds = forecast(params, basis, scale, padded(c), 0, dt, False)
-        ux = np.mean([p[0] for p in preds], 0)[:N_CHECK]
-        uy = np.mean([p[1] for p in preds], 0)[:N_CHECK]
+        members = [forecast(*m, padded(c), 0, dt, False) for m in models]
+        ux = np.mean([np.mean([p[0] for p in ps], 0) for ps in members], 0)[:N_CHECK]
+        uy = np.mean([np.mean([p[1] for p in ps], 0) for ps in members], 0)[:N_CHECK]
         tx, ty = c.ux[CTX:CTX + N_CHECK], c.uy[CTX:CTX + N_CHECK]
         err = ((ux - tx) ** 2 + (uy - ty) ** 2).sum((1, 2))
         ref = ((tx - mux) ** 2 + (ty - muy) ** 2).sum((1, 2))
