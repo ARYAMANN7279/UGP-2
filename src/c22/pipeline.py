@@ -185,9 +185,11 @@ def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, 
         # The second model also serves unseen frequencies above the training range when the recipe says so (v5).
         low = low_model is not None and k not in train and (
             case.freq < recipe["low_f_below"] or case.freq > recipe.get("high_f_above", float("inf")))
-        model_args = low_model if low else (params, basis, scale)
-        per_seed = forecast(*model_args, case, 0, dt, adapt=_adapt_flag(arm))
-        model = (np.mean([p[0] for p in per_seed], axis=0), np.mean([p[1] for p in per_seed], axis=0))
+        # A list of low models is a pool (v7): each model's seed ensemble is averaged, then the models are averaged.
+        pool = low_model if (low and isinstance(low_model, list)) else [low_model if low else (params, basis, scale)]
+        members = [forecast(*m, case, 0, dt, adapt=_adapt_flag(arm)) for m in pool]
+        per_seed = [p for ms in members for p in ms]
+        model = tuple(np.mean([np.mean([p[i] for p in ms], axis=0) for ms in members], axis=0) for i in (0, 1))
         cyc = periodic_forecast(case.ux, case.uy, case.freq, dt, *mean)
         if cyc is not None and cyc[2] <= recipe["periodic_tol"]:
             preds[k] = cyc[:2]
@@ -197,7 +199,7 @@ def make_forecasts(recipe: dict, params, basis, scale, train: dict, test: dict, 
             src = {"source": "analog", "hindcast_nmse": got[2], "start": got[3]}
         else:
             preds[k] = model
-            src = {"source": "model", "config": recipe["config_low"] if low else recipe["config"],
+            src = {"source": "model", "config": (recipe.get("config_low_pool") or recipe["config_low"]) if low else recipe["config"],
                    "arm": arm, "adapted": arm != "plain"}
         if src["source"] != "model":
             # How far the neural forecast is from the one submitted, relative to the fluctuation energy.

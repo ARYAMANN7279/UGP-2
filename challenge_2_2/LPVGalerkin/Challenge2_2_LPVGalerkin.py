@@ -84,6 +84,12 @@ def main() -> None:
         params, basis, scale = saved["main"]
         low_model = saved["low"]
         print(f"(2) loaded {recipe['config']} from {args.load_model}", flush=True)
+        if recipe.get("config_low_pool"):
+            # Low-model pool (v7): the saved file must hold exactly these models, in this order.
+            assert saved.get("low_pool_configs") == recipe["config_low_pool"], "model.pkl holds another low-model pool"
+            low_model = saved["low_pool"]
+            two = False
+            print(f"    low-model pool: {recipe['config_low_pool']}", flush=True)
         if two and (low_model is None or saved["recipe"].get("config_low") != recipe["config_low"]):
             # The saved file has the main model only: train the low-frequency model, keep both.
             low_model = train_config(CONFIGS[recipe["config_low"]], train_list, None, pod, dt)
