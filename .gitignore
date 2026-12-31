@@ -24,3 +24,4 @@ runs/
 *.npz
 scratch/
 challenge_2_2/LPVGalerkin/results/
+admin/
