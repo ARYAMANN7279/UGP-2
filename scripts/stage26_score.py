@@ -1,0 +1,52 @@
+"""Stage 26: structured model vs its two controls, scored against the pre-registered claim rule.
+
+Usage: python scripts/stage26_score.py results/stage26
+Reads stage26_{a,b}_<splits>.json written by scripts/stage3_jax.py.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ARMS = ("galerkin_r30", "free_r30", "mlp_r30")
+IN, OUT = ("near_resonance_f0p25", "freq_interp"), ("freq_extrap_f0p5", "lowfreq_a30")
+d = Path(sys.argv[1])
+res = {}
+for f in sorted(d.glob("stage26_*.json")):
+    seedset = f.name.split("_")[1]
+    for split, cfgs in json.loads(f.read_text()).items():
+        res[(seedset, split)] = cfgs
+
+
+def get(seedset, split, cfg, arm):
+    r = res.get((seedset, split), {}).get(cfg, {})
+    if arm not in r:
+        return float("nan"), "missing" if not r else r.get("error", "")[-80:]
+    nonfinite = sum(sum(g[3]) for g in r.get("guarded", {}).get("guard_log", []))
+    return r[arm]["ensemble"]["mean_nmse"], nonfinite
+
+
+print(f"{'set':3s} {'split':22s} {'arm':8s} " + " ".join(f"{c:>14s}" for c in ARMS))
+for split in IN + OUT:
+    for s in ("a", "b"):
+        for arm in ("plain", "adapted", "guarded"):
+            row = [get(s, split, c, arm) for c in ARMS]
+            print(f"{s:3s} {split:22s} {arm:8s} " + " ".join(f"{v:10.4f}{'':4s}" if np.isfinite(v) else f"{str(v):>14s}" for v, _ in row))
+        print(f"{'':3s} {'':22s} {'nonfin':8s} " + " ".join(f"{str(get(s, split, c, 'guarded')[1]):>14s}" for c in ARMS))
+
+wins, total = 0, 0
+for split in OUT:
+    for s in ("a", "b"):
+        g = get(s, split, "galerkin_r30", "plain")[0]
+        for c in ARMS[1:]:
+            v = get(s, split, c, "plain")[0]
+            total += 1
+            wins += bool(np.isfinite(g) and (not np.isfinite(v) or g < v))
+print(f"\nclaim rule (structured beats both controls, plain arm, outside-range folds, both seed sets): {wins}/{total} -> "
+      + ("CLAIM HOLDS" if wins == total == 8 else "claim not shown"))
+for split in IN:
+    for s in ("a", "b"):
+        g = get(s, split, "galerkin_r30", "plain")[0]
+        print(f"in-range {s} {split}: control / structured = "
+              + ", ".join(f"{c} {get(s, split, c, 'plain')[0] / g:.2f}" for c in ARMS[1:]))
