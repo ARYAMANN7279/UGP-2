@@ -42,12 +42,17 @@ for split in OUT:
         g = get(s, split, "galerkin_r30", "plain")[0]
         for c in ARMS[1:]:
             r = res.get((s, split), {}).get(c, {})
-            if "plain" not in r:  # the run crashed or never ran: no result, so it cannot count for either side
+            if "plain" not in r and "every seed non-finite" in r.get("error", ""):
+                v = float("inf")  # every seed diverged: a real divergence, so the control loses (pre-registered)
+            elif "plain" not in r:  # the run crashed or never ran: no result, so it cannot count for either side
                 crashed.append(f"{s}/{split}/{c}")
                 continue
-            v = r["plain"]["ensemble"]["mean_nmse"]  # a non-finite value here is a real divergence: the control loses
+            else:
+                v = r["plain"]["ensemble"]["mean_nmse"]  # a non-finite value here is a real divergence: the control loses
             total += 1
-            wins += bool(np.isfinite(g) and (not np.isfinite(v) or g < v))
+            win = bool(np.isfinite(g) and (not np.isfinite(v) or g < v))
+            wins += win
+            print(f"  {s} {split:18s} vs {c:8s}: structured {g:.4f}  control {v:.4f}  -> {'structured' if win else 'control'}")
 verdict = "NOT EVALUABLE (runs crashed: " + ", ".join(crashed) + ")" if crashed else (
     "CLAIM HOLDS" if wins == total == 8 else "claim not shown")
 print(f"\nclaim rule (structured beats both controls, plain arm, outside-range folds, both seed sets): {wins}/{total} -> "

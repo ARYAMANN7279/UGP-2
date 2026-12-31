@@ -55,7 +55,7 @@ removes blow-up to infinity. It does not remove wrong dynamics.
 | Where physics enters | loss (penalty) | architecture (form of the equation) |
 | What you must know | the full governing equation F(x), evaluable at chosen states | only which structure F has: quadratic, energy-preserving advection, dissipation, saturation |
 | Guarantee | approximate, where collocated | exact for every weight value: energy-neutral advection, bounded trajectories |
-| Out of range | depends on collocation coverage | structure holds everywhere; accuracy still not guaranteed |
+| Out of range | depends on collocation coverage | structure holds everywhere; accuracy still not guaranteed (Stage 26: a same-size black-box ODE was as accurate) |
 | Cost | extra Jacobian and residual evaluations per step | none; the model is smaller (11k parameters per seed) |
 | Can it learn unmodelled physics? | yes, the network is free | only within the imposed form |
 
@@ -67,15 +67,42 @@ saturation near a Hopf bifurcation) survive the projection. That makes them the 
 The two ideas are not exclusive. A PINODE-style residual could be added to our model using the vorticity transport equation on
 the grid, away from the body. That is a candidate extension.
 
-## 4. Evidence so far, and the test that is running
+## 4. Evidence: the controlled test (Stage 26)
 
-- Removing only the quadratic advection (`linear_r30` vs `galerkin_r30`, Stage 3) raised the held-out error from 0.020 to 0.033
-  (adapted) and from 0.230 to 0.667 (plain). On slow pitching it rose from 0.264 to 0.479.
-- More modes with the same structure (r = 60) blew up at f = 0.5 (NMSE 148), so structure does not replace choosing the dimension.
-- **Stage 26 (running, pre-registered in EXPERIMENTS.md).** The same data, integrator, loss and training, with the structure removed:
-  (a) the same polynomial equation with every constraint dropped, started from the identical initial vector field, and
-  (b) a black-box neural ODE of the same size. Both are run on two in-range and two out-of-range held-out folds, at two seed sets.
-  We will say "the structure is what makes it generalise" only if the structured model beats both controls in all 8 out-of-range comparisons.
+We trained three models with the same data, integrator, loss, optimiser and 120 epochs, on four held-out folds at two seed
+sets (5 seeds each), and wrote down beforehand what would count:
+
+- **PSNODE** (ours, the structured model above);
+- **unconstrained**: the same polynomial equation with every constraint removed (full matrices, no cubic term), started from
+  the identical initial vector field;
+- **black-box**: a neural ODE dz/dt = MLP(z, phi) with tanh layers and about the same number of parameters (11.6k vs 11.2k).
+
+Forecast error (NMSE over 130 steps, lower is better), plain forecasts with no per-case adaptation:
+
+| Held-out fold | Seeds | PSNODE | Unconstrained | Black-box |
+| --- | --- | --- | --- | --- |
+| near resonance f = 0.25 (in range) | A / B | **0.126 / 0.150** | diverged | 0.562 / 0.616 |
+| frequency interpolation (in range) | A / B | 0.342 / 0.360 | diverged | **0.268 / 0.171** |
+| f = 0.5 extrapolation (out of range) | A / B | 0.221 / 0.199 | diverged | **0.206 / 0.198** |
+| slow pitching at 30 deg (out of range) | A / B | 0.577 / 0.643 | diverged | **0.484 / 0.597** |
+
+What this shows:
+
+1. **The constraints are what make the polynomial model work.** Removing them, with nothing else changed, made every seed blow up
+   on every case. The energy structure is not decoration: without it this model class is unusable.
+2. **It does not show that the structure is what makes the model generalise.** Our pre-set rule needed PSNODE to beat both controls
+   in all 8 out-of-range comparisons. It beat the unconstrained model 4/4, but the black-box network matched or beat it 4/4
+   (by 0.3% to 16%). A black-box model whose output is bounded by tanh layers is also stable here, for a different reason.
+3. **PSNODE is clearly better near resonance** (4 to 4.5 times lower error), the in-range regime where the wake locks to the pitching.
+4. **With per-case adaptation (what the submission uses) the picture is mixed:** at f = 0.5 the black-box model halves the error
+   (0.017 vs 0.031 to 0.035); on slow pitching PSNODE is better (0.44 to 0.50 vs 0.79 to 0.96), where adapting the black-box model makes it worse.
+
+So the honest claim is: structure buys guaranteed stability and interpretability (energy budget, growth and saturation terms you can
+read off), and accuracy comparable to an equally sized black-box model, better near resonance and worse in some extrapolation cases.
+Combining them, for example a structured core with a small bounded black-box correction, is the natural next test.
+
+Earlier evidence, from Stage 3: removing only the quadratic advection (`linear_r30`) raised the held-out error from 0.230 to 0.667
+(plain), and more modes with the same structure (r = 60) blew up at f = 0.5 (NMSE 148), so structure does not replace choosing the dimension.
 
 ## 5. Applications beyond the pitching airfoil
 

@@ -1,0 +1,131 @@
+[{"stream_name":"stderr","time":9.387243013,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.387318175,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.387330527,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.387342005,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.16730354,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.167354458,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.167361248,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.167366163,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.597918371,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":11.801585513,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":11.801636638,"data":"\n"}
+,{"stream_name":"stderr","time":11.801641603,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stdout","time":22.808626524,"data":"ca6ea83 Stage 26 pre-registered: structured model vs unconstrained and black-box neural ODE controls\n"}
+,{"stream_name":"stdout","time":23.012007489,"data":"ca6ea83 Stage 26 pre-registered: structured model vs unconstrained and black-box neural ODE controls\n"}
+,{"stream_name":"stdout","time":51.425801321,"data":"ok {'structured': 11161, 'free': 8370, 'mlp': 11550} init mismatch 2.9802322387695312e-08\n"}
+,{"stream_name":"stdout","time":51.629590658,"data":"ok {'structured': 11161, 'free': 8370, 'mlp': 11550} init mismatch 2.9802322387695312e-08\n"}
+,{"stream_name":"stdout","time":56.951055279,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":57.153764493,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":64.883549219,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":65.086080122,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":2650.051388123,"data":"freq_extrap_f0p5 galerkin_r30 plain: ens_nmse=0.1986 amp=0.743 cos=0.851 seed_nmse=0.2475+-0.0253\n"}
+,{"stream_name":"stdout","time":2650.27349541,"data":"freq_extrap_f0p5 galerkin_r30 plain: ens_nmse=0.1986 amp=0.743 cos=0.851 seed_nmse=0.2475+-0.0253\n"}
+,{"stream_name":"stdout","time":2886.699975731,"data":"freq_extrap_f0p5 galerkin_r30 adapted: ens_nmse=0.0309 amp=0.967 cos=0.982 seed_nmse=0.0538+-0.0087\n"}
+,{"stream_name":"stdout","time":2886.906089868,"data":"freq_extrap_f0p5 galerkin_r30 adapted: ens_nmse=0.0309 amp=0.967 cos=0.982 seed_nmse=0.0538+-0.0087\n"}
+,{"stream_name":"stdout","time":3113.477526749,"data":"freq_extrap_f0p5 galerkin_r30 guard fired: []\n"}
+,{"stream_name":"stdout","time":3113.477569297,"data":"freq_extrap_f0p5 galerkin_r30 guarded: ens_nmse=0.0309 amp=0.967 cos=0.982 seed_nmse=0.0538+-0.0087\n"}
+,{"stream_name":"stdout","time":3113.477673544,"data":"  galerkin_r30 took 2958s\n"}
+,{"stream_name":"stdout","time":3113.682465483,"data":"freq_extrap_f0p5 galerkin_r30 guard fired: []\n"}
+,{"stream_name":"stdout","time":3113.682508719,"data":"freq_extrap_f0p5 galerkin_r30 guarded: ens_nmse=0.0309 amp=0.967 cos=0.982 seed_nmse=0.0538+-0.0087\n"}
+,{"stream_name":"stdout","time":3113.68251513,"data":"  galerkin_r30 took 2958s\n"}
+,{"stream_name":"stdout","time":3634.767484613,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":3634.769849215,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":3634.769879771,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":3634.769886599,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":3634.769892702,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":3634.769898775,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":3634.769904685,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":3634.769910643,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":3634.769916737,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":3634.769938871,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":3634.981065155,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":3634.98109888,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":3634.981106454,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":3634.981113624,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":3634.981119795,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":3634.981126065,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":3634.981132852,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":3634.981139263,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":3634.981146133,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":3634.981152336,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":4128.892569155,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":4128.893530025,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":4128.893554935,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":4128.893561103,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":4128.893566615,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":4128.89357207,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":4128.893577265,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":4128.893582564,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":4128.893587916,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":4128.893592944,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":4129.10298402,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":4129.10301256,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":4129.103018003,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":4129.103022629,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":4129.103027192,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":4129.103031533,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":4129.103036192,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":4129.103040515,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":4129.10304477,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":4129.10304922,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":6692.478729144,"data":"lowfreq_a30 galerkin_r30 plain: ens_nmse=0.6426 amp=0.735 cos=0.331 seed_nmse=0.8371+-0.1386\n"}
+,{"stream_name":"stdout","time":6692.684339551,"data":"lowfreq_a30 galerkin_r30 plain: ens_nmse=0.6426 amp=0.735 cos=0.331 seed_nmse=0.8371+-0.1386\n"}
+,{"stream_name":"stdout","time":6992.826152534,"data":"lowfreq_a30 galerkin_r30 adapted: ens_nmse=0.5049 amp=0.817 cos=0.415 seed_nmse=0.6689+-0.0554\n"}
+,{"stream_name":"stdout","time":6993.03380884,"data":"lowfreq_a30 galerkin_r30 adapted: ens_nmse=0.5049 amp=0.817 cos=0.415 seed_nmse=0.6689+-0.0554\n"}
+,{"stream_name":"stdout","time":7286.487436371,"data":"lowfreq_a30 galerkin_r30 guard fired: [('a30_f0p05', 170, [False, True, True, False, False], [False, False, False, False, False])]\n"}
+,{"stream_name":"stdout","time":7286.487476382,"data":"lowfreq_a30 galerkin_r30 guarded: ens_nmse=0.4848 amp=0.811 cos=0.429 seed_nmse=0.6507+-0.0740\n"}
+,{"stream_name":"stdout","time":7286.487482468,"data":"  galerkin_r30 took 3091s\n"}
+,{"stream_name":"stdout","time":7286.693020428,"data":"lowfreq_a30 galerkin_r30 guard fired: [('a30_f0p05', 170, [False, True, True, False, False], [False, False, False, False, False])]\n"}
+,{"stream_name":"stdout","time":7286.693059696,"data":"lowfreq_a30 galerkin_r30 guarded: ens_nmse=0.4848 amp=0.811 cos=0.429 seed_nmse=0.6507+-0.0740\n"}
+,{"stream_name":"stdout","time":7286.693066238,"data":"  galerkin_r30 took 3091s\n"}
+,{"stream_name":"stdout","time":7800.906061152,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":7800.90784453,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":7800.907873087,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":7800.907879972,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":7800.907885984,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":7800.907892099,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":7800.907897839,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":7800.90790399,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":7800.907909892,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":7800.907956267,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":7801.119367717,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":7801.119396603,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":7801.119402605,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":7801.119408231,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":7801.119413427,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":7801.119418693,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":7801.119423927,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":7801.119429167,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":7801.119434238,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":7801.119439361,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":8274.411039558,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":8274.411736652,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":8274.41176207,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":8274.411769015,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":8274.411774585,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":8274.411780061,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":8274.411785515,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":8274.411790804,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":8274.41179613,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":8274.411801221,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":8274.640314874,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":8274.64034949,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":8274.640355934,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":8274.640361781,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":8274.640368007,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":8274.640373065,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":8274.640377809,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 131, in forecast\n"}
+,{"stream_name":"stdout","time":8274.640382761,"data":"    n_phi = params[\"mu_W\"].shape[-1]\n"}
+,{"stream_name":"stdout","time":8274.640388269,"data":"            ~~~~~~^^^^^^^^\n"}
+,{"stream_name":"stdout","time":8274.640393145,"data":"KeyError: 'mu_W'\n"}
+,{"stream_name":"stdout","time":8279.790780349,"data":"shard freq_extrap_f0p5,lowfreq_a30 done in 8223s\n"}
+,{"stream_name":"stdout","time":8279.99451973,"data":"shard freq_extrap_f0p5,lowfreq_a30 done in 8223s\n"}
+,{"stream_name":"stderr","time":8284.917787212,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":8284.917827635,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":8285.132183804,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":8285.132220951,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":8286.118435487,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":8286.220339372,"data":"[NbConvertApp] Writing 7228 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":8289.507250432,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":8290.194448507,"data":"[NbConvertApp] Writing 281309 bytes to __results__.html\n"}
+]

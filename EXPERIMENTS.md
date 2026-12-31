@@ -1276,3 +1276,22 @@ real forecast path (plain and guarded) on both controls and gates the jobs. Reru
 controls only (`STAGE3_CONFIGS=free_r30,mlp_r30`), same splits, seeds, arms, epochs and data; outputs
 `stage26r_*.json`, merged with the structured results by `scripts/stage26_score.py`.
 The claim rule and the predictions above are unchanged.
+
+## Stage 26 outcome (31 Dec 2026): claim not shown, 4/8
+Plain forecasts, NMSE (seed set A / B). PSNODE = galerkin_r30; free = unconstrained polynomial; mlp = black-box neural ODE.
+
+| fold | PSNODE | free | mlp |
+| --- | --- | --- | --- |
+| near_resonance_f0p25 (in) | 0.1264 / 0.1504 | every seed diverged | 0.5622 / 0.6162 |
+| freq_interp (in) | 0.3423 / 0.3604 | every seed diverged | 0.2683 / 0.1712 |
+| freq_extrap_f0p5 (out) | 0.2214 / 0.1986 | every seed diverged | 0.2064 / 0.1980 |
+| lowfreq_a30 (out) | 0.5770 / 0.6426 | every seed diverged | 0.4844 / 0.5974 |
+
+Guarded arm (adapted with fall-back), out of range: f0p5 PSNODE 0.0350 / 0.0309 vs mlp 0.0171 / 0.0172; lowfreq_a30
+PSNODE 0.4357 / 0.4848 vs mlp 0.6578 / 0.7494.
+
+Rule: PSNODE beats free 4/4 (free diverges) and loses to mlp 4/4 -> 4/8, **claim not shown**. Predictions: "controls within 2x in
+range" failed (free diverged; mlp 4.1-4.5x worse near resonance, better on interpolation); "outside, >=1.5x worse or divergent"
+held for free and failed for mlp. Conclusion: the constraints are necessary for the polynomial model to be stable; they are not
+shown to be what makes the model generalise, since a same-size tanh-bounded black-box ODE is about as accurate. Lead (not
+pre-registered, no submission change): the mlp's adapted forecasts halve the f = 0.5 error, while PSNODE is better on slow pitching.

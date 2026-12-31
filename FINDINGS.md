@@ -75,6 +75,12 @@ Held out `a30_f0p5` and ask for a frequency above any in training (`freq_extrap_
 window of 34.96. The adaptation guard fired on 2 of 5 seeds, but the unadapted forecasts it falls back to diverge as well. Which seeds survive depends on the seed set, so
 the same method can look fine or fail on identical data. For the paper: report results over several seed sets, and treat extrapolation in the pitching frequency as an open problem.
 
+## 7. What the structure buys (Stage 26, 31 Dec 2026)
+With the same data, integrator, loss and training, removing the energy constraints (same polynomial form, full matrices, no cubic
+term) made every seed diverge on all four held-out folds. A black-box neural ODE of the same size, bounded by tanh layers, was stable
+and about as accurate: better on 4/4 out-of-range plain comparisons (by 0.3-16%), 4x worse near resonance. So structure is necessary
+for this model class and gives an interpretable energy budget, but the data do not support "structure is why it generalises".
+
 ## Status
 
 - Submission candidate: `results/submission/Challenge2_2_test_LPVGalerkin.h5`, v4 (16 periodic, 4 replay, 11 model; the two unseen slow cases use the spectral-loss model).

@@ -1,0 +1,97 @@
+[{"stream_name":"stderr","time":12.829201849,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.829338828000001,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.829344679,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.829347636,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":13.789757675,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":13.789802681,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":13.789807343,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":13.789811056,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":15.378280547,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":15.581371398,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":15.581407275,"data":"\n"}
+,{"stream_name":"stderr","time":15.581412285999999,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stdout","time":26.411018945,"data":"09bb108 Stage 26: controls crashed in forecast (mu_W); fix, forecast-path test, scorer marks crashes not evaluable, control-only rerun pre-registered\n"}
+,{"stream_name":"stdout","time":26.617078661,"data":"09bb108 Stage 26: controls crashed in forecast (mu_W); fix, forecast-path test, scorer marks crashes not evaluable, control-only rerun pre-registered\n"}
+,{"stream_name":"stdout","time":59.038040118,"data":"ok {'structured': 11161, 'free': 8370, 'mlp': 11550} init mismatch 2.9802322387695312e-08\n"}
+,{"stream_name":"stdout","time":59.242461285,"data":"ok {'structured': 11161, 'free': 8370, 'mlp': 11550} init mismatch 2.9802322387695312e-08\n"}
+,{"stream_name":"stdout","time":100.826680889,"data":"ok forecast path n_phi structured 2\n"}
+,{"stream_name":"stdout","time":101.035263417,"data":"ok forecast path n_phi structured 2\n"}
+,{"stream_name":"stdout","time":106.105606381,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":106.30939458,"data":"jax devices: [CpuDevice(id=0)] | torch cuda: False\n"}
+,{"stream_name":"stdout","time":115.601386977,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":115.80514563,"data":"parity (relative max error): {'rollout': 4.2839400293814833e-07, 'grad_W_skew': 1.3776794958175742e-06, 'grad_L_diss': 3.532249763793516e-07, 'grad_U_adv': 9.408648793396424e-07}\n"}
+,{"stream_name":"stdout","time":791.631276339,"data":"near_resonance_f0p25 free_r30 plain: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":791.837275441,"data":"near_resonance_f0p25 free_r30 plain: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":877.862872707,"data":"near_resonance_f0p25 free_r30 adapted: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":878.068615946,"data":"near_resonance_f0p25 free_r30 adapted: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":891.281406437,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":891.282555404,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":891.282601902,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":891.282606571,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":891.28260953,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":891.282613404,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":891.282634467,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 155, in forecast\n"}
+,{"stream_name":"stdout","time":891.282639289,"data":"    raise ValueError(f\"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}\")\n"}
+,{"stream_name":"stdout","time":891.282644343,"data":"ValueError: every seed non-finite for a25_f0p25 @ 100\n"}
+,{"stream_name":"stdout","time":891.485151079,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":891.485196555,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":891.485201359,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":891.48520476,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":891.485207876,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":891.485210773,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":891.485213761,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 155, in forecast\n"}
+,{"stream_name":"stdout","time":891.485216567,"data":"    raise ValueError(f\"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}\")\n"}
+,{"stream_name":"stdout","time":891.48521968,"data":"ValueError: every seed non-finite for a25_f0p25 @ 100\n"}
+,{"stream_name":"stdout","time":1409.066857949,"data":"near_resonance_f0p25 mlp_r30 plain: ens_nmse=0.6162 amp=0.810 cos=0.806 seed_nmse=0.6814+-0.1389\n"}
+,{"stream_name":"stdout","time":1409.272727523,"data":"near_resonance_f0p25 mlp_r30 plain: ens_nmse=0.6162 amp=0.810 cos=0.806 seed_nmse=0.6814+-0.1389\n"}
+,{"stream_name":"stdout","time":1483.346679268,"data":"near_resonance_f0p25 mlp_r30 adapted: ens_nmse=0.0081 amp=1.003 cos=0.995 seed_nmse=0.0106+-0.0026\n"}
+,{"stream_name":"stdout","time":1483.552671818,"data":"near_resonance_f0p25 mlp_r30 adapted: ens_nmse=0.0081 amp=1.003 cos=0.995 seed_nmse=0.0106+-0.0026\n"}
+,{"stream_name":"stdout","time":1556.409542528,"data":"near_resonance_f0p25 mlp_r30 guard fired: []\n"}
+,{"stream_name":"stdout","time":1556.409591095,"data":"near_resonance_f0p25 mlp_r30 guarded: ens_nmse=0.0081 amp=1.003 cos=0.995 seed_nmse=0.0106+-0.0026\n"}
+,{"stream_name":"stdout","time":1556.409599846,"data":"  mlp_r30 took 665s\n"}
+,{"stream_name":"stdout","time":1556.614508113,"data":"near_resonance_f0p25 mlp_r30 guard fired: []\n"}
+,{"stream_name":"stdout","time":1556.614588155,"data":"near_resonance_f0p25 mlp_r30 guarded: ens_nmse=0.0081 amp=1.003 cos=0.995 seed_nmse=0.0106+-0.0026\n"}
+,{"stream_name":"stdout","time":1556.614595239,"data":"  mlp_r30 took 665s\n"}
+,{"stream_name":"stdout","time":2166.550930464,"data":"freq_interp free_r30 plain: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":2166.756537886,"data":"freq_interp free_r30 plain: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":2334.871534096,"data":"freq_interp free_r30 adapted: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":2335.078127822,"data":"freq_interp free_r30 adapted: ens_nmse=nan amp=nan cos=nan seed_nmse=nan+-nan\n"}
+,{"stream_name":"stdout","time":2349.232373699,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":2349.233267551,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":2349.233289051,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":2349.233292866,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":2349.233295905,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":2349.233298834,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":2349.233301698,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 155, in forecast\n"}
+,{"stream_name":"stdout","time":2349.233304408,"data":"    raise ValueError(f\"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}\")\n"}
+,{"stream_name":"stdout","time":2349.233307331,"data":"ValueError: every seed non-finite for a25_f0p2 @ 100\n"}
+,{"stream_name":"stdout","time":2349.435313381,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":2349.43535009,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 215, in main\n"}
+,{"stream_name":"stdout","time":2349.435355571,"data":"    res[tag] = evaluate(params, basis, scale, [train[k] for k in val_keys], windows, mean, dt, adapt, tag)\n"}
+,{"stream_name":"stdout","time":2349.435360203,"data":"               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":2349.435374949,"data":"  File \"/tmp/UGP-2/scripts/stage3_jax.py\", line 116, in evaluate\n"}
+,{"stream_name":"stdout","time":2349.435379597,"data":"    preds = forecast(params, basis, scale, c, w, dt, adapt)\n"}
+,{"stream_name":"stdout","time":2349.435383818,"data":"  File \"/tmp/UGP-2/src/c22/pipeline.py\", line 155, in forecast\n"}
+,{"stream_name":"stdout","time":2349.435388117,"data":"    raise ValueError(f\"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}\")\n"}
+,{"stream_name":"stdout","time":2349.435392688,"data":"ValueError: every seed non-finite for a25_f0p2 @ 100\n"}
+,{"stream_name":"stdout","time":2868.242769355,"data":"freq_interp mlp_r30 plain: ens_nmse=0.1712 amp=0.765 cos=0.855 seed_nmse=0.2581+-0.1442\n"}
+,{"stream_name":"stdout","time":2868.447506513,"data":"freq_interp mlp_r30 plain: ens_nmse=0.1712 amp=0.765 cos=0.855 seed_nmse=0.2581+-0.1442\n"}
+,{"stream_name":"stdout","time":3009.823526043,"data":"freq_interp mlp_r30 adapted: ens_nmse=0.0172 amp=0.980 cos=0.984 seed_nmse=0.0311+-0.0121\n"}
+,{"stream_name":"stdout","time":3010.030644454,"data":"freq_interp mlp_r30 adapted: ens_nmse=0.0172 amp=0.980 cos=0.984 seed_nmse=0.0311+-0.0121\n"}
+,{"stream_name":"stdout","time":3154.209728188,"data":"freq_interp mlp_r30 guard fired: []\n"}
+,{"stream_name":"stdout","time":3154.209777758,"data":"freq_interp mlp_r30 guarded: ens_nmse=0.0172 amp=0.980 cos=0.984 seed_nmse=0.0311+-0.0121\n"}
+,{"stream_name":"stdout","time":3154.209786817,"data":"  mlp_r30 took 803s\n"}
+,{"stream_name":"stdout","time":3154.415887535,"data":"freq_interp mlp_r30 guard fired: []\n"}
+,{"stream_name":"stdout","time":3154.41611265,"data":"freq_interp mlp_r30 guarded: ens_nmse=0.0172 amp=0.980 cos=0.984 seed_nmse=0.0311+-0.0121\n"}
+,{"stream_name":"stdout","time":3154.416141694,"data":"  mlp_r30 took 803s\n"}
+,{"stream_name":"stdout","time":3160.031244303,"data":"shard near_resonance_f0p25,freq_interp done in 3054s\n"}
+,{"stream_name":"stdout","time":3160.234703237,"data":"shard near_resonance_f0p25,freq_interp done in 3054s\n"}
+,{"stream_name":"stderr","time":3164.62969348,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3164.629732255,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3164.850568857,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3164.850604812,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3165.959148257,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3166.060332732,"data":"[NbConvertApp] Writing 6285 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3169.57259995,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3170.301647361,"data":"[NbConvertApp] Writing 280465 bytes to __results__.html\n"}
+]
