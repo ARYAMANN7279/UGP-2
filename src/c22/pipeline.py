@@ -111,6 +111,15 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
     return params, basis, scale
 
 
+def n_phi_of(params) -> int:
+    """Number of kinematic inputs a trained model expects (structured model or a Stage 26 control)."""
+    if "mu_W" in params:
+        return params["mu_W"].shape[-1]
+    if "f_W" in params:
+        return params["f_W"].shape[-1]
+    return params["mlp_W1"].shape[-2] - params["mlp_W3"].shape[-1]
+
+
 def forecast(params, basis, scale, case, start: int, dt: float, adapt):
     """Per-seed velocity forecasts [(ux, uy)] for 130 steps after a 70-frame hindcast at `start`.
 
@@ -128,7 +137,7 @@ def forecast(params, basis, scale, case, start: int, dt: float, adapt):
             raise ValueError(f"every seed non-finite for {case.alpha_name}_{case.freq_name} @ {start}")
         return [unflatten_case_velocities(basis.decode(zi * scale), ny, nx) for zi in z[ok]]
     att = "att_Wv" in params
-    n_phi = params["mu_W"].shape[-1]
+    n_phi = n_phi_of(params)
     mem = not att and n_phi == 2 + len(MEMORY_LAGS)  # trained with delayed-angle features
     a0 = not att and n_phi == 3  # Stage 20: trained with the mean angle as an input
     z_h = (basis.encode(flatten_case_velocities(case, start, start + 70)) / scale).astype(np.float32)

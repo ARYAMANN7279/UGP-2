@@ -26,3 +26,25 @@ for kind in ("free", "mlp"):
     out = J.predict(a, z0, phi, 0.1)
     assert out.shape == (2, 4, 11, r) and np.isfinite(np.asarray(out)).all()
 print("ok", {"structured": size(s), "free": size(free), "mlp": size(mlp)}, "init mismatch", d)
+
+# The real forecast path (pipeline.forecast, plain and guarded) must run on the controls: Stage 26's first run
+# trained them and then crashed here because the forecast read the input count from a structured-only parameter.
+from c22 import pipeline as P  # noqa: E402
+from c22.baselines import PODBasis  # noqa: E402
+from c22.data import CaseTrajectory  # noqa: E402
+
+ny = nx = 6
+nt = 220
+t = np.arange(nt) * 0.1
+case = CaseTrajectory("a30", "f0p2", 30.0, 0.2, rng.standard_normal((nt, ny, nx)), rng.standard_normal((nt, ny, nx)),
+                      30 - 5 * np.sin(2 * np.pi * 0.2 * t), -10 * np.pi * 0.2 * np.cos(2 * np.pi * 0.2 * t),
+                      np.zeros((nt, 51)), np.zeros((nt, 51)))
+modes = np.linalg.qr(rng.standard_normal((2 * ny * nx, r)))[0]
+basis = PODBasis(np.zeros(2 * ny * nx), modes, np.ones(r))
+for kind in ("free", "mlp"):
+    q = J.fit(np.asarray(z0), np.asarray(phi), np.asarray(tgt), r=r, n_quad=6, quad=True, seeds=[1, 2], epochs=1, lr=1e-3, dt=0.1, control=kind)
+    assert P.n_phi_of(q) == 2, (kind, P.n_phi_of(q))
+    for arm in ("plain", "guarded"):
+        out = P.forecast(q, basis, 1.0, case, 0, 0.1, adapt=arm)
+        assert len(out) >= 1 and np.isfinite(np.asarray(out[0][0])).all(), (kind, arm)
+print("ok forecast path", "n_phi structured", P.n_phi_of(J.init_params(key, r, 2, 6, True)))

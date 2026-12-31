@@ -1263,3 +1263,16 @@ Evidence for adoption: Stage 25a (pool better than weight 0.3 on all four held-o
 on the two-set mean). Not adopted yet: a submission change needs the user's decision. If adopted, v6 is kept in results/submission/previous/.
 
 v7 adopted (31 Dec 2026) on the user's instruction to use the best option. v6 kept in `results/submission/previous/v6_spec3_low/`; `recipe.json` = `recipe_v7.json`.
+
+## Stage 26 first run: controls crashed, rerun (31 Dec 2026)
+All four jobs finished, but both controls (free_r30, mlp_r30) crashed after training, in every fold and seed set:
+`pipeline.forecast` read the model's input count from `params["mu_W"]`, which only the structured model has.
+The structured model's results are valid and are kept. The scorer's first version counted the missing control
+results as structured wins and printed "CLAIM HOLDS"; that verdict is void. The scorer now marks a crashed run as
+"not evaluable" (a control that runs and diverges still counts as a loss for the control, as pre-registered).
+
+Fix: `pipeline.n_phi_of(params)` reads the input count from any model type; `tests/test_controls.py` now runs the
+real forecast path (plain and guarded) on both controls and gates the jobs. Rerun: jobs `ugp2-c22-s26r-{in,out}-{a,b}`,
+controls only (`STAGE3_CONFIGS=free_r30,mlp_r30`), same splits, seeds, arms, epochs and data; outputs
+`stage26r_*.json`, merged with the structured results by `scripts/stage26_score.py`.
+The claim rule and the predictions above are unchanged.
