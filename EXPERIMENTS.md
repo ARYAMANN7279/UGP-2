@@ -1261,3 +1261,5 @@ are and say the structure is not shown to be the cause. No submission change fol
 a28 mean 0.0240 (limit 0.0268; v6 0.0244; the weight-0.6 member alone 0.0250). Prediction (changes under 1%) held.
 Evidence for adoption: Stage 25a (pool better than weight 0.3 on all four held-out tests, -2% to -12%; on the main test a tie with weight 0.6
 on the two-set mean). Not adopted yet: a submission change needs the user's decision. If adopted, v6 is kept in results/submission/previous/.
+
+v7 adopted (31 Dec 2026) on the user's instruction to use the best option. v6 kept in `results/submission/previous/v6_spec3_low/`; `recipe.json` = `recipe_v7.json`.

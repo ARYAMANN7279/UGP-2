@@ -23,7 +23,12 @@
   ],
   "analog_max_hindcast_nmse": 0.005,
   "config_low": "galerkin_r30_spec3_dense",
-  "high_f_above": 0.5
+  "high_f_above": 0.5,
+  "config_low_pool": [
+   "galerkin_r30_spec_dense",
+   "galerkin_r30_spec3_dense",
+   "galerkin_r30_spec6_dense"
+  ]
  },
  "sources": {
   "a25_f0p05": {
@@ -96,17 +101,25 @@
    "source": "periodic",
    "check_nmse": 2.795877765426441e-05,
    "k": 8,
-   "model_vs_source_nmse": 0.022350350136879596
+   "model_vs_source_nmse": 0.022089718911011042
   },
   "a28_f0p05": {
    "source": "model",
-   "config": "galerkin_r30_spec3_dense",
+   "config": [
+    "galerkin_r30_spec_dense",
+    "galerkin_r30_spec3_dense",
+    "galerkin_r30_spec6_dense"
+   ],
    "arm": "guarded",
    "adapted": true
   },
   "a28_f0p1": {
    "source": "model",
-   "config": "galerkin_r30_spec3_dense",
+   "config": [
+    "galerkin_r30_spec_dense",
+    "galerkin_r30_spec3_dense",
+    "galerkin_r30_spec6_dense"
+   ],
    "arm": "guarded",
    "adapted": true
   },
@@ -136,7 +149,11 @@
   },
   "a28_f0p6": {
    "source": "model",
-   "config": "galerkin_r30_spec3_dense",
+   "config": [
+    "galerkin_r30_spec_dense",
+    "galerkin_r30_spec3_dense",
+    "galerkin_r30_spec6_dense"
+   ],
    "arm": "guarded",
    "adapted": true
   },
@@ -208,7 +225,11 @@
   },
   "a30_f0p6": {
    "source": "model",
-   "config": "galerkin_r30_spec3_dense",
+   "config": [
+    "galerkin_r30_spec_dense",
+    "galerkin_r30_spec3_dense",
+    "galerkin_r30_spec6_dense"
+   ],
    "arm": "guarded",
    "adapted": true
   }
@@ -225,14 +246,14 @@
   "a25_f0p35": 0.02744945738351817,
   "a25_f0p4": 0.026386451504376525,
   "a25_f0p5": 0.027728425058692996,
-  "a25_f0p6": 0.05772696906410352,
-  "a28_f0p05": 0.08730559411246307,
-  "a28_f0p1": 0.05879816977854634,
+  "a25_f0p6": 0.06355037078748486,
+  "a28_f0p05": 0.09161737041801708,
+  "a28_f0p1": 0.05911650691890689,
   "a28_f0p15": 0.03702842702054563,
   "a28_f0p25": 0.1348382839367507,
   "a28_f0p35": 0.02442699331902512,
   "a28_f0p45": 0.05143186587615204,
-  "a28_f0p6": 0.08568916122999701,
+  "a28_f0p6": 0.09146813394665332,
   "a30_f0p05": 0.03154103045028765,
   "a30_f0p1": 0.029317236794631715,
   "a30_f0p15": 0.04074127484689182,
@@ -244,7 +265,7 @@
   "a30_f0p35": 0.03415709228207263,
   "a30_f0p4": 0.028810316289548065,
   "a30_f0p5": 0.018650916002592898,
-  "a30_f0p6": 0.14171777332080265
+  "a30_f0p6": 0.12316094700371685
  },
  "guard_log": [
   [
@@ -320,6 +341,42 @@
    ]
   ],
   [
+   "a25_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a25_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
    "a28_f0p05",
    0,
    [
@@ -328,6 +385,78 @@
     true,
     true,
     true
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p05",
+   0,
+   [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p05",
+   0,
+   [
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p1",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p1",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
    ],
    [
     false,
@@ -446,6 +575,42 @@
    ]
   ],
   [
+   "a28_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a28_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
    "a30_f0p15",
    0,
    [
@@ -507,7 +672,43 @@
     false,
     false,
     false,
+    false
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
     true
+   ],
+   [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  ],
+  [
+   "a30_f0p6",
+   0,
+   [
+    false,
+    false,
+    false,
+    false,
+    false
    ],
    [
     false,

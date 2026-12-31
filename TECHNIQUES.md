@@ -85,3 +85,4 @@ conditions are **not** allowed without asking the organisers first.
 - **29 Dec 2026 (evening):** Stage 24 scored. Spectral weight 0.6: main test 0.1949 / 0.1775 (mean 0.1862), fails the both-sets rule on A. Weight 0.3 on the 25 deg fold: 0.0877 / 0.0756, better than the current model. Both stronger weights beat the current spectral model on average, but no variant clears the pre-registered rule; v5 unchanged. Remaining queue needs new model code: #5, #7, #9, #14, #15.
 
 - **30 Dec 2026:** submission v6 adopted (user's decision after Stage 24; all four pre-set checks passed). The low model now uses spectral weight 0.3. v5 kept in `results/submission/previous/v5_spec01_low/`. Remaining queue needs new model code: #5, #7, #9, #14, #15.
+- **31 Dec 2026:** pooling the spectral-weight models (Stage 25) beat weight 0.3 on all four held-out tests; **submission v7** adopted. Stage 26 (structured model vs unconstrained and black-box controls) running.

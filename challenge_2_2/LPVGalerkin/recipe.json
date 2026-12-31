@@ -22,5 +22,10 @@
  ],
  "analog_max_hindcast_nmse": 0.005,
  "config_low": "galerkin_r30_spec3_dense",
- "high_f_above": 0.5
+ "high_f_above": 0.5,
+ "config_low_pool": [
+  "galerkin_r30_spec_dense",
+  "galerkin_r30_spec3_dense",
+  "galerkin_r30_spec6_dense"
+ ]
 }
