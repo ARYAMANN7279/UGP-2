@@ -9,6 +9,7 @@ import json, pickle, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))  # the pickles hold c22.baselines.PODBasis objects
 spec6_path, out = Path(sys.argv[1]), Path(sys.argv[2])
 v6 = pickle.loads((ROOT / "results/submission/model.pkl").read_bytes())
 v5 = pickle.loads((ROOT / "results/submission/previous/v5_spec01_low/model.pkl").read_bytes())
