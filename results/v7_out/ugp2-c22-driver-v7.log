@@ -1,0 +1,89 @@
+[{"stream_name":"stderr","time":10.214916377,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.215065678,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.215074376,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.215078646,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.038970064,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.03910186,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.039113528,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.039118216,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.480168163,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":12.684077697,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stderr","time":12.684108933,"data":"\n"}
+,{"stream_name":"stderr","time":12.684113755,"data":"Cloning into '/tmp/UGP-2'...\n"}
+,{"stream_name":"stdout","time":14.688680343,"data":"59b4d38 Stage 25b: pooled low-model file for the v7 candidate (weights 0.1, 0.3, 0.6)\n"}
+,{"stream_name":"stdout","time":14.891633671,"data":"59b4d38 Stage 25b: pooled low-model file for the v7 candidate (weights 0.1, 0.3, 0.6)\n"}
+,{"stream_name":"stdout","time":22.934235884,"data":"/kaggle/input\n"}
+,{"stream_name":"stdout","time":22.934276481,"data":"/kaggle/input/datasets\n"}
+,{"stream_name":"stdout","time":22.934286192,"data":"/kaggle/input/datasets/aryamannsrivastava\n"}
+,{"stream_name":"stdout","time":22.934290458,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-test-input-fixed\n"}
+,{"stream_name":"stdout","time":22.934294442,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":22.934298652,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data\n"}
+,{"stream_name":"stdout","time":22.934302861,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_grid.h5\n"}
+,{"stream_name":"stdout","time":22.934306723,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_parameters.h5\n"}
+,{"stream_name":"stdout","time":22.934310762,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":22.93431469,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_train.h5\n"}
+,{"stream_name":"stdout","time":23.136848475,"data":"/kaggle/input\n"}
+,{"stream_name":"stdout","time":23.136883766,"data":"/kaggle/input/datasets\n"}
+,{"stream_name":"stdout","time":23.136888806,"data":"/kaggle/input/datasets/aryamannsrivastava\n"}
+,{"stream_name":"stdout","time":23.136893187,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-test-input-fixed\n"}
+,{"stream_name":"stdout","time":23.136897198,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":23.136901129,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data\n"}
+,{"stream_name":"stdout","time":23.136905343,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_grid.h5\n"}
+,{"stream_name":"stdout","time":23.136909275,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_parameters.h5\n"}
+,{"stream_name":"stdout","time":23.136940592,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":23.136944919,"data":"/kaggle/input/datasets/aryamannsrivastava/ugp2-c22-data/Challenge2_2_train.h5\n"}
+,{"stream_name":"stdout","time":23.994483674,"data":"c439eeb70748aea5c75ec6b18a4c042bc7a259fd3db22b58ac39e6ae42f21155  /kaggle/input/datasets/aryamannsrivastava/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":24.203129381,"data":"c439eeb70748aea5c75ec6b18a4c042bc7a259fd3db22b58ac39e6ae42f21155  /kaggle/input/datasets/aryamannsrivastava/ugp2-c22-test-input-fixed/Challenge2_2_test_input.h5\n"}
+,{"stream_name":"stdout","time":46.788454336,"data":"(1) 16 training cases, 31 test cases, dt = 0.1\n"}
+,{"stream_name":"stdout","time":46.993352688,"data":"(1) 16 training cases, 31 test cases, dt = 0.1\n"}
+,{"stream_name":"stdout","time":106.928541177,"data":"(2) loaded galerkin_r30_dense from /tmp/UGP-2/results/candidates/v7_model.pkl\n"}
+,{"stream_name":"stdout","time":106.928617483,"data":"    low-model pool: ['galerkin_r30_spec_dense', 'galerkin_r30_spec3_dense', 'galerkin_r30_spec6_dense']\n"}
+,{"stream_name":"stdout","time":107.132516008,"data":"(2) loaded galerkin_r30_dense from /tmp/UGP-2/results/candidates/v7_model.pkl\n"}
+,{"stream_name":"stdout","time":107.132544069,"data":"    low-model pool: ['galerkin_r30_spec_dense', 'galerkin_r30_spec3_dense', 'galerkin_r30_spec6_dense']\n"}
+,{"stream_name":"stdout","time":110.07533134,"data":"    a25_f0p05: NMSE 0.0032\n"}
+,{"stream_name":"stdout","time":110.194759185,"data":"    a25_f0p1: NMSE 0.0031\n"}
+,{"stream_name":"stdout","time":110.278932768,"data":"    a25_f0p05: NMSE 0.0032\n"}
+,{"stream_name":"stdout","time":110.278990805,"data":"    a25_f0p1: NMSE 0.0031\n"}
+,{"stream_name":"stdout","time":110.316175332,"data":"    a25_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":110.427880343,"data":"    a25_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":110.51918011,"data":"    a25_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":110.51923587900001,"data":"    a25_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":110.546542222,"data":"    a25_f0p3: NMSE 0.0011\n"}
+,{"stream_name":"stdout","time":110.665486927,"data":"    a25_f0p35: NMSE 0.0030\n"}
+,{"stream_name":"stdout","time":110.749604702,"data":"    a25_f0p3: NMSE 0.0011\n"}
+,{"stream_name":"stdout","time":110.749639974,"data":"    a25_f0p35: NMSE 0.0030\n"}
+,{"stream_name":"stdout","time":110.780247669,"data":"    a25_f0p4: NMSE 0.0040\n"}
+,{"stream_name":"stdout","time":110.897423297,"data":"    a25_f0p5: NMSE 0.0070\n"}
+,{"stream_name":"stdout","time":110.983082032,"data":"    a25_f0p4: NMSE 0.0040\n"}
+,{"stream_name":"stdout","time":110.983115652,"data":"    a25_f0p5: NMSE 0.0070\n"}
+,{"stream_name":"stdout","time":111.009715909,"data":"    a30_f0p05: NMSE 0.0042\n"}
+,{"stream_name":"stdout","time":111.126206177,"data":"    a30_f0p1: NMSE 0.0027\n"}
+,{"stream_name":"stdout","time":111.212660815,"data":"    a30_f0p05: NMSE 0.0042\n"}
+,{"stream_name":"stdout","time":111.212730682,"data":"    a30_f0p1: NMSE 0.0027\n"}
+,{"stream_name":"stdout","time":111.242151785,"data":"    a30_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":111.352500684,"data":"    a30_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":111.444673861,"data":"    a30_f0p2: NMSE 0.0010\n"}
+,{"stream_name":"stdout","time":111.444712896,"data":"    a30_f0p25: NMSE 0.0008\n"}
+,{"stream_name":"stdout","time":111.471518968,"data":"    a30_f0p3: NMSE 0.0014\n"}
+,{"stream_name":"stdout","time":111.606813238,"data":"    a30_f0p35: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":111.674170652,"data":"    a30_f0p3: NMSE 0.0014\n"}
+,{"stream_name":"stdout","time":111.674203787,"data":"    a30_f0p35: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":111.728205014,"data":"    a30_f0p4: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":111.840915575,"data":"    a30_f0p5: NMSE 0.0019\n"}
+,{"stream_name":"stdout","time":111.841009899,"data":"(3) in-sample check: mean NMSE 0.0025, std 0.0016\n"}
+,{"stream_name":"stdout","time":111.931790601,"data":"    a30_f0p4: NMSE 0.0026\n"}
+,{"stream_name":"stdout","time":111.931848453,"data":"    a30_f0p5: NMSE 0.0019\n"}
+,{"stream_name":"stdout","time":111.931853576,"data":"(3) in-sample check: mean NMSE 0.0025, std 0.0016\n"}
+,{"stream_name":"stdout","time":979.890269622,"data":"(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}\n"}
+,{"stream_name":"stdout","time":980.095178228,"data":"(4) forecast 31 test cases: {'periodic': 16, 'analog': 4, 'model': 11}\n"}
+,{"stream_name":"stdout","time":980.152761622,"data":"(5) wrote /kaggle/working/Challenge2_2_test_LPVGalerkin.h5; total 951 s\n"}
+,{"stream_name":"stdout","time":980.355983412,"data":"(5) wrote /kaggle/working/Challenge2_2_test_LPVGalerkin.h5; total 951 s\n"}
+,{"stream_name":"stderr","time":984.660862906,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":984.660906159,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":984.865196446,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":984.865227227,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":985.85387828,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":985.949284772,"data":"[NbConvertApp] Writing 5672 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":989.205157582,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":989.849576658,"data":"[NbConvertApp] Writing 280783 bytes to __results__.html\n"}
+]
