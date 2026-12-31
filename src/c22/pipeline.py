@@ -42,6 +42,9 @@ CONFIGS = {
     "galerkin_r30_speclong_dense": dict(r=30, quad=True, stride=5, epochs=300, spec=0.1, horizon=100),
     "galerkin_r30_spec3_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.3),  # Stage 23: three times the spectral weight
     "galerkin_r30_spec6_dense": dict(r=30, quad=True, stride=4, epochs=300, spec=0.6),  # Stage 24: six times the spectral weight
+    # Stage 26: controls for galerkin_r30 without its physics structure (jax_lpv.init_control).
+    "free_r30": dict(r=30, quad=True, stride=15, epochs=120, control="free"),
+    "mlp_r30": dict(r=30, quad=True, stride=15, epochs=120, control="mlp"),
     # Stage 19: reservoir computing on the same 30 POD modes (src/c22/esn.py); no gradient training, no adaptation.
     "esn_r30": dict(r=30, esn=True),
 }
@@ -103,6 +106,7 @@ def train_config(cfg, train_list, t_end, pod, dt, seeds=SEEDS):
         noise=cfg.get("noise", 0.0),
         ramp=cfg.get("ramp", 0.4),
         spec=cfg.get("spec", 0.0),
+        control=cfg.get("control"),
     )
     return params, basis, scale
 

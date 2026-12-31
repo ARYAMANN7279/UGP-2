@@ -1229,3 +1229,27 @@ Against v6's weight 0.3: -1.6% and -7.1% on the main test, -12% and -7% on the 2
 Build the weight-0.6 low model on all training data (Kaggle job `ugp2-c22-driver-spec6`, about 7 h; training-only helper recipe `recipe_train_spec6.json`). With the existing weight-0.1 (v5 backup) and weight-0.3 (v6) low models, the three form a pool whose forecasts are averaged for the four low-model cases (candidate v7, recipe `config_low_pool`). Pass rules, set before the pool file exists: the four v6 checks (a)-(d) with v6 as the reference file, and the pooled self-check on the 28 degree blind inputs no worse than v6's 0.0244 by more than 10% (<= 0.0268). Prediction: passes; changes from v6 are under 1% of fluctuation energy per case.
 
 Stage 25b procedure (fixed before any result): when `ugp2-c22-driver-spec6` finishes, `scripts/build_pool_model.py` builds `results/candidates/v7_model.pkl` (pool of weights 0.1, 0.3, 0.6; main model unchanged); the Kaggle job `ugp2-c22-driver-v7` runs the driver with `recipe_v7.json` on it and writes the candidate file. Checks (a)-(d) use `scripts/check_low_swap.py` against the v6 file, and the pooled self-check is `scripts/bifurcation_selfcheck.py --part low_pool` (limit 0.0268 on the a28 mean). The member models' own self-checks are also recorded for the paper.
+
+## Stage 26: does the physics structure matter? (pre-registered 31 Dec 2026, before any run)
+
+Question (from Prof. Ranjan: how is our physics-structured neural ODE different from a physics-informed one): our model is
+`dz/dt = J(phi) z - L(phi) L(phi)^T z + mu(phi) z + f(phi) + N(z) z - gamma |z|^2 z`, where J and the quadratic factors are skew-symmetric,
+so neither the linear rotation nor the quadratic advection can change the energy |z|^2 (verified on the five trained submission seeds: |z.N(z)z| / (|z||N(z)z|) <= 1.7e-16),
+L L^T only removes energy, and the cubic term bounds it. A physics-informed neural ODE instead keeps a free network and adds an equation
+residual to the loss. We have no equation residual for the 2-D Navier-Stokes in POD coordinates with the moving body, so the fair test is the
+one below: same data, POD basis, inputs, RK4 integrator, loss, optimiser, epochs and adaptation, with the structure removed.
+
+Arms (all at stride 15 and 120 epochs, the Stage 3 setting, so all three fit one job):
+- `galerkin_r30`: the structured model (11,161 parameters per seed).
+- `free_r30`: the same polynomial equation with every constraint removed: full matrices in place of J - L L^T + mu and of the skew quadratic factors, no cubic term (8,370 parameters). It starts from exactly the structured model's initial vector field (unit test: difference 3e-8), so only the constraints differ.
+- `mlp_r30`: a black-box neural ODE, dz/dt = MLP(z, phi), two tanh layers of 80 (11,550 parameters).
+
+Folds: near_resonance_f0p25 and freq_interp (inside the training frequency range); freq_extrap_f0p5 and lowfreq_a30 (outside it). Two seed sets
+(2025-29 and 2030-34), so four Kaggle jobs: `ugp2-c22-s26-{in,out}-{a,b}`. Arms reported: plain, adapted, guarded (seed-ensemble NMSE) and the number of non-finite seeds.
+
+Predictions: inside the range, the controls are within a factor of 2 of the structured model. Outside it, both controls are at least 1.5 times worse
+in the plain arm, or diverge (non-finite or NMSE > 10) on at least one of the ten seeds per fold, while the structured model has no non-finite seed.
+
+Claim rule: "the structure is what makes the model generalise" is written in the paper and to Prof. Ranjan only if the structured model's plain
+ensemble NMSE beats both controls on both outside-range folds at both seed sets (8 of 8 comparisons). Otherwise we report the numbers as they
+are and say the structure is not shown to be the cause. No submission change follows from this stage.

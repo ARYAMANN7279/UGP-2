@@ -61,8 +61,65 @@ def init_params(key, r: int, n_phi: int, n_quad: int, quad: bool) -> dict:
     return p
 
 
+MLP_WIDTH = 80
+
+
+def init_control(key, r: int, n_phi: int, n_quad: int, kind: str) -> dict:
+    """Stage 26 controls for the structured model (same data, integrator, loss and optimiser).
+
+    "free": the same polynomial equation with the constraints removed: full matrices instead of J - L L^T + mu and
+            of the skew quadratic factors, no cubic term. It starts from the structured model's own initial vector field.
+    "mlp":  a black-box neural ODE, dz/dt = MLP(z, phi), with about as many parameters as the structured model."""
+    s = init_params(key, r, n_phi, n_quad, True)
+    if kind == "free":
+        A = s["W_skew"] - jnp.swapaxes(s["W_skew"], -1, -2)
+        L0 = MAX_DISS * jnp.tanh(s["L_diss"][0] / MAX_DISS)
+        return {"A_free": A.at[0].add(-L0 @ L0.T), "V_adv": s["V_adv"],
+                "U_free": s["U_adv"] - jnp.swapaxes(s["U_adv"], -1, -2), "f_W": s["f_W"], "f_b": s["f_b"]}
+    if kind == "mlp":
+        k1, k2, k3 = jax.random.split(key, 3)
+        d, h = r + n_phi, MLP_WIDTH
+        return {"mlp_W1": jax.random.normal(k1, (d, h)) / np.sqrt(d), "mlp_b1": jnp.zeros(h),
+                "mlp_W2": jax.random.normal(k2, (h, h)) / np.sqrt(h), "mlp_b2": jnp.zeros(h),
+                "mlp_W3": jax.random.normal(k3, (h, r)) * (0.1 / np.sqrt(h)), "mlp_b3": jnp.zeros(r)}
+    raise ValueError(kind)
+
+
+def _control_rhs(p: dict, z, ph):
+    bounded = 2.5 * jnp.tanh(ph / 2.5)
+    if "mlp_W1" in p:
+        x = jnp.concatenate([z * np.sqrt(z.shape[-1]), bounded], axis=-1)  # z has unit rms norm: scale to unit entries
+        x = jnp.tanh(x @ p["mlp_W1"] + p["mlp_b1"])
+        return jnp.tanh(x @ p["mlp_W2"] + p["mlp_b2"]) @ p["mlp_W3"] + p["mlp_b3"]
+    w = jnp.concatenate([jnp.ones_like(bounded[:, :1]), bounded], axis=-1)
+    out = jnp.einsum("bm,mij,bj->bi", w, p["A_free"], z) + ph @ p["f_W"].T + p["f_b"]
+    return out + jnp.einsum("bk,kij,bj->bi", z @ p["V_adv"].T, p["U_free"], z)
+
+
+def _control_rollout(p: dict, z0, phi, dt: float):
+    """The same 2-substep RK4 with linearly interpolated kinematics as `rollout`, without the cubic flow."""
+    h = dt / 2.0
+
+    def step(z, ends):
+        a, b = ends
+        ph = [(1 - s) * a + s * b for s in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        for i in (0, 2):
+            k1 = _control_rhs(p, z, ph[i])
+            k2 = _control_rhs(p, z + 0.5 * h * k1, ph[i + 1])
+            k3 = _control_rhs(p, z + 0.5 * h * k2, ph[i + 1])
+            k4 = _control_rhs(p, z + h * k3, ph[i + 2])
+            z = z + (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+        return z, z
+
+    ends = (jnp.swapaxes(phi[:, :-1], 0, 1), jnp.swapaxes(phi[:, 1:], 0, 1))
+    _, preds = jax.lax.scan(step, z0, ends)
+    return jnp.swapaxes(preds, 0, 1)
+
+
 def rollout(p: dict, z0, phi, dt: float, hist=None):
     """z0 [B, r], phi [B, H+1, n_phi] -> predictions [B, H, r] (2-substep RK4 + exact cubic flow)."""
+    if "A_free" in p or "mlp_W1" in p:  # Stage 26 controls; the structured model's path below is unchanged
+        return _control_rollout(p, z0, phi, dt)
     if "att_Wv" in p:
         c = context(p, hist)
         phi = jnp.concatenate([phi, jnp.broadcast_to(c[:, None], (*phi.shape[:2], c.shape[-1]))], axis=-1)
@@ -161,11 +218,13 @@ def _train_step(params, state, z0, phi, tgt, sample_w, h_mask, lr, dt, hist=None
     return jax.vmap(one)(params, state, z0, phi, tgt, sample_w, hist)
 
 
-def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0, ramp=0.4, spec=0.0):
+def fit(z0, phi, tgt, *, r, n_quad, quad, seeds, epochs, lr, dt, batch=256, hist=None, noise=0.0, ramp=0.4, spec=0.0, control=None):
     """Train one model per seed; returns a parameter pytree with a leading seed axis."""
     n, H = tgt.shape[0], tgt.shape[1]
     def init(s):
         key = jax.random.PRNGKey(s)
+        if control:
+            return init_control(key, r, phi.shape[-1], n_quad, control)
         if hist is None:
             return init_params(key, r, phi.shape[-1], n_quad, quad)
         return {**init_params(key, r, phi.shape[-1] + ATT_DIM, n_quad, quad),
